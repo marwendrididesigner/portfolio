@@ -1425,9 +1425,9 @@
       "services": null,
       "folder": "packaging-samray",
       "boards": [
-        "d-01.webp",
-        "d-02.webp",
-        "d-03.webp"
+        "d-mwyx78ql2.webp",
+        "d-mwyx6tu50.webp",
+        "d-mwyx7kbv3.webp"
       ]
     },
     "motion-video-editing-project-01": {
@@ -1514,7 +1514,8 @@
           "ratio": "9:16",
           "thumb": "v-mw1yxyw70.webp"
         }
-      ]
+      ],
+      "hidden": true
     },
     "motion-teaser-african-cleantech-congress": {
       "client": "TEASER - AFRICAN CLEANTECH CONGRESS",
@@ -1531,7 +1532,8 @@
           "ratio": "16:9",
           "thumb": "v-mw1zp6bs1.webp"
         }
-      ]
+      ],
+      "hidden": true
     },
     "motion-promotional-video-dazzy-women-s-clothing": {
       "client": "Promotional Video - DAZZY women's clothing boutique",
@@ -1548,7 +1550,8 @@
           "ratio": "4:5",
           "thumb": "v-mw1ztytw2.webp"
         }
-      ]
+      ],
+      "hidden": true
     },
     "motion-short-interview-video-ccd4tunisia-projec": {
       "client": "Short Interview video - CCD4TUNISIA PROJECT",
@@ -1565,7 +1568,8 @@
           "ratio": "1:1",
           "thumb": "v-mw1zxvyg3.webp"
         }
-      ]
+      ],
+      "hidden": true
     },
     "motion-backstage-highlight-reel-daffah-project": {
       "client": "Backstage Highlight Reel - DAFFAH PROJECT",
@@ -1582,7 +1586,8 @@
           "ratio": "9:16",
           "thumb": "v-mw203u6d4.webp"
         }
-      ]
+      ],
+      "hidden": true
     },
     "motion-reel-ads-electronet-services-mp4": {
       "client": "Reel Ads - ElectroNet Services.mp4",
@@ -1599,7 +1604,8 @@
           "ratio": "9:16",
           "thumb": "v-mw214kc65.webp"
         }
-      ]
+      ],
+      "hidden": true
     }
   },
   "featured": [
@@ -1726,8 +1732,7 @@
         {
           "project": "packaging-pulse-zero",
           "boards": [
-            "d-01.webp",
-            "d-03.webp"
+            "d-01.webp"
           ]
         },
         {
@@ -1740,8 +1745,9 @@
         {
           "project": "packaging-samray",
           "boards": [
-            "d-01.webp",
-            "d-02.webp"
+            "d-mwyx7kbv3.webp",
+            "d-mwyx78ql2.webp",
+            "d-mwyx6tu50.webp"
           ]
         },
         {
