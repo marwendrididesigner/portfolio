@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import ExploreCta from './ExploreCta.astro';
+import CoverflowCarousel from './CoverflowCarousel.astro';
 import { chapters, featured } from '../data/portfolio';
 import { chapterTitle, country, groupTitle, langOf, services, projectText, ui } from '../i18n/ui';
 
@@ -8,14 +9,14 @@ const lang = langOf(Astro.url);
 const t = ui[lang].selected;
 
 // Selected Work: a curated preview of the portfolio — the featured groups (portfolio.json → "featured",
-// managed from /admin/), each shown as its own slider of up to four projects, in the stored order.
-// A slide shows the project's first selected board (or its video's thumbnail), whole and never cropped,
+// managed from /admin/), each shown as its own coverflow carousel (CoverflowCarousel.astro) of up to four projects, in the stored order.
+// A card shows the project's first selected board (or its video's thumbnail), whole and never cropped,
 // and links to that project in the full portfolio below. Projects are the same records the full
 // portfolio renders; nothing is duplicated.
 
 // Same widths/format/quality as Work.astro, so the build reuses the exact same image files.
 const WIDTHS = [640, 960, 1400, 1920];
-const SIZES = '(min-width: 1440px) 760px, (min-width: 1024px) 52vw, (min-width: 760px) 66vw, 78vw';
+const SIZES = '(min-width: 1440px) 760px, (min-width: 1024px) 52vw, (min-width: 760px) 60vw, 74vw';
 
 const groups = await Promise.all(featured.map(async (g) => ({
   ...g,
@@ -49,7 +50,6 @@ const groups = await Promise.all(featured.map(async (g) => ({
     </header>
 
     {groups.map((g) => {
-      const many = g.slides.length > 1;
       const label = groupTitle(lang, g.id, g.title);
       return (
       <section class="group" aria-labelledby={`sel-${g.id}`}>
@@ -58,60 +58,7 @@ const groups = await Promise.all(featured.map(async (g) => ({
           <h3 id={`sel-${g.id}`} class="group-title">{label}</h3>
         </header>
 
-        <div class:list={['slider', { many }]} data-slider={many ? '' : undefined} data-count={g.slides.length}
-          role="region" aria-roledescription="carousel" aria-label={t.slider(label)} tabindex={many ? 0 : undefined}>
-          <div class="swiper" data-swiper>
-            <div class="swiper-wrapper">
-              {/* Swiper's loop needs more cards than fit on screen: short groups are repeated (the
-                  repeats are hidden from assistive tech and never focusable) */}
-              {Array.from({ length: many ? Math.max(1, Math.ceil(6 / g.slides.length)) : 1 }, (_, rep) => g.slides.map((s, i) => (
-                <div class="swiper-slide" data-index={i} data-rep={rep || undefined}>
-                  <a class:list={['card', { video: s.video }]} href={`#${s.id}`}
-                    aria-label={t.openProject(s.name)} aria-hidden={rep || i ? 'true' : undefined} tabindex={rep || i ? -1 : undefined}>
-                    {s.img
-                      ? <img src={s.img.src} srcset={s.img.srcset} sizes={SIZES} alt={rep ? '' : s.img.alt} width={s.img.width} height={s.img.height}
-                          loading="lazy" decoding="async" draggable="false" />
-                      : <span class="placeholder">{s.client}</span>}
-                    {s.video && <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>}
-                  </a>
-                </div>
-              )))}
-            </div>
-          </div>
-
-          <div class="bar">
-            <div class="captions" aria-live="off" data-captions>
-              {g.slides.map((s, i) => (
-                <div class:list={['caption', { 'is-active': i === 0 }]} data-caption aria-hidden={i ? 'true' : undefined}>
-                  <h4 class="client">{s.client}{s.title && <span class="ptitle"> — {s.title}</span>}</h4>
-                  <p class="meta">{s.meta}</p>
-                </div>
-              ))}
-            </div>
-            {many && (
-              <div class="controls">
-                <p class="count"><span data-current>01</span> / {String(g.slides.length).padStart(2, '0')}</p>
-                <div class="dots">
-                  {g.slides.map((s, i) => (
-                    <button type="button" class="dot" data-dot aria-label={t.goTo(i + 1, s.name)} aria-current={i === 0 ? 'true' : undefined}><span></span></button>
-                  ))}
-                </div>
-                <div class="arrows">
-                  <button type="button" class="ctl" data-prev aria-label={t.prev}>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                  </button>
-                  <button type="button" class="ctl" data-next aria-label={t.next}>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                  </button>
-                  <button type="button" class="ctl" data-toggle aria-label={t.pause} data-label-pause={t.pause} data-label-play={t.play}>
-                    <svg class="i-pause" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>
-                    <svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        <CoverflowCarousel slides={g.slides} label={t.slider(label)} sizes={SIZES} t={t} />
 
         <ExploreCta href={`#work-${g.chapter.id}`} kicker={t.discover} label={t.explore(chapterTitle(lang, g.chapter.id, g.chapter.title))} />
       </section>
@@ -126,138 +73,6 @@ const groups = await Promise.all(featured.map(async (g) => ({
 </section>
 )}
 
-<script>
-  // Independent 3D coverflow carousels (Swiper: core + EffectCoverflow, Autoplay, Navigation, Keyboard,
-  // A11y — nothing else is bundled). Each one advances every 2.5 s while it is mostly on screen, and
-  // pauses on hover, focus, touch, a hidden tab, the pause button or prefers-reduced-motion. Autoplay
-  // starts when a carousel first becomes visible (plus a per-carousel offset), so they never move in step.
-  import Swiper from 'swiper';
-  import { A11y, Autoplay, EffectCoverflow, Keyboard, Navigation } from 'swiper/modules';
-  import 'swiper/css';
-  import 'swiper/css/effect-coverflow';
-
-  const DWELL = 2500, SPEED = 600;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((root, n) => {
-    const el = root.querySelector<HTMLElement>('[data-swiper]')!;
-    const captions = [...root.querySelectorAll<HTMLElement>('[data-caption]')];
-    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
-    const current = root.querySelector<HTMLElement>('[data-current]')!;
-    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
-    const live = root.querySelector<HTMLElement>('[data-captions]')!;
-    const paused = new Set<string>(['offscreen', ...(calm.matches ? ['calm'] : [])]);
-    let started = false;
-
-
-
-    const sync = (sw: Swiper) => {
-      const i = Number(sw.slides[sw.activeIndex]?.dataset.index ?? 0);
-      // Only the centred card's link is focusable and announced; side cards are reached with the controls
-      sw.slides.forEach((s, k) => {
-        const a = s.querySelector('a')!;
-        const on = k === sw.activeIndex;
-        a.tabIndex = on ? 0 : -1;
-        if (on) a.removeAttribute('aria-hidden'); else a.setAttribute('aria-hidden', 'true');
-      });
-      captions.forEach((c, k) => {
-        c.classList.toggle('is-active', k === i);
-        if (k === i) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
-      });
-      dots.forEach((d, k) => { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
-      current.textContent = String(i + 1).padStart(2, '0');
-    };
-
-    const swiper: Swiper = new Swiper(el, {
-      modules: [EffectCoverflow, Autoplay, Navigation, Keyboard, A11y],
-      effect: 'coverflow',
-      // Overlapping cards that turn away from the centre, shrink step by step and sink back in depth
-      // (stretch pulls neighbours in behind the centre card; less on phones, where cards are wider)
-      coverflowEffect: { rotate: 30, stretch: '10%', depth: 160, scale: 0.86, modifier: 1, slideShadows: false },
-      breakpoints: { 760: { coverflowEffect: { rotate: 34, stretch: '26%', depth: 200, scale: 0.84, modifier: 1, slideShadows: false } } },
-      slidesPerView: 'auto',
-      centeredSlides: true,
-      loop: true,
-      speed: calm.matches ? 0 : SPEED,
-      grabCursor: true,
-      watchSlidesProgress: true,
-      slideToClickedSlide: true,
-      autoplay: { delay: DWELL, disableOnInteraction: false, pauseOnMouseEnter: false },
-      navigation: { prevEl: root.querySelector<HTMLElement>('[data-prev]'), nextEl: root.querySelector<HTMLElement>('[data-next]') },
-      keyboard: { enabled: false }, // only while this carousel has focus (see focusin below)
-      a11y: {
-        enabled: true, containerMessage: null, slideLabelMessage: '', slideRole: 'group',
-        prevSlideMessage: root.querySelector('[data-prev]')!.getAttribute('aria-label')!,
-        nextSlideMessage: root.querySelector('[data-next]')!.getAttribute('aria-label')!,
-      },
-      on: {
-
-        slideChange: (sw) => sync(sw),
-        touchStart: () => pause('touch'),
-        touchEnd: () => setTimeout(() => resume('touch'), 1200),
-      },
-    });
-    // Swiper ignores clicks on links only after a drag; block plain clicks on side cards here too
-    el.addEventListener('click', (e) => {
-      const slide = (e.target as HTMLElement).closest('.swiper-slide');
-      if (slide && !slide.classList.contains('swiper-slide-active')) e.preventDefault();
-    });
-
-    const apply = () => {
-      root.classList.toggle('is-paused', paused.size > 0);
-      if (paused.size) { if (swiper.autoplay.running) swiper.autoplay.stop(); return; }
-      if (swiper.autoplay.running) return;
-      if (!started) { started = true; setTimeout(() => { if (!paused.size) swiper.autoplay.start(); }, n * 450); return; }
-      swiper.autoplay.start();
-    };
-    const pause = (why: string) => { paused.add(why); apply(); };
-    const resume = (why: string) => { paused.delete(why); apply(); };
-
-    // Announce changes only when the visitor drives them (not during autoplay)
-    const manual = () => live.setAttribute('aria-live', 'polite');
-    root.querySelector('[data-prev]')!.addEventListener('click', manual);
-    root.querySelector('[data-next]')!.addEventListener('click', manual);
-    dots.forEach((d, k) => d.addEventListener('click', () => {
-      manual();
-      // Nearest copy of that project, so the carousel takes the short way round
-      const target = swiper.slides
-        .map((_, idx) => ({ idx, d: Math.abs(idx - swiper.activeIndex) }))
-        .filter(({ idx }) => Number(swiper.slides[idx]!.dataset.index) === k)
-        .sort((a, b) => a.d - b.d)[0];
-      if (target) swiper.slideTo(target.idx);
-    }));
-
-    const syncToggle = () => {
-      const off = paused.has('user');
-      toggle.setAttribute('aria-label', off ? toggle.dataset.labelPlay! : toggle.dataset.labelPause!);
-      toggle.classList.toggle('is-off', off);
-    };
-    toggle.addEventListener('click', () => { if (paused.has('user')) resume('user'); else pause('user'); syncToggle(); });
-    if (calm.matches) toggle.hidden = true;
-
-    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause('hover'); });
-    root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') resume('hover'); });
-    root.addEventListener('focusin', () => { pause('focus'); swiper.keyboard.enable(); });
-    root.addEventListener('focusout', (e) => {
-      if (root.contains(e.relatedTarget as Node)) return;
-      swiper.keyboard.disable(); resume('focus'); live.setAttribute('aria-live', 'off');
-    });
-    root.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') manual(); });
-
-    // Only carousels that are mostly visible play; a hidden tab pauses them too
-    new IntersectionObserver(([e]) => { if (e?.isIntersecting) resume('offscreen'); else pause('offscreen'); }, { threshold: 0.55 }).observe(root);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) pause('tab'); else resume('tab'); });
-    calm.addEventListener('change', () => {
-      swiper.params.speed = calm.matches ? 0 : SPEED;
-      toggle.hidden = calm.matches;
-      if (calm.matches) pause('calm'); else resume('calm');
-    });
-
-    root.classList.add('is-ready');
-    swiper.autoplay.stop();
-    sync(swiper);
-  });
-</script>
 
 <style>
   .selected { background: var(--paper); color: var(--ink); padding-top: clamp(48px, 6vw, 88px); scroll-margin-top: calc(var(--header-h) + var(--catnav-h)); }
@@ -294,92 +109,7 @@ const groups = await Promise.all(featured.map(async (g) => ({
   .group-num { color: var(--blue); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.24em; }
   .group-title { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.005em; }
 
-  /* ---- Coverflow carousel ---- */
-  .slider { position: relative; }
-  .slider:focus-visible { outline-offset: 4px; }
-  /* Room above and below for the centred card's lift; side cards are clipped at the container edge */
-  .swiper { padding-block: clamp(12px, 1.6vw, 24px); }
-  .swiper-slide { width: 58%; }
-  @media (max-width: 1023px) { .swiper-slide { width: 70%; } }
-  @media (max-width: 759px) { .swiper-slide { width: 80%; } }
-  /* Single project (or no JS): the first card alone, centred */
-  .slider:not(.many) .swiper-wrapper, .slider:not(.is-ready) .swiper-wrapper { justify-content: center; }
-  .slider:not(.is-ready) .swiper-slide:not(:first-child) { display: none; }
-
-  /* The card: fixed 16:10 frame (no layout shift), artwork contained — never cropped or stretched */
-  .card {
-    --pad: clamp(8px, 1.3vw, 20px);
-    position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden;
-    background: #fff; box-shadow: 0 0 0 1px var(--rule-light);
-    transition: box-shadow 0.6s var(--ease);
-    -webkit-user-drag: none;
-  }
-  .swiper-slide-active .card { box-shadow: 0 0 0 1px var(--rule-light), 0 22px 44px -24px rgb(0 0 4 / 0.45); }
-  .card img {
-    position: absolute; inset: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad));
-    max-width: none; object-fit: contain;
-    transform: scale(1); transition: transform 0.6s var(--ease);
-  }
-  /* Subtle zoom while a card is centred (the image only; the card, text and controls stay still) */
-  .slider.is-ready .swiper-slide-active .card img { transform: scale(1.03); transition: transform 3.1s cubic-bezier(0.3, 0.1, 0.3, 1); }
-  /* Side cards recede: a soft ink veil, lifted when the card comes to the centre */
-  .card::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: var(--ink); opacity: 0.22; transition: opacity 0.6s var(--ease);
-  }
-  .swiper-slide-active .card::after, .slider:not(.many) .card::after, .slider:not(.is-ready) .card::after { opacity: 0; }
-  .swiper-slide:not(.swiper-slide-active) .card { cursor: pointer; }
-  .card:focus-visible { outline-offset: -3px; }
-  .placeholder { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 800; text-transform: uppercase; color: var(--label); }
-  .play {
-    position: absolute; left: 50%; top: 50%; z-index: 1; translate: -50% -50%;
-    display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
-    background: rgb(0 0 4 / 0.72); color: var(--cream); padding-left: 3px;
-  }
-  .bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
-    margin-top: 14px;
-  }
-  .captions { display: grid; flex: 1 1 280px; min-width: 0; }
-  .caption { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s; }
-  .caption.is-active { opacity: 1; visibility: visible; transition: opacity 0.5s ease 0.1s, visibility 0s; }
-  .client { margin: 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.25; }
-  .ptitle { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--label); }
-  .meta { margin-top: 4px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--value); }
-
-  .controls { display: flex; align-items: center; gap: 18px; }
-  .count { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; color: var(--label); white-space: nowrap; }
-  .count [data-current] { color: var(--ink); }
-  .dots { display: flex; }
-  .dot { display: grid; place-items: center; width: 28px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
-  .dot span { display: block; width: 20px; height: 3px; background: rgb(0 0 4 / 0.16); transition: background-color 0.3s var(--ease); }
-  .dot:hover span { background: var(--label); }
-  .dot[aria-current] span { background: var(--blue); }
-  .arrows { display: flex; gap: 6px; }
-  .ctl {
-    display: grid; place-items: center; width: 40px; height: 40px; padding: 0; cursor: pointer;
-    border: 1px solid var(--ink); background: none; color: var(--ink);
-    transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
-  }
-  .ctl:hover { background: var(--blue); border-color: var(--blue); }
-  .ctl .i-play { display: none; }
-  .ctl.is-off .i-play { display: block; }
-  .ctl.is-off .i-pause { display: none; }
-  /* No JS: only the first slide shows and the controls would do nothing */
-  .slider.many:not(.is-ready) .controls { display: none; }
-  @media (max-width: 759px) {
-    .bar { flex-direction: column; align-items: stretch; }
-    .captions { flex: none; }
-    .controls { justify-content: space-between; gap: 10px; }
-    .dot { width: 24px; }
-    .dot span { width: 16px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .caption, .caption.is-active, .card, .card::after { transition: none; }
-    .slider.is-ready .swiper-slide-active .card img, .card img { transform: none; transition: none; }
-    .sel-cta, .sel-cta svg { transition: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .sel-cta, .sel-cta svg { transition: none; } }
 
   /* Transition into the complete portfolio (Work follows directly, with its own top padding) */
   .full-intro {
