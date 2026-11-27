@@ -1,0 +1,108 @@
+/* Selected Work carousel (CoverflowCarousel.astro) — shared by the website and the admin's live preview.
+   Breakpoints are container queries on the carousel itself, so the admin can preview the desktop and
+   phone layouts at their real widths. The adjustable values (src/data/slider.ts) arrive as custom
+   properties on .cf: --t-cf, --zoom, --o1, --o2, --b1, --b2, --s1, --s2, --radius.
+   Depth comes only from scale, opacity, blur and layering — every card stays on one horizontal line. */
+.cf {
+  --t-cf: 350ms; --zoom: 1.03;
+  --o1: 0.45; --o2: 0.25; --b1: 4px; --b2: 6px; --s1: 0.85; --s2: 0.72; --radius: 8px;
+  --ease-cf: cubic-bezier(0.22, 0.61, 0.36, 1);
+  position: relative; container-type: inline-size;
+}
+.cf:focus-visible { outline-offset: 4px; }
+
+/* The stage clips the cards at the content edge (phones: at the screen edge) — never page overflow.
+   Geometry: centre card width, horizontal offset of the side cards (% of the card). */
+.cf-stage {
+  --cw: 54%; --x1: 40%; --x2: 64%;
+  overflow-x: clip; padding-block: clamp(16px, 2.6cqw, 36px);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+@container (max-width: 931px) { .cf-stage { --cw: 62%; --x1: 34%; --x2: 55%; } }
+@container (max-width: 691px) { .cf-stage { --cw: 74%; --x1: 30%; --x2: 46%; margin-inline: calc(-1 * var(--gutter)); } }
+/* The centre card's frame: fixed 16:10, so the layout never shifts */
+.cf-track { position: relative; width: var(--cw); margin-inline: auto; aspect-ratio: 16 / 10; transition: translate 0.3s var(--ease-cf); }
+.cf.is-dragging .cf-track { transition: none; }
+.cf.is-dragging .cf-card { cursor: grabbing; }
+.cf:not(.many) .cf-card { cursor: auto; }
+.cf:not(.many) .cf-track { width: min(100%, calc(var(--cw) + 12%)); }
+
+.cf-card {
+  --x: 0%; --s: 1; --o: 1; --b: 0px;
+  position: absolute; inset: 0; display: block; overflow: hidden;
+  border-radius: var(--radius);
+  background: #fff; box-shadow: 0 0 0 1px var(--rule-light);
+  transform: translateX(var(--x)) scale(var(--s));
+  transform-origin: 50% 50%;
+  opacity: var(--o);
+  transition: transform var(--t-cf) var(--ease-cf), opacity var(--t-cf) var(--ease-cf), box-shadow var(--t-cf) var(--ease-cf);
+  will-change: transform;
+  -webkit-user-drag: none; cursor: grab;
+}
+.cf-card[data-pos='0'] { z-index: 5; box-shadow: 0 0 0 1px var(--rule-light), 0 26px 50px -30px rgb(0 0 4 / 0.5); }
+.cf-card[data-pos='1'] { --x: var(--x1); --s: var(--s1); --o: var(--o1); --b: var(--b1); z-index: 4; }
+.cf-card[data-pos='-1'] { --x: calc(-1 * var(--x1)); --s: var(--s1); --o: var(--o1); --b: var(--b1); z-index: 4; }
+.cf-card[data-pos='2'] { --x: var(--x2); --s: var(--s2); --o: var(--o2); --b: var(--b2); z-index: 3; }
+.cf-card[data-pos='-2'] { --x: calc(-1 * var(--x2)); --s: var(--s2); --o: var(--o2); --b: var(--b2); z-index: 3; }
+/* Waiting in the stack, behind the centre card */
+.cf-card[data-pos='h'] { --s: calc(var(--s2) * 0.9); --o: 0; --b: var(--b2); z-index: 1; }
+
+/* Artwork is contained in the card — never cropped or stretched; the rounded card clips the zoom */
+.cf-card img {
+  --pad: clamp(8px, 1.5cqw, 20px);
+  position: absolute; inset: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad));
+  max-width: none; object-fit: contain;
+  transform: scale(1); filter: blur(var(--b));
+  transition: transform var(--t-cf) var(--ease-cf), filter var(--t-cf) var(--ease-cf);
+}
+/* Subtle zoom while a card is centred (the image only; card, text and controls stay still) */
+.cf.is-ready .cf-card[data-pos='0'] img { transform: scale(var(--zoom)); transition: transform 3.1s cubic-bezier(0.3, 0.1, 0.3, 1), filter var(--t-cf) var(--ease-cf); }
+.cf-placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; font-size: clamp(1rem, 2cqw, 1.5rem); font-weight: 800; text-transform: uppercase; color: var(--label); }
+.cf-play {
+  position: absolute; left: 50%; top: 50%; z-index: 1; translate: -50% -50%;
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: rgb(0 0 4 / 0.72); color: var(--cream); padding-left: 3px;
+}
+
+/* Project information + controls */
+.cf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 6px; }
+.cf-captions { display: grid; flex: 1 1 280px; min-width: 0; }
+.cf-caption { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0s linear 0.18s; }
+.cf-caption.is-active { opacity: 1; visibility: visible; transition: opacity 0.25s ease 0.12s, visibility 0s; }
+.cf-client { margin: 0; font-size: clamp(1.0625rem, 1.6cqw, 1.25rem); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.25; }
+.cf-ptitle { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--label); }
+.cf-meta { margin: 4px 0 0; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--value); }
+
+.cf-controls { display: flex; align-items: center; gap: 18px; }
+.cf-count { margin: 0; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; color: var(--label); white-space: nowrap; }
+.cf-count [data-cf-current] { color: var(--ink); }
+.cf-dots { display: flex; }
+.cf-dot { display: grid; place-items: center; width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.cf-dot span { display: block; width: 20px; height: 3px; background: rgb(0 0 4 / 0.16); transition: background-color 0.3s var(--ease); }
+.cf-dot:hover span { background: var(--label); }
+.cf-dot[aria-current] span { background: var(--blue); }
+.cf-arrows { display: flex; gap: 6px; }
+.cf-ctl {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+  border: 1px solid var(--ink); background: none; color: var(--ink);
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.cf-ctl:hover { background: var(--blue); border-color: var(--blue); }
+.cf-ctl .i-play { display: none; }
+.cf-ctl.is-off .i-play { display: block; }
+.cf-ctl.is-off .i-pause { display: none; }
+/* Without JS: the centre card alone, no controls */
+.cf.many:not(.is-ready) .cf-controls { display: none; }
+.cf:not(.is-ready) .cf-card:not([data-pos='0']) { visibility: hidden; }
+@container (max-width: 691px) {
+  .cf-bar { flex-direction: column; align-items: stretch; }
+  .cf-captions { flex: none; }
+  .cf-controls { justify-content: space-between; gap: 10px; }
+  .cf-dot { width: 24px; }
+  .cf-dot span { width: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-card, .cf-card img, .cf-caption, .cf-caption.is-active, .cf-track { transition: none; }
+  .cf.is-ready .cf-card[data-pos='0'] img { transform: none; transition: none; }
+}

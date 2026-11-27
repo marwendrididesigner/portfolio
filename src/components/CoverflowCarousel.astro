@@ -1,10 +1,14 @@
 ---
 // Stacked coverflow carousel: one dominant centre card with up to two cards on each side, smaller,
-// fainter and blurred, behind it on one straight horizontal axis (no rotation). Each project appears once — no duplicate cards: with
-// fewer than five projects, the cards that do not fit beside the centre wait in the stack behind it, and
-// cards travel through that stack as the carousel loops.
+// fainter and blurred, behind it on one straight horizontal axis (no rotation). Each project appears
+// once — no duplicate cards: with fewer than five projects, the cards that do not fit beside the centre
+// wait in the stack behind it, and cards travel through that stack as the carousel loops.
 // A visual showcase only: the cards are not links (projects open from the full portfolio / Explore band).
-// Plain CSS transforms + a small script; every instance on the page runs independently.
+// Behaviour: src/scripts/coverflow.ts · look: src/styles/coverflow.css · settings: src/data/slider.ts
+// (all three shared with the admin's live preview). Every instance on the page runs independently.
+import '../styles/coverflow.css';
+import { sliderStyle, type SliderSettings } from '../data/slider';
+
 export interface CoverflowSlide {
   id: string; client: string; title?: string; name: string; meta: string; video: boolean;
   img?: { src: string; srcset: string; alt: string; width: number; height: number };
@@ -13,9 +17,10 @@ interface Props {
   slides: CoverflowSlide[];
   label: string; // accessible name of the carousel
   sizes: string;
+  settings: SliderSettings;
   t: { prev: string; next: string; pause: string; play: string; goTo: (n: number, name: string) => string };
 }
-const { slides, label, sizes, t } = Astro.props;
+const { slides, label, sizes, settings: s, t } = Astro.props;
 const many = slides.length > 1;
 // Initial positions (the script recomputes them the same way); visible range ±2 from five projects
 const reach = slides.length >= 5 ? 2 : 1;
@@ -25,7 +30,8 @@ const pos = (i: number) => {
   return Math.abs(o) <= reach ? String(o) : 'h';
 };
 ---
-<div class:list={['cf', { many }]} data-cf={many ? '' : undefined}
+<div class:list={['cf', { many }]} data-cf={many ? '' : undefined} style={sliderStyle(s)}
+  data-autoplay={String(s.autoplay)} data-first={s.firstDelay} data-interval={s.interval} data-move={s.duration}
   role="region" aria-roledescription="carousel" aria-label={label} tabindex={many ? 0 : undefined}>
   <div class="cf-stage" data-cf-stage>
     <div class="cf-track" data-cf-track>
@@ -49,267 +55,36 @@ const pos = (i: number) => {
         </div>
       ))}
     </div>
-    {many && (
+    {many && (s.counter || s.dots || s.arrows || (s.pause && s.autoplay)) && (
       <div class="cf-controls">
-        <p class="cf-count"><span data-cf-current>01</span> / {String(slides.length).padStart(2, '0')}</p>
-        <div class="cf-dots">
-          {slides.map((s, i) => (
-            <button type="button" class="cf-dot" data-cf-dot aria-label={t.goTo(i + 1, s.name)} aria-current={i === 0 ? 'true' : undefined}><span></span></button>
-          ))}
-        </div>
-        <div class="cf-arrows">
-          <button type="button" class="cf-ctl" data-cf-prev aria-label={t.prev}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-          </button>
-          <button type="button" class="cf-ctl" data-cf-next aria-label={t.next}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-          </button>
-          <button type="button" class="cf-ctl" data-cf-toggle aria-label={t.pause} data-label-pause={t.pause} data-label-play={t.play}>
-            <svg class="i-pause" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>
-            <svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-          </button>
-        </div>
+        {s.counter && <p class="cf-count"><span data-cf-current>01</span> / {String(slides.length).padStart(2, '0')}</p>}
+        {s.dots && (
+          <div class="cf-dots">
+            {slides.map((sl, i) => (
+              <button type="button" class="cf-dot" data-cf-dot aria-label={t.goTo(i + 1, sl.name)} aria-current={i === 0 ? 'true' : undefined}><span></span></button>
+            ))}
+          </div>
+        )}
+        {(s.arrows || (s.pause && s.autoplay)) && (
+          <div class="cf-arrows">
+            {s.arrows && <button type="button" class="cf-ctl" data-cf-prev aria-label={t.prev}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>}
+            {s.arrows && <button type="button" class="cf-ctl" data-cf-next aria-label={t.next}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>}
+            {s.pause && s.autoplay && <button type="button" class="cf-ctl" data-cf-toggle aria-label={t.pause} data-label-pause={t.pause} data-label-play={t.play}>
+              <svg class="i-pause" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>
+              <svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            </button>}
+          </div>
+        )}
       </div>
     )}
   </div>
 </div>
 
 <script>
-  // Each carousel advances every 2.5 s while it is mostly on screen, and pauses on hover, focus, touch,
-  // a hidden tab, the pause button or prefers-reduced-motion. The first move comes 1.5 s after a carousel
-  // first becomes visible (each starts on its own, so carousels do not move in step). Every move sets
-  // the final state at once; CSS transitions animate it, so rapid clicks simply retarget the motion.
-  const DWELL = 2500, FIRST = 1500, MOVE = 350;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-  document.querySelectorAll<HTMLElement>('[data-cf]').forEach((root) => {
-    const cards = [...root.querySelectorAll<HTMLElement>('[data-cf-card]')];
-    const captions = [...root.querySelectorAll<HTMLElement>('[data-cf-caption]')];
-    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-cf-dot]')];
-    const current = root.querySelector<HTMLElement>('[data-cf-current]')!;
-    const toggle = root.querySelector<HTMLButtonElement>('[data-cf-toggle]')!;
-    const live = root.querySelector<HTMLElement>('[data-cf-captions]')!;
-    const stage = root.querySelector<HTMLElement>('[data-cf-stage]')!;
-    const track = root.querySelector<HTMLElement>('[data-cf-track]')!;
-    const count = cards.length;
-    const reach = count >= 5 ? 2 : 1;
-    const paused = new Set<string>(['offscreen', ...(calm.matches ? ['calm'] : [])]);
-    let index = 0, timer = 0, started = false;
-
-    // Position of card i relative to the centre: 0 = centre, ±1 / ±2 = beside it, 'h' = in the stack behind
-    const posOf = (i: number) => {
-      let o = (((i - index) % count) + count) % count;
-      if (o > count / 2) o -= count;
-      return Math.abs(o) <= reach ? String(o) : 'h';
-    };
-
-    // Layering: the incoming centre card is on top at once and the outgoing one directly below it, so
-    // the new card always glides over the old one. A card that travels through the stack (into or out
-    // of the hidden stack, across the centre, or several places at once) stays at the very back for the
-    // whole move and only takes its new layer when it has arrived — it can never cross in front of a card.
-    const LAYER: Record<string, number> = { '0': 5, '1': 4, '-1': 4, '2': 3, '-2': 3, h: 1 };
-    const raise = cards.map(() => 0);
-    const show = (i: number) => {
-      index = ((i % count) + count) % count;
-      cards.forEach((c, k) => {
-        const on = k === index;
-        const from = c.dataset.pos!, to = posOf(k);
-        c.dataset.pos = to;
-        clearTimeout(raise[k]);
-        const a = Number(from), b = Number(to);
-        const through = from === 'h' || to === 'h' || Math.abs(a - b) > 1 || (a * b < 0);
-        if (from === to) c.style.zIndex = String(LAYER[to]);
-        else if (to === '0' || !through) c.style.zIndex = String(LAYER[to]);
-        else { c.style.zIndex = '0'; raise[k] = window.setTimeout(() => { c.style.zIndex = String(LAYER[to]); }, MOVE); }
-        if (on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
-        captions[k]?.classList.toggle('is-active', on);
-        if (on) captions[k]?.removeAttribute('aria-hidden'); else captions[k]?.setAttribute('aria-hidden', 'true');
-        if (on) dots[k]?.setAttribute('aria-current', 'true'); else dots[k]?.removeAttribute('aria-current');
-      });
-      current.textContent = String(index + 1).padStart(2, '0');
-    };
-
-    const stop = () => { clearTimeout(timer); timer = 0; };
-    const schedule = () => {
-      stop();
-      if (paused.size) return;
-      // The first move counts from the moment the carousel is visible (and not held); later ones 2.5 s apart
-      timer = window.setTimeout(() => { started = true; show(index + 1); schedule(); }, started ? DWELL : FIRST);
-    };
-    const pause = (why: string) => { paused.add(why); stop(); root.classList.add('is-paused'); };
-    const resume = (why: string) => {
-      paused.delete(why);
-      root.classList.toggle('is-paused', paused.size > 0);
-      if (!paused.size) schedule();
-    };
-    // Manual moves are announced (autoplay is not) and restart the 2.5 s dwell
-    const go = (i: number) => { live.setAttribute('aria-live', 'polite'); show(i); schedule(); };
-
-    root.querySelector('[data-cf-prev]')!.addEventListener('click', () => go(index - 1));
-    root.querySelector('[data-cf-next]')!.addEventListener('click', () => go(index + 1));
-    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
-
-    const syncToggle = () => {
-      const off = paused.has('user');
-      toggle.setAttribute('aria-label', off ? toggle.dataset.labelPlay! : toggle.dataset.labelPause!);
-      toggle.classList.toggle('is-off', off);
-    };
-    toggle.addEventListener('click', () => { if (paused.has('user')) resume('user'); else pause('user'); syncToggle(); });
-    toggle.hidden = calm.matches;
-
-    root.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
-    });
-    // Hover pauses only when the mouse really moves over the carousel — not when the page is scrolled
-    // under a resting cursor (browsers report that as a hover too, which held carousels still)
-    root.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && !paused.has('hover')) pause('hover'); });
-    root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') resume('hover'); });
-    root.addEventListener('focusin', () => pause('focus'));
-    root.addEventListener('focusout', (e) => {
-      if (root.contains(e.relatedTarget as Node)) return;
-      resume('focus'); live.setAttribute('aria-live', 'off');
-    });
-
-    // Drag / swipe: the stack follows the pointer a little, then moves one card on release
-    let x0 = 0, y0 = 0, dx = 0, dragging = false, moved = false, touchTimer = 0;
-    stage.addEventListener('pointerdown', (e) => {
-      if (e.button) return;
-      x0 = e.clientX; y0 = e.clientY; dx = 0; dragging = true; moved = false;
-      if (e.pointerType !== 'mouse') { clearTimeout(touchTimer); pause('touch'); }
-    });
-    addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      dx = e.clientX - x0;
-      if (!moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0)) { moved = true; root.classList.add('is-dragging'); }
-      if (moved) track.style.translate = `${Math.max(-60, Math.min(60, dx * 0.3))}px 0`;
-    }, { passive: true });
-    const end = (e: PointerEvent) => {
-      if (!dragging) return;
-      dragging = false;
-      root.classList.remove('is-dragging');
-      track.style.translate = '';
-      if (moved && Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
-      if (e.pointerType !== 'mouse') touchTimer = window.setTimeout(() => resume('touch'), 1200);
-    };
-    addEventListener('pointerup', end);
-    addEventListener('pointercancel', end);
-
-
-    // Only carousels that are mostly visible play; a hidden tab pauses them too
-    new IntersectionObserver(([e]) => { if (e?.isIntersecting) resume('offscreen'); else pause('offscreen'); }, { threshold: 0.55 }).observe(root);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) pause('tab'); else resume('tab'); });
-    calm.addEventListener('change', () => { toggle.hidden = calm.matches; if (calm.matches) pause('calm'); else resume('calm'); });
-
-    root.classList.add('is-ready');
-    show(0);
-  });
+  import { initCoverflow } from '../scripts/coverflow';
+  document.querySelectorAll<HTMLElement>('[data-cf]').forEach((root) => initCoverflow(root));
 </script>
-
-<style>
-  /* Geometry per breakpoint: card width, horizontal offset (% of the card), scale. Depth comes only from
-     scale, opacity, blur and layering — every card stays on the same horizontal centre line. */
-  .cf {
-    --cw: 54%;
-    --x1: 40%; --s1: 0.85;
-    --x2: 64%; --s2: 0.72;
-    --t-cf: 0.35s;
-    --ease-cf: cubic-bezier(0.22, 0.61, 0.36, 1);
-    position: relative;
-  }
-  @media (max-width: 1023px) { .cf { --cw: 62%; --x1: 34%; --x2: 55%; } }
-  @media (max-width: 759px) { .cf { --cw: 74%; --x1: 30%; --s1: 0.84; --x2: 46%; --s2: 0.7; } }
-  .cf:focus-visible { outline-offset: 4px; }
-
-  /* The stage clips the fan at the content edge (phones: at the screen edge) — never page overflow */
-  .cf-stage {
-    overflow-x: clip; padding-block: clamp(16px, 2.4vw, 36px);
-    touch-action: pan-y; user-select: none; -webkit-user-select: none;
-  }
-  @media (max-width: 759px) { .cf-stage { margin-inline: calc(-1 * var(--gutter)); } }
-  /* The centre card's frame: fixed 16:10, so the layout never shifts */
-  .cf-track { position: relative; width: var(--cw); margin-inline: auto; aspect-ratio: 16 / 10; transition: translate 0.3s var(--ease-cf); }
-  .cf.is-dragging .cf-track { transition: none; }
-  .cf.is-dragging .cf-card { cursor: grabbing; }
-  .cf:not(.many) .cf-card { cursor: auto; }
-  .cf:not(.many) .cf-track { width: min(100%, calc(var(--cw) + 12%)); }
-
-  .cf-card {
-    --x: 0%; --s: 1; --o: 1; --b: 0px;
-    position: absolute; inset: 0; display: block; overflow: hidden;
-    background: #fff; box-shadow: 0 0 0 1px var(--rule-light);
-    transform: translateX(var(--x)) scale(var(--s));
-    transform-origin: 50% 50%;
-    opacity: var(--o);
-    transition: transform var(--t-cf) var(--ease-cf), opacity var(--t-cf) var(--ease-cf), box-shadow var(--t-cf) var(--ease-cf);
-    will-change: transform;
-    -webkit-user-drag: none; cursor: grab;
-  }
-  .cf-card[data-pos='0'] { z-index: 5; box-shadow: 0 0 0 1px var(--rule-light), 0 26px 50px -30px rgb(0 0 4 / 0.5); }
-  .cf-card[data-pos='1'] { --x: var(--x1); --s: var(--s1); --o: 0.45; --b: 4px; z-index: 4; }
-  .cf-card[data-pos='-1'] { --x: calc(-1 * var(--x1)); --s: var(--s1); --o: 0.45; --b: 4px; z-index: 4; }
-  .cf-card[data-pos='2'] { --x: var(--x2); --s: var(--s2); --o: 0.25; --b: 6px; z-index: 3; }
-  .cf-card[data-pos='-2'] { --x: calc(-1 * var(--x2)); --s: var(--s2); --o: 0.25; --b: 6px; z-index: 3; }
-  /* Waiting in the stack, behind the centre card */
-  .cf-card[data-pos='h'] { --s: 0.66; --o: 0; --b: 6px; z-index: 1; }
-
-  /* Artwork is contained in the card — never cropped or stretched */
-  .cf-card img {
-    --pad: clamp(8px, 1.3vw, 20px);
-    position: absolute; inset: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad));
-    max-width: none; object-fit: contain;
-    transform: scale(1); filter: blur(var(--b));
-    transition: transform var(--t-cf) var(--ease-cf), filter var(--t-cf) var(--ease-cf);
-  }
-  /* Subtle zoom while a card is centred (the image only; card, text and controls stay still) */
-  .cf.is-ready .cf-card[data-pos='0'] img { transform: scale(1.03); transition: transform 3.1s cubic-bezier(0.3, 0.1, 0.3, 1), filter var(--t-cf) var(--ease-cf); }
-  .cf-placeholder { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 800; text-transform: uppercase; color: var(--label); }
-  .cf-play {
-    position: absolute; left: 50%; top: 50%; z-index: 1; translate: -50% -50%;
-    display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
-    background: rgb(0 0 4 / 0.72); color: var(--cream); padding-left: 3px;
-  }
-
-  /* Project information + controls */
-  .cf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 6px; }
-  .cf-captions { display: grid; flex: 1 1 280px; min-width: 0; }
-  .cf-caption { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0s linear 0.18s; }
-  .cf-caption.is-active { opacity: 1; visibility: visible; transition: opacity 0.25s ease 0.12s, visibility 0s; }
-  .cf-client { margin: 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.25; }
-  .cf-ptitle { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--label); }
-  .cf-meta { margin-top: 4px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--value); }
-
-  .cf-controls { display: flex; align-items: center; gap: 18px; }
-  .cf-count { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; color: var(--label); white-space: nowrap; }
-  .cf-count [data-cf-current] { color: var(--ink); }
-  .cf-dots { display: flex; }
-  .cf-dot { display: grid; place-items: center; width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-  .cf-dot span { display: block; width: 20px; height: 3px; background: rgb(0 0 4 / 0.16); transition: background-color 0.3s var(--ease); }
-  .cf-dot:hover span { background: var(--label); }
-  .cf-dot[aria-current] span { background: var(--blue); }
-  .cf-arrows { display: flex; gap: 6px; }
-  .cf-ctl {
-    display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
-    border: 1px solid var(--ink); background: none; color: var(--ink);
-    transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
-  }
-  .cf-ctl:hover { background: var(--blue); border-color: var(--blue); }
-  .cf-ctl .i-play { display: none; }
-  .cf-ctl.is-off .i-play { display: block; }
-  .cf-ctl.is-off .i-pause { display: none; }
-  /* Without JS: the centre card alone, no controls */
-  .cf.many:not(.is-ready) .cf-controls { display: none; }
-  .cf:not(.is-ready) .cf-card:not([data-pos='0']) { visibility: hidden; }
-  @media (max-width: 759px) {
-    .cf-bar { flex-direction: column; align-items: stretch; }
-    .cf-captions { flex: none; }
-    .cf-controls { justify-content: space-between; gap: 10px; }
-    .cf-dot { width: 24px; }
-    .cf-dot span { width: 16px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cf-card, .cf-card img, .cf-caption, .cf-caption.is-active, .cf-track { transition: none; }
-    .cf.is-ready .cf-card[data-pos='0'] img { transform: none; transition: none; }
-  }
-</style>

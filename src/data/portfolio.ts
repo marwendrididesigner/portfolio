@@ -4,6 +4,7 @@ import { alts } from './portfolio-alts';
 import { deliverables } from './projects';
 import { projectText, services as frServices } from '../i18n/ui';
 import { driveId, drivePreview, driveView, RATIOS, type Ratio } from './drive';
+import { resolveSlider, type SliderSettings } from './slider';
 
 // The Work section renders src/data/portfolio.json: chapters in PDF order, each with its ordered project
 // ids, and every project's boards in display order (files in src/assets/portfolio/<folder>/).
@@ -44,14 +45,19 @@ export interface StoredVideo { id: string; url: string; title: string | null; ra
 // the admin picker offers for the group. Edited from /admin/ independently of the portfolio order.
 // `videos`: selected video ids, in display order; `covers`: optional Selected-Work-only thumbnails
 // (video id → v-* file in the project folder). An item selects at least one board or video.
-export interface FeaturedItem { project: string; boards: string[]; videos?: string[]; covers?: Record<string, string> }
-export interface FeaturedGroup { id: string; title: string; chapter: string; chapters: string[]; items: FeaturedItem[] }
+// Slider Management (admin): `hidden` keeps an item in its slider but off the website; `cover` is a
+// slider-only cover image (a d-* / v-* file of the project folder; absent = the first selected board or
+// video thumbnail). A group's `hidden` turns its carousel off (the full portfolio chapter is unaffected);
+// `settings` overrides the global `slider` settings for that carousel (src/data/slider.ts).
+export interface FeaturedItem { project: string; boards: string[]; videos?: string[]; covers?: Record<string, string>; hidden?: boolean; cover?: string }
+export interface FeaturedGroup { id: string; title: string; chapter: string; chapters: string[]; items: FeaturedItem[]; hidden?: boolean; settings?: Partial<SliderSettings> }
 export interface PortfolioData {
   chapters: { id: string; title: string; projects: string[] }[];
   projects: Record<string, StoredProject>;
   featured?: FeaturedGroup[];
+  slider?: Partial<SliderSettings>;
 }
-export const MAX_FEATURED = 4;
+export const MAX_FEATURED = 12;
 export const portfolioData = data as PortfolioData;
 
 // d-* = presentation boards, v-* = video thumbnails
@@ -135,22 +141,31 @@ export const chapters: Chapter[] = portfolioData.chapters
 
 // Groups with no featured projects yet stay in the data (and the admin) but are not rendered. Entries of
 // hidden projects keep their slot in the data and are skipped here.
-const shown = (g: FeaturedGroup) => g.items.filter((it) => !portfolioData.projects[it.project]?.hidden);
-export const featured = (portfolioData.featured ?? []).filter((g) => shown(g).length > 0).map((g, i) => {
+// Items hidden in their slider, and carousels switched off, are skipped the same way.
+const shown = (g: FeaturedGroup) => g.items.filter((it) => !it.hidden && !portfolioData.projects[it.project]?.hidden);
+export const featured = (portfolioData.featured ?? []).filter((g) => !g.hidden && shown(g).length > 0).map((g, i) => {
   const chapter = chapters.find((c) => c.id === g.chapter);
   if (!chapter) throw new Error(`portfolio.json: featured group "${g.id}" links to unknown chapter "${g.chapter}"`);
   const all = chapters.flatMap((c) => c.projects);
   return {
     id: g.id, number: String(i + 1).padStart(2, '0'), title: g.title,
     chapter: { id: chapter.id, title: chapter.title },
+    settings: resolveSlider(portfolioData.slider, g.settings),
     // Empty slots are simply not rendered
-    projects: shown(g).slice(0, MAX_FEATURED).map(({ project: id, boards, videos = [], covers = {} }) => {
+    projects: shown(g).slice(0, MAX_FEATURED).map(({ project: id, boards, videos = [], covers = {}, cover }) => {
       const p = all.find((x) => x.id === id);
       if (!p) throw new Error(`portfolio.json: featured group "${g.id}" lists "${id}", which is not in any chapter`);
       if (!boards.length && !videos.length) throw new Error(`portfolio.json: featured "${id}" has no selected boards or videos`);
       const stored = portfolioData.projects[id]!;
+      // Slider cover: a board keeps its written alt text; another image is described by the project name
+      const bi = cover ? stored.boards.indexOf(cover) : -1;
+      const coverVisual: Visual | undefined = !cover ? undefined : bi >= 0 ? p.boards[bi]! : {
+        src: image(stored.folder, cover),
+        alt: `${[p.client, p.title].filter(Boolean).join(' — ')} — cover`,
+        altFr: `${[p.client, p.title].filter(Boolean).map((x) => projectText('fr', x!)).join(' — ')} — visuel de couverture`,
+      };
       // Only the selected boards and videos, in the chosen order (the full portfolio still shows them all)
-      return { ...p, boards: boards.map((b) => {
+      return { ...p, cover: coverVisual, boards: boards.map((b) => {
         const i = stored.boards.indexOf(b);
         if (i < 0) throw new Error(`portfolio.json: featured "${id}" selects "${b}", which is not one of its boards`);
         return p.boards[i]!;

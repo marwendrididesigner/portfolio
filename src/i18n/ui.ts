@@ -206,7 +206,8 @@ const navShort: Record<Lang, Record<string, string>> = {
 };
 
 export const chapterTitle = (lang: Lang, id: string, title: string) => (lang === 'fr' ? chapterFr[id] ?? title : title);
-export const groupTitle = (lang: Lang, id: string, title: string) => (lang === 'fr' ? groupFr[id] ?? title : title);
+// Carousels added from the admin use their chapter's id, so they get the chapter's French title
+export const groupTitle = (lang: Lang, id: string, title: string) => (lang === 'fr' ? groupFr[id] ?? chapterFr[id] ?? title : title);
 export const navLabel = (lang: Lang, id: string, title: string) => navShort[lang][id] ?? chapterTitle(lang, id, title);
 
 export const deliverables: Record<Lang, Record<string, readonly string[]>> = {

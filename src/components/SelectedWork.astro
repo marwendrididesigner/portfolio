@@ -24,7 +24,8 @@ const groups = await Promise.all(featured.map(async (g) => ({
     const client = projectText(lang, p.client), title = p.title && projectText(lang, p.title);
     const name = [client, title].filter(Boolean).join(' — ');
     const meta = [p.country && country(lang, p.country), p.services ? services(lang, p.services) : chapterTitle(lang, p.chapter, chapters.find((c) => c.id === p.chapter)!.title)].filter(Boolean).join(' · ');
-    const visual = p.boards[0] ?? p.videos.find((v) => v.thumb)?.thumb;
+    // Slider cover (set in the admin) → first selected board → first selected video thumbnail
+    const visual = p.cover ?? p.boards[0] ?? p.videos.find((v) => v.thumb)?.thumb;
     const img = visual && await getImage({ src: visual.src, widths: WIDTHS, format: 'webp', quality: 82 });
     return {
       id: p.id, client, title, name, meta, video: !p.boards.length && p.videos.length > 0,
@@ -58,7 +59,7 @@ const groups = await Promise.all(featured.map(async (g) => ({
           <h3 id={`sel-${g.id}`} class="group-title">{label}</h3>
         </header>
 
-        <CoverflowCarousel slides={g.slides} label={t.slider(label)} sizes={SIZES} t={t} />
+        <CoverflowCarousel slides={g.slides} label={t.slider(label)} sizes={SIZES} settings={g.settings} t={t} />
 
         <ExploreCta href={`#work-${g.chapter.id}`} kicker={t.discover} label={t.explore(chapterTitle(lang, g.chapter.id, g.chapter.title))} />
       </section>

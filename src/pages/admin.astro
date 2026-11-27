@@ -7,6 +7,7 @@
 import '@fontsource/argentum-sans/latin-400.css';
 import '@fontsource/argentum-sans/latin-800.css';
 import '../styles/global.css';
+import '../styles/coverflow.css';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { portfolioData } from '../data/portfolio';
@@ -18,13 +19,19 @@ import { alts } from '../data/portfolio-alts';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/portfolio/*/{d,v}-*.{webp,jpg}', { eager: true });
 const thumbs: Record<string, string> = {};
 const covers = new Map<string, string[]>(); // project id → its Selected-Work-only video thumbnails
-for (const g of portfolioData.featured ?? []) for (const it of g.items) covers.set(it.project, [...(covers.get(it.project) ?? []), ...Object.values(it.covers ?? {})]);
+for (const g of portfolioData.featured ?? []) for (const it of g.items) covers.set(it.project, [...(covers.get(it.project) ?? []), ...Object.values(it.covers ?? {}), ...(it.cover ? [it.cover] : [])]);
+// Website-size versions (the same 960 px files the website's carousels and Work section use) for the
+// Slider Management preview
+const large: Record<string, string> = {};
 for (const [id, p] of Object.entries(portfolioData.projects)) {
   if (p.hidden) continue;
   for (const b of [...p.boards, ...(p.videos ?? []).flatMap((v) => (v.thumb ? [v.thumb] : [])), ...(covers.get(id) ?? [])]) {
     const key = `${p.folder}/${b}`;
     const file = files[`../assets/portfolio/${key}`];
-    if (file) thumbs[key] = (await getImage({ src: file.default, width: 240, format: 'webp', quality: 70 })).src;
+    if (!file) continue;
+    thumbs[key] = (await getImage({ src: file.default, width: 240, format: 'webp', quality: 70 })).src;
+    const big = await getImage({ src: file.default, widths: [640, 960, 1400, 1920], format: 'webp', quality: 82 });
+    large[key] = big.srcSet.values.find((v) => v.descriptor === '960w')?.url ?? big.src;
   }
 }
 ---
@@ -39,6 +46,7 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
   </head>
   <body>
     <script type="application/json" id="thumbs" set:html={JSON.stringify(thumbs)} />
+    <script type="application/json" id="large" set:html={JSON.stringify(large)} />
     <!-- Ids with written alt texts (portfolio-alts.ts): a new project never takes one of them, so a
          deleted project's texts can never attach to a new project's boards -->
     <script type="application/json" id="reserved" set:html={JSON.stringify(Object.keys(alts))} />
@@ -106,51 +114,86 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
         </form>
         </div>
 
-        <!-- Selected Work: four fixed groups, up to four projects each -->
+        <!-- Selected Work — Slider Management: one carousel per category on the website -->
         <div data-pane="featured" hidden>
-          <p class="hint">The <strong>Selected Work</strong> section above the full portfolio: up to 4 projects per group, each with the boards you select, in your order. Changes here never alter the full portfolio. Empty slots are not shown on the website.</p>
+          <h2 class="sm-title">Selected Work — Slider Management</h2>
+          <p class="hint">The category carousels of the Selected Work section: their projects, order, covers and motion. Removing or hiding a project here never changes the project, its images or the full portfolio. Nothing goes live until you click <strong>Save &amp; Publish</strong>.</p>
+          <p class="sm-draft" data-sm-draft role="status" hidden>
+            <span data-sm-draft-text></span>
+            <button type="button" class="link" data-sm-draft-restore>Restore them</button>
+            <button type="button" class="link link--danger" data-sm-draft-discard>Discard</button>
+          </p>
+
+          <section class="sm-block" aria-labelledby="sm-cats-h">
+            <div class="sm-block-head">
+              <h3 id="sm-cats-h">Carousels</h3>
+              <div class="sm-tools">
+                <select data-sm-newcat aria-label="Section for a new carousel"></select>
+                <button type="button" class="btn btn--ghost" data-sm-addcat>+ Add carousel</button>
+                <button type="button" class="btn btn--ghost" data-sm-resetorder>Restore original order</button>
+              </div>
+            </div>
+            <p class="hint">Website order — drag a row or use ↑ ↓. A carousel that is switched off disappears from Selected Work only: its full portfolio section stays. Empty carousels are never shown.</p>
+            <ol class="list" data-sm-cats></ol>
+          </section>
+
+          <section class="sm-block" aria-labelledby="sm-set-h">
+            <div class="sm-block-head">
+              <h3 id="sm-set-h">Global slider settings</h3>
+              <div class="sm-tools"><button type="button" class="btn btn--ghost" data-sm-reset>Reset to defaults</button></div>
+            </div>
+            <p class="hint">Used by every carousel, unless a carousel overrides a value (Advanced settings, below each carousel). Open a preview to see changes as you make them.</p>
+            <div class="sm-form" data-sm-global></div>
+          </section>
+
           <div data-featured></div>
         </div>
 
-        <!-- Project picker (Add / Change Project) -->
+        <!-- Add projects to a carousel (several at once) -->
         <dialog class="picker" data-picker aria-labelledby="picker-title">
           <div class="picker-head">
-            <h2 id="picker-title" data-picker-title>Choose a project</h2>
+            <h2 id="picker-title" data-picker-title>Add projects</h2>
             <button type="button" class="mini" data-picker-close aria-label="Close">✕</button>
           </div>
-          <input type="search" placeholder="Search projects…" data-picker-search aria-label="Search projects" />
-          <label class="check"><input type="checkbox" data-picker-all /> Show projects from all categories</label>
+          <div class="picker-filter">
+            <input type="search" placeholder="Search projects…" data-picker-search aria-label="Search projects" />
+            <select data-picker-cat aria-label="Filter by section"></select>
+          </div>
           <ol class="plist" data-picker-list></ol>
+          <p class="msg" data-picker-msg role="status"></p>
+          <div class="row bm-foot">
+            <button type="button" class="btn btn--primary" data-picker-add disabled>Add to slider</button>
+            <button type="button" class="btn btn--ghost" data-picker-cancel>Cancel</button>
+          </div>
         </dialog>
 
-        <!-- Featured boards manager -->
-        <dialog class="picker picker--wide" data-bm aria-labelledby="bm-title">
+        <!-- Slider cover of one project -->
+        <dialog class="picker picker--wide" data-cov aria-labelledby="cov-title">
           <div class="picker-head">
-            <h2 id="bm-title" data-bm-title>Featured media</h2>
-            <button type="button" class="mini" data-bm-cancel aria-label="Cancel">✕</button>
+            <h2 id="cov-title" data-cov-title>Slider cover</h2>
+            <button type="button" class="mini" data-cov-cancel aria-label="Cancel">✕</button>
           </div>
           <div class="bm-body">
-            <p class="hint">Tick the boards and videos to show in Selected Work, then set their order below. The full portfolio keeps showing everything.</p>
-            <div data-bm-boards>
-              <h3 class="bm-h">All boards</h3>
-              <ol class="covers" data-bm-all></ol>
-              <h3 class="bm-h" data-bm-count>Selected boards</h3>
-              <ol class="list" data-bm-sel></ol>
-            </div>
-            <div data-bmv>
-              <h3 class="bm-h">All videos</h3>
-              <ol class="covers" data-bmv-all></ol>
-              <h3 class="bm-h" data-bmv-count>Selected videos</h3>
-              <p class="hint">A Selected Work thumbnail is optional: it replaces the video’s own thumbnail in Selected Work only.</p>
-              <ol class="list" data-bmv-sel></ol>
-              <input type="file" accept="image/jpeg,image/png,image/webp" data-bmv-cover hidden />
-            </div>
+            <p class="hint">The image this project shows in its carousel. It never changes the project’s boards or the full portfolio.</p>
+            <ol class="covers" data-cov-list></ol>
+            <label class="files">Or upload a cover image — JPG, PNG or WebP, optimized to WebP in your browser
+              <input type="file" accept="image/jpeg,image/png,image/webp" data-cov-file />
+            </label>
           </div>
-          <p class="msg err" data-bm-msg role="status"></p>
+          <p class="msg err" data-cov-msg role="status"></p>
           <div class="row bm-foot">
-            <button type="button" class="btn btn--primary" data-bm-done>Done</button>
-            <button type="button" class="btn btn--ghost" data-bm-cancel>Cancel</button>
+            <button type="button" class="btn btn--primary" data-cov-done>Use this cover</button>
+            <button type="button" class="btn btn--ghost" data-cov-cancel>Cancel</button>
           </div>
+        </dialog>
+
+        <!-- Large view of a slider image -->
+        <dialog class="picker picker--wide sm-zoom" data-zoom aria-labelledby="zoom-title">
+          <div class="picker-head">
+            <h2 id="zoom-title" data-zoom-title>Preview</h2>
+            <button type="button" class="mini" data-zoom-close aria-label="Close">✕</button>
+          </div>
+          <img data-zoom-img alt="" />
         </dialog>
 
         <!-- Edit project: details + boards (id, category and project order are untouched) -->
@@ -220,6 +263,8 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
 
     <script>
       import { driveId, drivePreview, driveView, RATIOS, ratioValue, type Ratio } from '../data/drive';
+      import { SLIDER_DEFAULTS, SLIDER_NUMBERS, SLIDER_TOGGLES, resolveSlider, sliderStyle, type SliderSettings } from '../data/slider';
+      import { initCoverflow } from '../scripts/coverflow';
       const OWNER = 'marwendrididesigner';
       const REPO = 'portfolio';
       const BRANCH = 'main';
@@ -235,15 +280,18 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
       type SVideo = { id: string; url: string; title: string | null; ratio: Ratio; thumb: string | null };
       type Stored = { client: string | null; title: string | null; country: string | null; services: string | null; folder: string; boards: string[]; videos?: SVideo[]; hidden?: boolean };
       // boards / videos: the selection, in display order; covers: Selected-Work-only video thumbnails (video id → file)
-      type Item = { project: string; boards: string[]; videos?: string[]; covers?: Record<string, string> };
-      type Group = { id: string; title: string; chapter: string; chapters: string[]; items: Item[] };
-      type Data = { chapters: { id: string; title: string; projects: string[] }[]; projects: Record<string, Stored>; featured?: Group[] };
-      const MAX_FEATURED = 4;
+      // hidden: kept in the slider but not shown; cover: slider-only cover image (a file in the project folder)
+      type Item = { project: string; boards: string[]; videos?: string[]; covers?: Record<string, string>; hidden?: boolean; cover?: string };
+      // hidden: carousel switched off (its full portfolio section stays); settings: overrides of `slider`
+      type Group = { id: string; title: string; chapter: string; chapters: string[]; items: Item[]; hidden?: boolean; settings?: Partial<SliderSettings> };
+      type Data = { chapters: { id: string; title: string; projects: string[] }[]; projects: Record<string, Stored>; featured?: Group[]; slider?: Partial<SliderSettings> };
+      const MAX_FEATURED = 12; // per slider (same limit as src/data/portfolio.ts)
       type Board = { blob: Blob; ext: 'webp' | 'jpg'; url: string; name: string; hash: string; w: number; h: number }; // hash: of the chosen file, to catch duplicates
       const THUMB_EDGE = 1920; // video thumbnails: never shown larger than a half-width card
 
       const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
       const thumbs: Record<string, string> = JSON.parse($('#thumbs').textContent || '{}');
+      const large: Record<string, string> = JSON.parse($('#large').textContent || '{}');
       const reserved = new Set<string>(JSON.parse($('#reserved').textContent || '[]'));
       const el = (tag: string, cls?: string, text?: string) => {
         const e = document.createElement(tag);
@@ -271,6 +319,7 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
       const videosChanged = new Set<string>(); // existing projects whose videos were edited
       let dirty = false;
       let featuredChanged = false;
+      let sliderChanged = false;
       let detailsChanged = false;
       const moved = new Map<string, string>(); // project id → its section when first moved (not published yet)
       const isMoved = (id: string) => moved.has(id) && !added.has(id) && chapterOf(id)?.id !== moved.get(id);
@@ -325,7 +374,7 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
       // Every image file the data uses: boards, video thumbnails and Selected Work thumbnails
       const referenced = (d: Data) => new Set([
         ...Object.values(d.projects).flatMap((p) => [...p.boards, ...(p.videos ?? []).flatMap((v) => (v.thumb ? [v.thumb] : []))].map((b) => `${p.folder}/${b}`)),
-        ...(d.featured ?? []).flatMap((g) => g.items.flatMap((it) => Object.values(it.covers ?? {}).map((f) => `${d.projects[it.project]?.folder}/${f}`))),
+        ...(d.featured ?? []).flatMap((g) => g.items.flatMap((it) => [...Object.values(it.covers ?? {}), ...(it.cover ? [it.cover] : [])].map((f) => `${d.projects[it.project]?.folder}/${f}`))),
       ]);
       // File names in one repository folder (empty for a folder that does not exist yet)
       async function listFolder(folder: string, ref: string) {
@@ -355,6 +404,7 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
           $<HTMLElement>('[data-manager]').hidden = false;
           fillCategories();
           render();
+          offerDraft();
         } catch (e) {
           token = '';
           store.clear();
@@ -403,10 +453,6 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
         const f = board ?? p.boards[0] ?? p.videos?.find((v) => v.thumb)?.thumb;
         return f ? fileUrl(p.folder, f) : PLACEHOLDER;
       }
-      const videoThumb = (id: string, vid: string) => {
-        const p = data.projects[id]!, v = p.videos?.find((x) => x.id === vid);
-        return v?.thumb ? fileUrl(p.folder, v.thumb) : PLACEHOLDER;
-      };
       const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
       const mediaText = (p: Stored) => [p.boards.length && plural(p.boards.length, 'board'), p.videos?.length && plural(p.videos.length, 'video')].filter(Boolean).join(' · ') || 'no media';
 
@@ -463,7 +509,7 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
       }
       const nameOf = (id: string) => { const p = data.projects[id]!; return [p.client, p.title].filter(Boolean).join(' — ') || 'Untitled'; };
       const chapterOf = (id: string) => data.chapters.find((c) => c.projects.includes(id));
-      const featuredEdit = () => { featuredChanged = true; dirty = true; render(); };
+      const featuredEdit = () => { featuredChanged = true; dirty = true; saveDraft(); render(); };
       const thumbImg = (src: string, w = 96, h = 68) => {
         const img = el('img') as HTMLImageElement;
         img.src = src; img.alt = ''; img.loading = 'lazy'; img.width = w; img.height = h;
@@ -476,304 +522,568 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
         return b;
       };
 
+      // ---- Selected Work — Slider Management ------------------------------------------------------
+      // Each featured group is one carousel. Items reference projects by id (never copies): removing or
+      // hiding an item, or giving it a slider cover, never touches the project itself.
+      const groupsOf = () => (data.featured ??= []);
+      const visibleItems = (g: Group) => g.items.filter((it) => !it.hidden && !data.projects[it.project]?.hidden);
+      const settingsOf = (g: Group) => resolveSlider(data.slider, g.settings);
+      // Website-size image for previews (same files the website uses), else the small thumbnail / GitHub file
+      const bigUrl = (folder: string, file: string) => {
+        const key = `${folder}/${file}`;
+        return uploads.get(key)?.url ?? previews.get(key) ?? large[key] ?? fileUrl(folder, file);
+      };
+      // The image an item shows: its slider cover, else its first selected board, else its first selected
+      // video's (Selected Work) thumbnail — the same order as the website
+      const coverFile = (it: Item): string | null => {
+        if (it.cover) return it.cover;
+        if (it.boards[0]) return it.boards[0];
+        const vid = it.videos?.[0];
+        if (!vid) return null;
+        return it.covers?.[vid] ?? data.projects[it.project]!.videos?.find((v) => v.id === vid)?.thumb ?? null;
+      };
+      const coverUrl = (it: Item, big = false) => {
+        const f = coverFile(it), folder = data.projects[it.project]!.folder;
+        return f ? (big ? bigUrl(folder, f) : fileUrl(folder, f)) : PLACEHOLDER;
+      };
+      // Files of a project that a slider cover may use without uploading anything
+      const projectImages = (id: string) => {
+        const p = data.projects[id]!;
+        const covers = (data.featured ?? []).flatMap((g) => g.items.filter((it) => it.project === id).flatMap((it) => Object.values(it.covers ?? {})));
+        return new Set([...p.boards, ...(p.videos ?? []).flatMap((v) => (v.thumb ? [v.thumb] : [])), ...covers]);
+      };
+      // A slider cover uploaded from here (not a board / video thumbnail), still used by another item?
+      const coverInUse = (id: string, file: string, except: Item) =>
+        (data.featured ?? []).some((g) => g.items.some((it) => it !== except && it.project === id && it.cover === file));
+      const releaseCover = (it: Item, file: string | undefined) => {
+        if (!file || projectImages(it.project).has(file) || coverInUse(it.project, file, it)) return;
+        dropFile(data.projects[it.project]!.folder, file);
+      };
+      const sliderLabel = (g: Group) => {
+        const n = g.items.length, v = visibleItems(g).length;
+        return `${plural(n, 'project')} · ${v} visible${n - v ? ` · ${n - v} hidden` : ''}`;
+      };
+      const metaOf = (id: string) => {
+        const p = data.projects[id]!;
+        return [p.country, p.services ?? chapterOf(id)?.title].filter(Boolean).join(' · ');
+      };
+
+      // Drag and drop between rows of one list (↑ ↓ buttons do the same for keyboard users)
+      let drag: { list: string; from: number } | null = null;
+      function sortable<T>(li: HTMLElement, listKey: string, arr: T[], i: number, done: () => void) {
+        if (busy) return;
+        li.draggable = true;
+        li.addEventListener('dragstart', (ev) => { drag = { list: listKey, from: i }; li.classList.add('is-dragging'); ev.dataTransfer!.effectAllowed = 'move'; ev.dataTransfer!.setData('text/plain', String(i)); });
+        li.addEventListener('dragend', () => { drag = null; li.classList.remove('is-dragging'); });
+        li.addEventListener('dragover', (ev) => { if (drag?.list !== listKey) return; ev.preventDefault(); li.classList.add('is-over'); });
+        li.addEventListener('dragleave', () => li.classList.remove('is-over'));
+        li.addEventListener('drop', (ev) => {
+          ev.preventDefault(); li.classList.remove('is-over');
+          if (drag?.list !== listKey || drag.from === i) return;
+          const [x] = arr.splice(drag.from, 1);
+          arr.splice(i, 0, x!);
+          drag = null;
+          done();
+        });
+      }
+
+      // -- Carousels: order, on/off, new carousels --
+      function renderCats() {
+        const groups = groupsOf();
+        const ol = $<HTMLOListElement>('[data-sm-cats]');
+        ol.replaceChildren(...groups.map((g, i) => {
+          const li = el('li', ['item', 'sm-cat', g.hidden && 'is-hidden'].filter(Boolean).join(' '));
+          const txt = el('div', 'txt');
+          const ch = data.chapters.find((c) => c.id === g.chapter);
+          txt.append(el('p', 'name', g.title), el('p', 'sub', [ch && ch.title !== g.title ? `Explore link: ${ch.title}` : '', sliderLabel(g), g.hidden ? 'Carousel off' : !visibleItems(g).length ? 'Empty — not shown' : 'Shown on the website'].filter(Boolean).join(' · ')));
+          const acts = el('div', 'facts');
+          acts.append(
+            button(g.hidden ? 'Turn on' : 'Turn off', g.hidden ? 'link' : 'link link--danger', `${g.hidden ? 'Show' : 'Hide'} the ${g.title} carousel on the website`, () => { if (g.hidden) delete g.hidden; else g.hidden = true; featuredEdit(); }),
+            button('Manage', 'link', `Manage the ${g.title} carousel`, () => document.getElementById(`sm-${g.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })),
+            button(previewFor === g.id ? 'Close preview' : 'Preview', 'link', `Preview the ${g.title} carousel`, () => togglePreview(g.id, true)),
+          );
+          if (!g.items.length) acts.append(button('Remove carousel', 'link link--danger', `Remove the empty ${g.title} carousel`, () => { groups.splice(i, 1); featuredEdit(); }));
+          txt.append(acts);
+          const ctrls = el('div', 'ctrls');
+          ctrls.append(
+            button('↑', 'mini', `Move ${g.title} up`, () => { move(groups, i, -1); featuredEdit(); }, i === 0),
+            button('↓', 'mini', `Move ${g.title} down`, () => { move(groups, i, 1); featuredEdit(); }, i === groups.length - 1),
+          );
+          const thumb = g.items[0] ? thumbImg(coverUrl(g.items[0])) : el('span', 'sm-nothumb');
+          li.append(el('span', 'num', String(i + 1).padStart(2, '0')), thumb, txt, ctrls);
+          sortable(li, 'cats', groups, i, featuredEdit);
+          return li;
+        }));
+        if (!groups.length) ol.append(el('li', 'msg', 'No carousels yet — add one above.'));
+        // Sections without a carousel can get one
+        const free = data.chapters.filter((c) => !groups.some((g) => g.chapter === c.id));
+        const sel = $<HTMLSelectElement>('[data-sm-newcat]');
+        sel.replaceChildren(...free.map((c) => { const o = el('option', undefined, c.title) as HTMLOptionElement; o.value = c.id; return o; }));
+        sel.disabled = !free.length || busy;
+        $<HTMLButtonElement>('[data-sm-addcat]').disabled = !free.length || busy;
+        $<HTMLButtonElement>('[data-sm-resetorder]').disabled = busy;
+        $<HTMLButtonElement>('[data-sm-reset]').disabled = busy;
+      }
+      $('[data-sm-addcat]').addEventListener('click', () => {
+        const c = data.chapters.find((x) => x.id === $<HTMLSelectElement>('[data-sm-newcat]').value);
+        if (!c) return;
+        const groups = groupsOf();
+        let id = c.id, n = 2;
+        while (groups.some((g) => g.id === id)) id = `${c.id}-${n++}`;
+        groups.push({ id, title: c.title, chapter: c.id, chapters: [c.id], items: [] });
+        featuredEdit();
+        document.getElementById(`sm-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      // Original order = the order of the portfolio sections
+      $('[data-sm-resetorder]').addEventListener('click', () => {
+        const rank = (g: Group) => data.chapters.findIndex((c) => c.id === g.chapter);
+        const groups = groupsOf();
+        const before = groups.map((g) => g.id).join();
+        groups.sort((a, b) => rank(a) - rank(b));
+        if (groups.map((g) => g.id).join() !== before) featuredEdit();
+      });
+
+      // -- Settings forms (global, and per-carousel overrides) --
+      // Inputs update the data in place without re-rendering the page, so sliders can be dragged freely;
+      // the open preview follows every change.
+      function settingsEdit() {
+        sliderChanged = true; dirty = true; saveDraft();
+        $<HTMLButtonElement>('[data-publish]').disabled = busy;
+        if (!busy) status('Unpublished changes.');
+        refreshPreview();
+      }
+      type Field = { kind: 'num'; f: (typeof SLIDER_NUMBERS)[number] } | { kind: 'bool'; f: (typeof SLIDER_TOGGLES)[number] };
+      const FIELDS_ALL: Field[] = [...SLIDER_TOGGLES.map((f) => ({ kind: 'bool' as const, f })), ...SLIDER_NUMBERS.map((f) => ({ kind: 'num' as const, f }))];
+      // own: the carousel's overrides (undefined = the global form)
+      function settingsForm(root: HTMLElement, get: () => SliderSettings, set: (k: keyof SliderSettings, v: number | boolean) => void, own?: { has: (k: keyof SliderSettings) => boolean; toggle: (k: keyof SliderSettings, on: boolean) => void }) {
+        root.replaceChildren(...FIELDS_ALL.map(({ kind, f }) => {
+          const row = el('div', kind === 'bool' ? 'sm-row sm-row--bool' : 'sm-row');
+          const id = `${root.dataset.form ?? 'g'}-${f.key}`;
+          const overridden = own ? own.has(f.key) : true;
+          const inputs: HTMLInputElement[] = [];
+          if (own) {
+            const ov = el('input') as HTMLInputElement;
+            ov.type = 'checkbox'; ov.checked = overridden; ov.disabled = busy;
+            ov.setAttribute('aria-label', `Override ${f.label} for this carousel`);
+            ov.title = 'Override for this carousel';
+            ov.addEventListener('change', () => { own.toggle(f.key, ov.checked); inputs.forEach((x) => { x.disabled = !ov.checked || busy; }); sync(); settingsEdit(); });
+            row.append(ov);
+          }
+          const lab = el('label', 'sm-lab', f.label) as HTMLLabelElement;
+          lab.htmlFor = id;
+          row.append(lab);
+          const sync = () => {
+            const v = get()[f.key];
+            for (const x of inputs) { if (x.type === 'checkbox') x.checked = v as boolean; else x.value = String(v); }
+          };
+          if (kind === 'bool') {
+            const c = el('input') as HTMLInputElement;
+            c.type = 'checkbox'; c.id = id; c.className = 'sm-switch';
+            c.addEventListener('change', () => { set(f.key, c.checked); settingsEdit(); });
+            inputs.push(c); row.append(c);
+          } else {
+            const nf = f as (typeof SLIDER_NUMBERS)[number];
+            const r = el('input') as HTMLInputElement, n = el('input') as HTMLInputElement;
+            for (const x of [r, n]) { x.min = String(nf.min); x.max = String(nf.max); x.step = String(nf.step); }
+            r.type = 'range'; r.setAttribute('aria-label', `${f.label} (${nf.unit})`);
+            n.type = 'number'; n.id = id; n.inputMode = 'decimal';
+            r.addEventListener('input', () => { set(f.key, Number(r.value)); n.value = r.value; settingsEdit(); });
+            // Typed values are checked against the limits when the field is left
+            n.addEventListener('change', () => { set(f.key, Number(n.value)); sync(); settingsEdit(); });
+            inputs.push(r, n);
+            row.append(r, n, el('span', 'sm-unit', nf.unit));
+          }
+          inputs.forEach((x) => { x.disabled = !overridden || busy; });
+          sync();
+          return row;
+        }));
+      }
+      function renderGlobal() {
+        const root = $<HTMLElement>('[data-sm-global]');
+        root.dataset.form = 'global';
+        settingsForm(root, () => resolveSlider(data.slider), (k, v) => {
+          data.slider = resolveSlider({ ...resolveSlider(data.slider), [k]: v });
+        });
+      }
+      $('[data-sm-reset]').addEventListener('click', () => {
+        if (!confirm('Reset all global slider settings to their defaults?\n\nCarousel-specific overrides are kept.')) return;
+        data.slider = { ...SLIDER_DEFAULTS };
+        sliderChanged = true; dirty = true; saveDraft(); render();
+      });
+
+      // -- One carousel: projects, preview, advanced settings --
+      const advancedOpen = new Set<string>();
       function renderFeatured() {
+        destroyPreview?.(); destroyPreview = null;
+        renderCats();
+        renderGlobal();
         const root = $<HTMLElement>('[data-featured]');
-        const groups = data.featured ?? [];
+        const groups = groupsOf();
         root.replaceChildren(...groups.map((g, gi) => {
-          const sec = el('section', 'fgroup');
+          const sec = el('section', g.hidden ? 'fgroup is-off' : 'fgroup');
+          sec.id = `sm-${g.id}`;
           const head = el('div', 'fgroup-head');
-          head.append(el('h2', 'fhead', `${String(gi + 1).padStart(2, '0')} · ${g.title}`), el('p', 'sub', `${g.items.length} of ${MAX_FEATURED}`));
-          sec.append(head);
+          const h = el('h3', 'fhead', `${String(gi + 1).padStart(2, '0')} · ${g.title}`);
+          const tools = el('div', 'sm-tools');
+          const onoff = el('label', 'check sm-onoff');
+          const box = el('input') as HTMLInputElement;
+          box.type = 'checkbox'; box.checked = !g.hidden; box.disabled = busy;
+          box.addEventListener('change', () => { if (box.checked) delete g.hidden; else g.hidden = true; featuredEdit(); });
+          onoff.append(box, document.createTextNode('Shown on website'));
+          tools.append(onoff,
+            button('+ Add projects', 'btn btn--ghost', `Add projects to ${g.title}`, () => openPicker(g), g.items.length >= MAX_FEATURED),
+            button(previewFor === g.id ? 'Close preview' : 'Preview', 'btn btn--ghost', `Preview the ${g.title} carousel`, () => togglePreview(g.id)));
+          head.append(h, tools);
+          sec.append(head, el('p', 'sub sm-count', `${sliderLabel(g)}${g.hidden ? ' · carousel off — not shown on the website' : ''} · up to ${MAX_FEATURED}`));
+          if (previewFor === g.id) sec.append(previewPanel(g));
+
           const ol = el('ol', 'list');
-          for (let i = 0; i < MAX_FEATURED; i++) {
-            const it = g.items[i];
-            const li = el('li', it ? 'item fitem' : 'item fitem is-empty');
-            const num = el('span', 'num', String(i + 1).padStart(2, '0'));
-            if (!it) {
-              const add = i === g.items.length
-                ? button('+ Add Project', 'btn btn--ghost', `Add a project to ${g.title}`, () => openPicker(g, null))
-                : el('span');
-              li.append(num, el('div', 'slot', 'Empty slot'), add);
-              ol.append(li);
-              continue;
-            }
+          g.items.forEach((it, i) => {
+            const p = data.projects[it.project];
+            if (!p) return;
             const name = nameOf(it.project);
+            const li = el('li', ['item', 'fitem', (it.hidden || p.hidden) && 'is-hidden'].filter(Boolean).join(' '));
+            const zoom = el('button', 'sm-thumb') as HTMLButtonElement;
+            zoom.type = 'button'; zoom.setAttribute('aria-label', `View the slider image of ${name}`);
+            zoom.append(thumbImg(coverUrl(it)));
+            zoom.addEventListener('click', () => openZoom(coverUrl(it, true), name));
             const text = el('div', 'txt');
-            const p = data.projects[it.project]!;
-            const nv = p.videos?.length ?? 0;
-            const sel = [p.boards.length && `${it.boards.length} of ${plural(p.boards.length, 'board')}`, nv && `${it.videos?.length ?? 0} of ${plural(nv, 'video')}`].filter(Boolean).join(' · ');
-            text.append(el('p', 'name', name), el('p', 'sub', [chapterOf(it.project)?.title, `${sel} selected`].filter(Boolean).join(' · ')));
-            if (p.hidden) text.append(el('p', 'hidden-note', 'Hidden — keeps this slot, not shown on the website until un-hidden'));
-            // Small previews of the selected boards, in display order
-            const strip = el('div', 'strip');
-            it.boards.forEach((b) => {
-              const t = thumbImg(thumbFor(it.project, b), 64, 45);
-              t.title = `Board ${p.boards.indexOf(b) + 1}`;
-              strip.append(t);
-            });
-            (it.videos ?? []).forEach((vid) => {
-              const t = thumbImg(it.covers?.[vid] ? fileUrl(p.folder, it.covers[vid]!) : videoThumb(it.project, vid), 64, 45);
-              t.title = `Video ${(p.videos ?? []).findIndex((v) => v.id === vid) + 1}`;
-              t.className = 'is-video';
-              strip.append(t);
-            });
-            text.append(strip);
+            text.append(el('p', 'name', name), el('p', 'sub', [chapterOf(it.project)?.title, metaOf(it.project)].filter(Boolean).join(' · ')));
+            const tags = el('p', 'sm-tags');
+            if (i === 0) tags.append(el('span', 'tag', 'First'));
+            if (it.hidden) tags.append(el('span', 'tag tag--off', 'Hidden in slider'));
+            if (p.hidden) tags.append(el('span', 'tag tag--off', 'Project hidden in the portfolio'));
+            if (it.cover) tags.append(el('span', 'tag', 'Custom cover'));
+            if (tags.childNodes.length) text.append(tags);
+            const acts = el('div', 'facts');
+            if (i > 0) acts.append(button('Make first', 'link', `Show ${name} first`, () => { g.items.unshift(...g.items.splice(i, 1)); featuredEdit(); }));
+            acts.append(
+              button(it.hidden ? 'Show in slider' : 'Hide in slider', 'link', `${it.hidden ? 'Show' : 'Hide'} ${name} in this carousel`, () => { if (it.hidden) delete it.hidden; else it.hidden = true; featuredEdit(); }),
+              button('Change cover', 'link', `Change the slider cover of ${name}`, () => openCover(it)),
+            );
+            if (it.cover) acts.append(button('Restore original cover', 'link', `Use the original cover of ${name}`, () => { const old = it.cover; delete it.cover; releaseCover(it, old); featuredEdit(); }));
+            acts.append(button('Remove from slider', 'link link--danger', `Remove ${name} from ${g.title}`, () => {
+              if (!confirm(`Remove “${name}” from the ${g.title} slider?\n\nOnly the slider reference is removed — the project, its images and its place in the full portfolio stay unchanged.`)) return;
+              const [x] = g.items.splice(i, 1);
+              releaseCover(x!, x!.cover);
+              featuredEdit();
+            }));
+            text.append(acts);
             const ctrls = el('div', 'ctrls');
             ctrls.append(
               button('↑', 'mini', `Move ${name} up`, () => { move(g.items, i, -1); featuredEdit(); }, i === 0),
               button('↓', 'mini', `Move ${name} down`, () => { move(g.items, i, 1); featuredEdit(); }, i === g.items.length - 1),
             );
-            const acts = el('div', 'facts');
-            acts.append(
-              button(nv ? (p.boards.length ? 'Manage Featured Media' : 'Manage Featured Videos') : 'Manage Featured Boards', 'link', `Choose which ${nv ? 'boards and videos' : 'boards'} of ${name} appear in Selected Work`, () => openBoards(it, null)),
-              button('Change Project', 'link', `Replace ${name} in ${g.title}`, () => openPicker(g, i)),
-              button('Remove', 'link link--danger', `Remove ${name} from ${g.title}`, () => {
-                if (!confirm(`Remove “${name}” from Selected Work?\n\nThe project stays in the full portfolio — only the featured reference is removed.`)) return;
-                g.items.splice(i, 1); featuredEdit();
-              }),
-            );
-            text.append(acts);
-            li.append(num, text, ctrls);
+            li.append(el('span', 'num', String(i + 1).padStart(2, '0')), zoom, text, ctrls);
+            sortable(li, `g:${g.id}`, g.items, i, featuredEdit);
             ol.append(li);
-          }
+          });
+          if (!g.items.length) ol.append(el('li', 'msg', 'No projects in this slider yet — use “+ Add projects”. An empty carousel is not shown on the website.'));
           sec.append(ol);
+
+          // Advanced: values this carousel uses instead of the global settings
+          const adv = el('details', 'sm-adv') as HTMLDetailsElement;
+          adv.open = advancedOpen.has(g.id);
+          adv.addEventListener('toggle', () => { if (adv.open) advancedOpen.add(g.id); else advancedOpen.delete(g.id); });
+          const n = Object.keys(g.settings ?? {}).length;
+          adv.append(el('summary', undefined, `Advanced settings for this carousel${n ? ` — ${plural(n, 'override')}` : ''}`));
+          adv.append(el('p', 'hint', 'Tick a setting to give this carousel its own value; unticked settings follow the global settings.'));
+          const form = el('div', 'sm-form');
+          form.dataset.form = g.id;
+          settingsForm(form, () => settingsOf(g), (k, v) => {
+            const s = resolveSlider(data.slider, { ...g.settings, [k]: v });
+            g.settings = { ...g.settings, [k]: s[k] };
+          }, {
+            has: (k) => !!g.settings && k in g.settings,
+            toggle: (k, onn) => {
+              if (onn) g.settings = { ...g.settings, [k]: settingsOf(g)[k] };
+              else if (g.settings) { delete g.settings[k]; if (!Object.keys(g.settings).length) delete g.settings; }
+            },
+          });
+          adv.append(form);
+          if (n) adv.append(button('Remove all overrides', 'link link--danger', `Use the global settings for ${g.title}`, () => { delete g.settings; sliderChanged = true; dirty = true; saveDraft(); render(); }));
+          sec.append(adv);
           return sec;
         }));
-        if (!groups.length) root.append(el('p', 'msg', 'No Selected Work groups found in portfolio.json.'));
       }
 
-      // Project picker: existing projects (including ones added in this session), filtered to the
-      // group's categories unless "all categories" is ticked; projects already in the group are excluded.
+      // -- Live preview: the website's own carousel (same CSS, script and settings), built from the
+      //    current, unpublished state, at desktop or phone width --
+      let previewFor: string | null = null;
+      let previewDevice: 'desktop' | 'mobile' = 'desktop';
+      let destroyPreview: (() => void) | null = null;
+      function togglePreview(id: string, scroll = false) {
+        previewFor = previewFor === id ? null : id;
+        render();
+        if (scroll && previewFor) document.getElementById(`sm-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      function previewPanel(g: Group) {
+        const wrap = el('div', 'sm-preview');
+        const bar = el('div', 'sm-prev-bar');
+        for (const d of ['desktop', 'mobile'] as const) {
+          const b = button(d === 'desktop' ? 'Desktop' : 'Mobile', 'btn btn--ghost', `Preview at ${d} width`, () => { previewDevice = d; refreshPreview(); });
+          b.setAttribute('aria-pressed', String(previewDevice === d));
+          bar.append(b);
+        }
+        bar.append(button('Restart', 'btn btn--ghost', 'Restart the preview', refreshPreview));
+        bar.append(el('span', 'sub', 'Unpublished preview — hidden projects are left out, as on the website.'));
+        const frame = el('div', `sm-frame sm-frame--${previewDevice}`);
+        frame.dataset.smFrame = '';
+        wrap.append(bar, frame);
+        queueMicrotask(() => fillPreview(g, frame));
+        return wrap;
+      }
+      let previewTimer = 0;
+      function refreshPreview() {
+        clearTimeout(previewTimer);
+        previewTimer = window.setTimeout(() => {
+          const g = groupsOf().find((x) => x.id === previewFor);
+          const frame = document.querySelector<HTMLElement>('[data-sm-frame]');
+          if (!g || !frame) return;
+          frame.className = `sm-frame sm-frame--${previewDevice}`;
+          frame.parentElement?.querySelectorAll<HTMLButtonElement>('.sm-prev-bar [aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent?.toLowerCase() === previewDevice)));
+          fillPreview(g, frame);
+        }, 120);
+      }
+      function fillPreview(g: Group, frame: HTMLElement) {
+        destroyPreview?.(); destroyPreview = null;
+        const items = visibleItems(g);
+        if (!items.length) { frame.replaceChildren(el('p', 'sm-empty', 'No visible projects — this carousel is not shown on the website.')); return; }
+        const s = settingsOf(g), n = items.length, many = n > 1, reach = n >= 5 ? 2 : 1;
+        const pos = (i: number) => { let o = i % n; if (o > n / 2) o -= n; return Math.abs(o) <= reach ? String(o) : 'h'; };
+        const root = el('div', many ? 'cf many' : 'cf');
+        root.setAttribute('style', sliderStyle(s));
+        Object.assign(root.dataset, { autoplay: String(s.autoplay), first: String(s.firstDelay), interval: String(s.interval), move: String(s.duration) });
+        if (many) { root.tabIndex = 0; root.setAttribute('role', 'region'); root.setAttribute('aria-label', `${g.title} preview`); }
+        const stage = el('div', 'cf-stage'); stage.dataset.cfStage = '';
+        const track = el('div', 'cf-track'); track.dataset.cfTrack = '';
+        const caps = el('div', 'cf-captions'); caps.dataset.cfCaptions = '';
+        items.forEach((it, i) => {
+          const card = el('div', 'cf-card'); card.dataset.cfCard = ''; card.dataset.pos = pos(i);
+          const f = coverFile(it);
+          if (f) { const img = el('img') as HTMLImageElement; img.src = coverUrl(it, true); img.alt = ''; img.draggable = false; card.append(img); }
+          else card.append(el('span', 'cf-placeholder', nameOf(it.project)));
+          if (!it.boards.length && it.videos?.length) { const play = el('span', 'cf-play'); play.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'; card.append(play); }
+          track.append(card);
+          const cap = el('div', i === 0 ? 'cf-caption is-active' : 'cf-caption'); cap.dataset.cfCaption = '';
+          const p = data.projects[it.project]!;
+          const h4 = el('h4', 'cf-client', p.client ?? p.title ?? 'Untitled');
+          if (p.client && p.title) h4.append(el('span', 'cf-ptitle', ` — ${p.title}`));
+          cap.append(h4, el('p', 'cf-meta', metaOf(it.project)));
+          caps.append(cap);
+        });
+        stage.append(track);
+        const bar = el('div', 'cf-bar');
+        bar.append(caps);
+        const ICON = { prev: '<path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2"/>', next: '<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/>' };
+        if (many && (s.counter || s.dots || s.arrows || (s.pause && s.autoplay))) {
+          const ctl = el('div', 'cf-controls');
+          if (s.counter) { const c = el('p', 'cf-count'); const cur = el('span', undefined, '01'); cur.dataset.cfCurrent = ''; c.append(cur, document.createTextNode(` / ${String(n).padStart(2, '0')}`)); ctl.append(c); }
+          if (s.dots) { const d = el('div', 'cf-dots'); items.forEach((_, i) => { const b = el('button', 'cf-dot') as HTMLButtonElement; b.type = 'button'; b.dataset.cfDot = ''; b.setAttribute('aria-label', `Project ${i + 1}`); b.append(el('span')); d.append(b); }); ctl.append(d); }
+          if (s.arrows || (s.pause && s.autoplay)) {
+            const a = el('div', 'cf-arrows');
+            const mk = (attr: string, label: string, svg: string) => { const b = el('button', 'cf-ctl') as HTMLButtonElement; b.type = 'button'; b.setAttribute(attr, ''); b.setAttribute('aria-label', label); b.innerHTML = svg; a.append(b); return b; };
+            if (s.arrows) { mk('data-cf-prev', 'Previous project', `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">${ICON.prev}</svg>`); mk('data-cf-next', 'Next project', `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">${ICON.next}</svg>`); }
+            if (s.pause && s.autoplay) {
+              const t = mk('data-cf-toggle', 'Pause slideshow', '<svg class="i-pause" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg><svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>');
+              t.dataset.labelPause = 'Pause slideshow'; t.dataset.labelPlay = 'Play slideshow';
+            }
+            ctl.append(a);
+          }
+          bar.append(ctl);
+        }
+        root.append(stage, bar);
+        frame.replaceChildren(root);
+        destroyPreview = initCoverflow(root);
+      }
+
+      // -- Large view of one slider image --
+      const zoomDlg = $<HTMLDialogElement>('[data-zoom]');
+      function openZoom(src: string, title: string) {
+        $<HTMLImageElement>('[data-zoom-img]').src = src;
+        $<HTMLElement>('[data-zoom-title]').textContent = title;
+        zoomDlg.showModal();
+      }
+      $('[data-zoom-close]').addEventListener('click', () => zoomDlg.close());
+
+      // -- Add projects (several at once). Projects already in the slider are not offered (no duplicates). --
       const picker = $<HTMLDialogElement>('[data-picker]');
       const search = $<HTMLInputElement>('[data-picker-search]');
-      const showAll = $<HTMLInputElement>('[data-picker-all]');
-      let pickFor: { g: Group; slot: number | null } | null = null;
-      function openPicker(g: Group, slot: number | null) {
-        if (slot === null && g.items.length >= MAX_FEATURED) return;
-        pickFor = { g, slot };
-        $<HTMLElement>('[data-picker-title]').textContent = slot === null ? `Add to ${g.title}` : `Replace “${nameOf(g.items[slot]!.project)}”`;
-        search.value = ''; showAll.checked = false;
+      const pickCat = $<HTMLSelectElement>('[data-picker-cat]');
+      const pickMsg = $<HTMLElement>('[data-picker-msg]');
+      const pickAdd = $<HTMLButtonElement>('[data-picker-add]');
+      let pickFor: Group | null = null;
+      const picked: string[] = [];
+      function openPicker(g: Group) {
+        if (g.items.length >= MAX_FEATURED) return;
+        pickFor = g; picked.length = 0;
+        $<HTMLElement>('[data-picker-title]').textContent = `Add projects to ${g.title}`;
+        search.value = '';
+        pickCat.replaceChildren(...[['', g.chapters.length > 1 ? 'This slider’s sections' : `${data.chapters.find((c) => c.id === g.chapter)?.title ?? 'This section'} only`], ['*', 'All sections'], ...data.chapters.map((c) => [c.id, c.title])].map(([v, t]) => {
+          const o = el('option', undefined, t) as HTMLOptionElement; o.value = v!; return o;
+        }));
         renderPicker();
         picker.showModal();
         search.focus();
       }
       function renderPicker() {
         if (!pickFor) return;
-        const { g, slot } = pickFor;
+        const g = pickFor;
         const q = search.value.trim().toLowerCase();
         const taken = new Set(g.items.map((it) => it.project));
+        const room = MAX_FEATURED - g.items.length;
+        const f = pickCat.value;
         const rows: HTMLElement[] = [];
         for (const c of data.chapters) {
-          if (!showAll.checked && !g.chapters.includes(c.id)) continue;
+          if (f === '' ? !g.chapters.includes(c.id) : f !== '*' && f !== c.id) continue;
           for (const id of c.projects) {
             if (taken.has(id)) continue;
+            const p = data.projects[id]!;
             const name = nameOf(id);
-            if (q && !`${name} ${c.title}`.toLowerCase().includes(q)) continue;
+            if (q && !`${name} ${c.title} ${p.country ?? ''} ${p.services ?? ''}`.toLowerCase().includes(q)) continue;
             const li = el('li');
-            const b = el('button', 'pick') as HTMLButtonElement;
-            b.type = 'button';
-            const t = el('span', 'txt');
-            t.append(el('span', 'name', name), el('span', 'sub', `${c.title} · ${mediaText(data.projects[id]!)}${data.projects[id]!.hidden ? ' · Hidden' : ''}`));
-            b.append(thumbImg(thumbFor(id), 72, 51), t);
-            // Adding or replacing starts a fresh selection: a project with a single board or video selects
-            // it; otherwise the media manager opens, and cancelling it undoes the add/replace.
-            b.addEventListener('click', () => {
-              const all = data.projects[id]!.boards, vids = data.projects[id]!.videos ?? [];
-              const one = all.length + vids.length === 1;
-              const item: Item = { project: id, boards: one && all.length ? [all[0]!] : [] };
-              if (one && vids.length) item.videos = [vids[0]!.id];
-              let undo: () => void;
-              if (slot === null) {
-                if (g.items.length >= MAX_FEATURED) return;
-                g.items.push(item);
-                undo = () => { g.items.splice(g.items.indexOf(item), 1); };
-              } else {
-                const prev = g.items[slot]!;
-                g.items[slot] = item;
-                undo = () => { g.items[g.items.indexOf(item)] = prev; };
-              }
-              picker.close();
-              if (one) featuredEdit();
-              else openBoards(item, undo);
+            const lab = el('label', picked.includes(id) ? 'pick is-picked' : 'pick');
+            const box = el('input') as HTMLInputElement;
+            box.type = 'checkbox'; box.checked = picked.includes(id);
+            box.disabled = !box.checked && picked.length >= room;
+            box.addEventListener('change', () => {
+              if (box.checked) picked.push(id); else picked.splice(picked.indexOf(id), 1);
+              renderPicker();
             });
-            li.append(b);
+            const t = el('span', 'txt');
+            t.append(el('span', 'name', name), el('span', 'sub', [c.title, p.country, mediaText(p), p.hidden && 'Hidden project'].filter(Boolean).join(' · ')));
+            lab.append(box, thumbImg(thumbFor(id), 72, 51), t);
+            li.append(lab);
             rows.push(li);
           }
         }
-        $<HTMLOListElement>('[data-picker-list]').replaceChildren(...(rows.length ? rows : [el('li', 'msg', q || showAll.checked ? 'No matching projects.' : 'No projects in this category yet — add them under All Projects first.')]));
+        $<HTMLOListElement>('[data-picker-list]').replaceChildren(...(rows.length ? rows : [el('li', 'msg', q || f ? 'No matching projects.' : 'Every project of this section is already in the slider — choose “All sections” to see others.')]));
+        pickAdd.disabled = !picked.length;
+        pickAdd.textContent = picked.length ? `Add ${plural(picked.length, 'project')}` : 'Add to slider';
+        pickMsg.textContent = picked.length >= room ? `This slider holds up to ${MAX_FEATURED} projects.` : '';
       }
       search.addEventListener('input', renderPicker);
-      showAll.addEventListener('change', renderPicker);
-      $('[data-picker-close]').addEventListener('click', () => picker.close());
+      pickCat.addEventListener('change', renderPicker);
+      pickAdd.addEventListener('click', () => {
+        if (!pickFor) return;
+        // Each project starts with its first board (or, for a video-only project, its first video)
+        for (const id of picked) {
+          if (pickFor.items.some((it) => it.project === id) || pickFor.items.length >= MAX_FEATURED) continue;
+          const p = data.projects[id]!;
+          const item: Item = { project: id, boards: p.boards[0] ? [p.boards[0]] : [] };
+          if (!p.boards.length && p.videos?.length) item.videos = [p.videos[0]!.id];
+          pickFor.items.push(item);
+        }
+        picker.close();
+        featuredEdit();
+      });
+      for (const x of document.querySelectorAll('[data-picker-close], [data-picker-cancel]')) x.addEventListener('click', () => picker.close());
+      picker.addEventListener('close', () => { pickFor = null; picked.length = 0; });
 
-      // Featured boards manager: tick any of the project's boards (uncropped thumbnails), reorder the
-      // selection with ↑/↓. Edits a draft; Done applies it (at least one board), Cancel/Esc discards it
-      // and, for a just-added/replaced project, undoes that too.
-      const bm = $<HTMLDialogElement>('[data-bm]');
-      const bmMsg = $<HTMLElement>('[data-bm-msg]');
-      // covers: Selected-Work-only thumbnails per video id (a file name, or a new image chosen here)
-      let bmFor: { it: Item; draft: string[]; vdraft: string[]; covers: Record<string, string | Board>; undo: (() => void) | null } | null = null;
-      function openBoards(it: Item, undo: (() => void) | null) {
-        bmFor = { it, draft: [...it.boards], vdraft: [...(it.videos ?? [])], covers: { ...(it.covers ?? {}) }, undo };
-        const p = data.projects[it.project]!;
-        $<HTMLElement>('[data-bm-boards]').hidden = !p.boards.length;
-        $<HTMLElement>('[data-bmv]').hidden = !p.videos?.length;
-        $<HTMLElement>('[data-bm-title]').textContent = `Featured ${p.videos?.length ? (p.boards.length ? 'media' : 'videos') : 'boards'} — ${nameOf(it.project)}`;
-        bmMsg.textContent = '';
-        renderBoards();
-        bm.showModal();
+      // -- Slider cover: any image of the project, or an uploaded one (slider only) --
+      const cov = $<HTMLDialogElement>('[data-cov]');
+      const covMsg = $<HTMLElement>('[data-cov-msg]');
+      let covFor: { it: Item; choice: string | Board | null } | null = null; // null choice = original cover
+      function openCover(it: Item) {
+        covFor = { it, choice: it.cover ?? null };
+        $<HTMLElement>('[data-cov-title]').textContent = `Slider cover — ${nameOf(it.project)}`;
+        covMsg.textContent = '';
+        renderCover();
+        cov.showModal();
       }
-      function renderBoards() {
-        if (!bmFor) return;
-        const { it, draft } = bmFor;
-        const all = data.projects[it.project]!.boards;
-        const label = (b: string) => `Board ${all.indexOf(b) + 1}`;
-        $<HTMLOListElement>('[data-bm-all]').replaceChildren(...all.map((b) => {
-          const on = draft.includes(b);
+      function renderCover() {
+        if (!covFor) return;
+        const { it, choice } = covFor;
+        const p = data.projects[it.project]!;
+        const opts: { key: string | Board | null; label: string; src: string }[] = [
+          { key: null, label: 'Original cover', src: coverUrl({ ...it, cover: undefined }) },
+          ...p.boards.map((b, i) => ({ key: b, label: `Board ${i + 1}`, src: fileUrl(p.folder, b) })),
+          ...(p.videos ?? []).flatMap((v, i) => (v.thumb ? [{ key: v.thumb, label: `Video ${i + 1} thumbnail`, src: fileUrl(p.folder, v.thumb) }] : [])),
+        ];
+        if (it.cover && !projectImages(it.project).has(it.cover)) opts.push({ key: it.cover, label: 'Uploaded cover', src: fileUrl(p.folder, it.cover) });
+        if (choice && typeof choice !== 'string') opts.push({ key: choice, label: 'New upload', src: choice.url });
+        $<HTMLOListElement>('[data-cov-list]').replaceChildren(...opts.map((o) => {
           const li = el('li');
-          const lab = el('label', on ? 'cov is-current' : 'cov');
-          const box = el('input') as HTMLInputElement;
-          box.type = 'checkbox'; box.checked = on;
-          box.addEventListener('change', () => {
-            if (box.checked) draft.push(b); else draft.splice(draft.indexOf(b), 1);
-            bmMsg.textContent = '';
-            renderBoards();
-            ($<HTMLOListElement>('[data-bm-all]').children[all.indexOf(b)]?.querySelector('input') as HTMLElement | null)?.focus();
-          });
-          const img = el('img') as HTMLImageElement;
-          img.src = thumbFor(it.project, b); img.alt = '';
+          const on = o.key === choice;
+          const b = el('button', on ? 'cov is-current' : 'cov') as HTMLButtonElement;
+          b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+          const img = el('img') as HTMLImageElement; img.src = o.src; img.alt = '';
           const cap = el('span', 'cov-cap');
-          cap.append(box, el('span', undefined, label(b)), el('span', 'cov-state', on ? `Selected · #${draft.indexOf(b) + 1}` : 'Not selected'));
-          lab.append(img, cap);
-          li.append(lab);
+          cap.append(el('span', undefined, o.label), el('span', 'cov-state', on ? 'Selected' : ''));
+          b.append(img, cap);
+          b.addEventListener('click', () => { if (!covFor) return; dropPending(); covFor.choice = o.key; renderCover(); });
+          li.append(b);
           return li;
         }));
-        $<HTMLElement>('[data-bm-count]').textContent = `Selected boards (${draft.length}) — display order`;
-        const sel = $<HTMLOListElement>('[data-bm-sel]');
-        sel.replaceChildren(...(draft.length ? draft.map((b, i) => {
-          const li = el('li', 'item bm-item');
-          const ctrls = el('div', 'ctrls');
-          const mk = (t: string, aria: string, fn: () => void, disabled: boolean) => {
-            const x = el('button', 'mini', t) as HTMLButtonElement;
-            x.type = 'button'; x.disabled = disabled; x.setAttribute('aria-label', aria);
-            x.addEventListener('click', () => { fn(); renderBoards(); });
-            ctrls.append(x);
-          };
-          // swap locally: the draft only counts as a change once Done applies it
-          const swap = (j: number) => { [draft[i], draft[j]] = [draft[j]!, draft[i]!]; };
-          mk('↑', `Move ${label(b)} earlier`, () => swap(i - 1), i === 0);
-          mk('↓', `Move ${label(b)} later`, () => swap(i + 1), i === draft.length - 1);
-          mk('✕', `Unselect ${label(b)}`, () => { draft.splice(i, 1); }, false);
-          li.append(el('span', 'num', String(i + 1).padStart(2, '0')), thumbImg(thumbFor(it.project, b)), el('p', 'name', label(b)), ctrls);
-          return li;
-        }) : [el('li', 'msg', 'No boards selected yet.')]));
-        renderFeaturedVideos();
       }
-      const coverUrl = (c: string | Board, folder: string) => (typeof c === 'string' ? fileUrl(folder, c) : c.url);
-      function renderFeaturedVideos() {
-        if (!bmFor) return;
-        const { it, vdraft, covers } = bmFor;
-        const p = data.projects[it.project]!;
-        const all = p.videos ?? [];
-        const label = (vid: string) => { const k = all.findIndex((v) => v.id === vid); return `Video ${k + 1}${all[k]?.title ? ` — ${all[k]!.title}` : ''}`; };
-        $<HTMLOListElement>('[data-bmv-all]').replaceChildren(...all.map((v, k) => {
-          const on = vdraft.includes(v.id);
-          const li = el('li');
-          const lab = el('label', on ? 'cov is-current' : 'cov');
-          const box = el('input') as HTMLInputElement;
-          box.type = 'checkbox'; box.checked = on;
-          box.addEventListener('change', () => {
-            if (box.checked) vdraft.push(v.id); else vdraft.splice(vdraft.indexOf(v.id), 1);
-            bmMsg.textContent = '';
-            renderFeaturedVideos();
-            ($<HTMLOListElement>('[data-bmv-all]').children[k]?.querySelector('input') as HTMLElement | null)?.focus();
-          });
-          const img = el('img') as HTMLImageElement;
-          img.src = videoThumb(it.project, v.id); img.alt = '';
-          const cap = el('span', 'cov-cap');
-          cap.append(box, el('span', undefined, label(v.id)), el('span', 'cov-state', on ? `Selected · #${vdraft.indexOf(v.id) + 1}` : 'Not selected'));
-          lab.append(img, cap);
-          li.append(lab);
-          return li;
-        }));
-        $<HTMLElement>('[data-bmv-count]').textContent = `Selected videos (${vdraft.length}) — display order`;
-        $<HTMLOListElement>('[data-bmv-sel]').replaceChildren(...(vdraft.length ? vdraft.map((vid, i) => {
-          const li = el('li', 'item bm-item');
-          const ctrls = el('div', 'ctrls');
-          const mk = (t: string, aria: string, fn: () => void, disabled: boolean) => {
-            const x = el('button', 'mini', t) as HTMLButtonElement;
-            x.type = 'button'; x.disabled = disabled; x.setAttribute('aria-label', aria);
-            x.addEventListener('click', () => { fn(); renderFeaturedVideos(); });
-            ctrls.append(x);
-          };
-          const swap = (j: number) => { [vdraft[i], vdraft[j]] = [vdraft[j]!, vdraft[i]!]; };
-          mk('↑', `Move ${label(vid)} earlier`, () => swap(i - 1), i === 0);
-          mk('↓', `Move ${label(vid)} later`, () => swap(i + 1), i === vdraft.length - 1);
-          mk('✕', `Unselect ${label(vid)}`, () => { vdraft.splice(i, 1); }, false);
-          const c = covers[vid];
-          const txt = el('div', 'txt');
-          txt.append(el('p', 'name', label(vid)), el('p', 'sub', c ? 'Custom Selected Work thumbnail' : 'Uses the video’s own thumbnail'));
-          const acts = el('div', 'facts');
-          const lk = (t: string, cls: string, fn: () => void) => { const x = el('button', cls, t) as HTMLButtonElement; x.type = 'button'; x.addEventListener('click', fn); acts.append(x); };
-          lk(c ? 'Replace Selected Work thumbnail' : 'Set Selected Work thumbnail', 'link', () => { coverFor = vid; coverInput.click(); });
-          if (c) lk('Use video thumbnail', 'link link--danger', () => {
-            if (typeof c !== 'string') URL.revokeObjectURL(c.url);
-            delete covers[vid];
-            renderFeaturedVideos();
-          });
-          txt.append(acts);
-          li.append(el('span', 'num', String(i + 1).padStart(2, '0')), thumbImg(c ? coverUrl(c, p.folder) : videoThumb(it.project, vid)), txt, ctrls);
-          return li;
-        }) : [el('li', 'msg', 'No videos selected.')]));
-      }
-      const coverInput = $<HTMLInputElement>('[data-bmv-cover]');
-      let coverFor = '';
-      coverInput.addEventListener('change', async () => {
-        const file = coverInput.files?.[0];
-        coverInput.value = '';
-        if (!file || !bmFor) return;
-        bmMsg.textContent = 'Optimizing image…';
+      // A new upload that is not chosen any more is forgotten
+      const dropPending = (keep?: Board) => { const c = covFor?.choice; if (c && typeof c !== 'string' && c !== keep) URL.revokeObjectURL(c.url); };
+      $<HTMLInputElement>('[data-cov-file]').addEventListener('change', async (ev) => {
+        const input = ev.target as HTMLInputElement;
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file || !covFor) return;
+        covMsg.textContent = 'Optimizing image…';
         try {
           const b = await processImage(file, THUMB_EDGE, 320);
-          const old = bmFor.covers[coverFor];
-          if (old && typeof old !== 'string') URL.revokeObjectURL(old.url);
-          bmFor.covers[coverFor] = b;
-          bmMsg.textContent = '';
-        } catch (e) { bmMsg.textContent = (e as Error).message; }
-        renderFeaturedVideos();
+          dropPending();
+          covFor.choice = b;
+          covMsg.textContent = '';
+        } catch (e) { covMsg.textContent = (e as Error).message; }
+        renderCover();
       });
-      $('[data-bm-done]').addEventListener('click', () => {
-        if (!bmFor) return;
-        if (!bmFor.draft.length && !bmFor.vdraft.length) { bmMsg.textContent = 'Select at least one board or video.'; return; }
-        const { it, draft, vdraft, covers, undo } = bmFor;
+      $('[data-cov-done]').addEventListener('click', () => {
+        if (!covFor) return;
+        const { it, choice } = covFor;
         const p = data.projects[it.project]!;
-        // Selected Work thumbnails: only for selected videos; new images get new file names
-        const prev = it.covers ?? {}, next: Record<string, string> = {};
-        for (const vid of vdraft) {
-          const c = covers[vid];
-          if (!c) continue;
-          if (typeof c === 'string') next[vid] = c;
-          else { const n = freshName(p.folder, 'v', c.ext); uploads.set(`${p.folder}/${n}`, c); next[vid] = n; }
-        }
-        for (const [vid, file] of Object.entries(prev)) if (next[vid] !== file) dropFile(p.folder, file);
-        for (const [vid, c] of Object.entries(covers)) if (typeof c !== 'string' && !vdraft.includes(vid)) URL.revokeObjectURL(c.url);
-        const changed = undo !== null || draft.join() !== it.boards.join() || vdraft.join() !== (it.videos ?? []).join() || JSON.stringify(next) !== JSON.stringify(prev);
-        it.boards = draft;
-        if (vdraft.length) it.videos = vdraft; else delete it.videos;
-        if (Object.keys(next).length) it.covers = next; else delete it.covers;
-        bmFor = null;
-        bm.close();
-        if (changed) featuredEdit();
+        const old = it.cover;
+        if (choice === null) delete it.cover;
+        else if (typeof choice === 'string') it.cover = choice;
+        else { const n = freshName(p.folder, 'v', choice.ext); uploads.set(`${p.folder}/${n}`, choice); it.cover = n; }
+        covFor = null;
+        cov.close();
+        if (it.cover !== old) { releaseCover(it, old); featuredEdit(); }
       });
-      const bmCancel = () => {
-        if (!bmFor) return;
-        for (const c of Object.values(bmFor.covers)) if (typeof c !== 'string') URL.revokeObjectURL(c.url);
-        bmFor.undo?.();
-        bmFor = null;
-        render();
-      };
-      for (const x of document.querySelectorAll('[data-bm-cancel]')) x.addEventListener('click', () => { bmCancel(); bm.close(); });
-      bm.addEventListener('close', bmCancel); // Esc
+      const covCancel = () => { if (!covFor) return; dropPending(); covFor = null; };
+      for (const x of document.querySelectorAll('[data-cov-cancel]')) x.addEventListener('click', () => { covCancel(); cov.close(); });
+      cov.addEventListener('close', covCancel);
+
+      // -- Unpublished Selected Work edits survive a reload (this browser only, as a convenience: the
+      //    website itself only ever reads what is published to GitHub) --
+      const DRAFT_KEY = 'portfolio-admin-slider-draft';
+      type Draft = { sha: string; at: number; featured: Group[]; slider: Partial<SliderSettings> | null };
+      function saveDraft() {
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ sha: dataSha, at: Date.now(), featured: data.featured ?? [], slider: data.slider ?? null } satisfies Draft)); } catch {}
+      }
+      const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); } catch {} };
+      function offerDraft() {
+        let d: Draft | null = null;
+        try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null'); } catch {}
+        // Only a draft made from the version that is still on GitHub can be restored safely
+        if (!d || d.sha !== dataSha || !Array.isArray(d.featured)) { clearDraft(); return; }
+        if (JSON.stringify(d.featured) === JSON.stringify(data.featured ?? []) && JSON.stringify(d.slider) === JSON.stringify(data.slider ?? null)) { clearDraft(); return; }
+        const box = $<HTMLElement>('[data-sm-draft]');
+        $<HTMLElement>('[data-sm-draft-text]').textContent = `Unpublished Selected Work changes from ${new Date(d.at).toLocaleString()} were found in this browser.`;
+        box.hidden = false;
+        $('[data-sm-draft-restore]').addEventListener('click', () => {
+          // Drop anything that no longer exists (deleted projects, cover uploads that were never published)
+          for (const g of d!.featured) {
+            g.items = g.items.filter((it) => data.projects[it.project] && chapterOf(it.project));
+            for (const it of g.items) {
+              const p = data.projects[it.project]!;
+              it.boards = it.boards.filter((b) => p.boards.includes(b));
+              if (it.cover && !projectImages(it.project).has(it.cover) && !inRepo.has(`${p.folder}/${it.cover}`)) delete it.cover;
+              if (!it.boards.length && !it.videos?.length && p.boards[0]) it.boards = [p.boards[0]];
+            }
+          }
+          data.featured = d!.featured;
+          if (d!.slider) data.slider = d!.slider; else delete data.slider;
+          featuredChanged = true; sliderChanged = true; dirty = true;
+          box.hidden = true;
+          render();
+        }, { once: true });
+        $('[data-sm-draft-discard]').addEventListener('click', () => { clearDraft(); box.hidden = true; }, { once: true });
+      }
 
       // Edit project: the project's text fields and its boards, edited as a draft. "Save changes" applies
       // the whole draft in place (same id, category and position), so the website (both languages) and
@@ -1060,6 +1370,8 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
           if (it.project !== id) continue;
           const before = JSON.stringify(it);
           it.boards = [...new Set(it.boards.map((b) => swap.get(b) ?? b).filter((b) => p.boards.includes(b)))];
+          // A slider cover that was a board follows its replacement, and is dropped with a removed board
+          if (it.cover && /^d-/.test(it.cover)) { const c = swap.get(it.cover) ?? it.cover; if (p.boards.includes(c)) it.cover = c; else delete it.cover; }
           const v = (it.videos ?? []).filter((x) => vids.includes(x));
           for (const [vid, file] of Object.entries(it.covers ?? {})) if (!v.includes(vid)) { dropFile(p.folder, file); delete it.covers![vid]; }
           if (!it.boards.length && !v.length) { if (p.boards.length) it.boards = [p.boards[0]!]; else if (vids.length) v.push(vids[0]!); }
@@ -1281,6 +1593,15 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
 
       // Checked again right before publishing (also protects against a hand-edited file)
       function validateFeatured() {
+        // Slider settings are stored checked and within their limits (global: complete; overrides: only
+        // the values a carousel overrides)
+        if (data.slider) data.slider = resolveSlider(data.slider);
+        for (const g of data.featured ?? []) {
+          if (!g.settings) continue;
+          const r = resolveSlider(data.slider, g.settings), own: Partial<SliderSettings> = {};
+          for (const k of Object.keys(g.settings) as (keyof SliderSettings)[]) if (k in SLIDER_DEFAULTS) (own as Record<string, unknown>)[k] = r[k];
+          if (Object.keys(own).length) g.settings = own; else delete g.settings;
+        }
         for (const c of data.chapters) for (const id of c.projects) {
           const p = data.projects[id];
           if (!p) throw new Error(`section “${c.title}” refers to a project that no longer exists (${id})`);
@@ -1295,6 +1616,7 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
         }
         for (const g of data.featured ?? []) {
           if (g.items.length > MAX_FEATURED) throw new Error(`“${g.title}” has more than ${MAX_FEATURED} projects`);
+          if (!data.chapters.some((c) => c.id === g.chapter)) throw new Error(`the “${g.title}” carousel links to a section that no longer exists`);
           const seen = new Set<string>();
           for (const it of g.items) {
             const p = data.projects[it.project];
@@ -1307,6 +1629,8 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
             const vids = (p.videos ?? []).map((v) => v.id), sel = it.videos ?? [];
             if (new Set(sel).size !== sel.length || sel.some((v) => !vids.includes(v)) || Object.keys(it.covers ?? {}).some((v) => !sel.includes(v)))
               throw new Error(`the selected videos of “${nameOf(it.project)}” do not match its videos`);
+            if (it.cover && !projectImages(it.project).has(it.cover) && !inRepo.has(`${p.folder}/${it.cover}`) && !uploads.has(`${p.folder}/${it.cover}`))
+              throw new Error(`the slider cover of “${nameOf(it.project)}” no longer exists — choose another one`);
           }
         }
       }
@@ -1486,7 +1810,7 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
           const hid = vis.filter((id) => data.projects[id]!.hidden), shown = vis.filter((id) => !data.projects[id]!.hidden);
           const message = `Portfolio manager: ${[added.size && `add ${names(added)}`, deleted.size && `delete ${[...deleted.values()].join(', ')}`,
             hid.length && `hide ${names(hid)}`, shown.length && `unhide ${names(shown)}`,
-            mv.length && `move ${mv.map((id) => `${names([id])} to ${chapterOf(id)!.title}`).join(', ')}`, reordered && 'reorder projects', detailsChanged && 'edit project details', boardsChanged.size && `update boards of ${names(boardsChanged)}`, videosChanged.size && `update videos of ${names(videosChanged)}`, featuredChanged && 'update Selected Work'].filter(Boolean).join(', ') || 'update portfolio'}`;
+            mv.length && `move ${mv.map((id) => `${names([id])} to ${chapterOf(id)!.title}`).join(', ')}`, reordered && 'reorder projects', detailsChanged && 'edit project details', boardsChanged.size && `update boards of ${names(boardsChanged)}`, videosChanged.size && `update videos of ${names(videosChanged)}`, featuredChanged && 'update Selected Work', sliderChanged && 'update slider settings'].filter(Boolean).join(', ') || 'update portfolio'}`;
           const commit = await gh(repo('/git/commits'), { method: 'POST', body: JSON.stringify({ message, tree: newTree.sha, parents: [head] }) });
           await gh(repo(`/git/refs/heads/${BRANCH}`), { method: 'PATCH', body: JSON.stringify({ sha: commit.sha, force: false }) });
 
@@ -1498,6 +1822,8 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
           videosChanged.clear();
           dirty = false;
           featuredChanged = false;
+          sliderChanged = false;
+          clearDraft();
           detailsChanged = false;
           moved.clear();
           deleted.clear();
@@ -1755,6 +2081,60 @@ for (const [id, p] of Object.entries(portfolioData.projects)) {
         .fitem > :last-child { grid-column: 2 / -1; }
         .publish { flex-direction: column; align-items: stretch; gap: 8px; }
       }
+      /* ---- Selected Work — Slider Management ---- */
+      .sm-title { margin: 8px 0 6px; font-size: 1.375rem; }
+      .sm-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--blue); font-size: 0.9375rem; }
+      .sm-block { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule-dark); }
+      .sm-block-head, .fgroup-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+      .sm-block-head h3 { margin: 0; font-size: 1.125rem; }
+      .sm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .sm-tools select { width: auto; }
+      .fgroup { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule-dark); scroll-margin-top: 16px; }
+      .fgroup.is-off .fhead { color: var(--cream-dim); }
+      .sm-count { margin-top: 4px; }
+      .fitem, .sm-cat { grid-template-columns: 2rem 96px minmax(0, 1fr) auto; }
+      .fitem.is-hidden .name::after, .sm-cat.is-hidden .name::after { content: none; }
+      .sm-cat.is-hidden .sub { color: #ffb74d; }
+      .fitem[draggable=true], .sm-cat[draggable=true] { cursor: grab; }
+      .fitem.is-dragging, .sm-cat.is-dragging { opacity: 0.4; }
+      .fitem.is-over, .sm-cat.is-over { box-shadow: inset 0 2px 0 var(--blue); }
+      .sm-thumb { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; }
+      .sm-thumb:hover img { outline: 2px solid var(--blue); }
+      .sm-nothumb { width: 96px; height: 68px; border: 1px dashed var(--rule-dark); }
+      .sm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+      .tag { padding: 2px 8px; border: 1px solid var(--blue); color: var(--blue); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+      .tag--off { border-color: #ffb74d; color: #ffb74d; }
+      .sm-onoff { font-size: 0.875rem; }
+      .sm-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px 32px; margin-top: 14px; }
+      .sm-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+      .sm-lab { flex: 0 0 11em; font-size: 0.875rem; text-transform: none; letter-spacing: 0; }
+      .sm-row--bool .sm-lab { flex: 1; }
+      .sm-row input[type=range] { flex: 1; min-width: 70px; accent-color: var(--blue); }
+      .sm-row input[type=number] { width: 5.5em; padding: 6px 8px; }
+      .sm-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--blue); }
+      .sm-row input:disabled { opacity: 0.4; }
+      .sm-unit { width: 2em; color: var(--cream-dim); font-size: 0.8125rem; }
+      .sm-adv { margin-top: 18px; }
+      .sm-adv summary { cursor: pointer; font-weight: 800; font-size: 0.9375rem; }
+      .sm-adv .hint { margin-top: 8px; }
+      .sm-adv > .link { margin-top: 12px; }
+      .sm-preview { margin: 18px 0 8px; }
+      .sm-prev-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+      .sm-prev-bar [aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: var(--ink); }
+      /* The preview runs at the website's real widths: desktop breaks out of this narrow column */
+      .sm-frame { --gutter: 32px; position: relative; overflow: hidden; padding: 32px var(--gutter); background: var(--paper); color: var(--ink); }
+      .sm-frame--desktop { width: min(1296px, calc(100vw - 32px)); left: 50%; translate: -50% 0; }
+      .sm-frame--mobile { --gutter: 17px; width: 390px; max-width: 100%; margin-inline: auto; padding-block: 24px; }
+      .sm-frame .cf-client { color: var(--ink); }
+      .sm-empty { color: var(--label); }
+      .picker-filter { display: flex; flex-wrap: wrap; gap: 10px; }
+      .picker-filter input { flex: 1 1 220px; }
+      .picker-filter select { flex: 0 1 auto; width: auto; }
+      label.pick { grid-template-columns: 18px 72px minmax(0, 1fr); }
+      label.pick input[type=checkbox] { flex: none; width: 18px; height: 18px; accent-color: var(--blue); }
+      .pick.is-picked { background: rgb(0 160 222 / 0.12); }
+      button.cov { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+      .sm-zoom img { display: block; max-width: 100%; max-height: 76vh; margin-inline: auto; object-fit: contain; background: var(--paper); }
     </style>
   </body>
 </html>
