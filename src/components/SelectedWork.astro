@@ -1,82 +1,122 @@
 ---
-import { Image } from 'astro:assets';
-import Videos from './Videos.astro';
-import { chapters, featured, rowsOf, videoOnly } from '../data/portfolio';
+import { getImage } from 'astro:assets';
+import ExploreCta from './ExploreCta.astro';
+import { chapters, featured } from '../data/portfolio';
 import { chapterTitle, country, groupTitle, langOf, services, projectText, ui } from '../i18n/ui';
 
 const lang = langOf(Astro.url);
 const t = ui[lang].selected;
-const w = ui[lang].work;
 
-// Selected Work: a short introduction to the portfolio — five groups (portfolio.json → "featured",
-// managed from /admin/) of up to four projects. Each project shows only its SELECTED boards, in the
-// chosen order; the full portfolio below still shows every board. Projects are the same records the
-// full portfolio renders; nothing is duplicated.
-// Layout follows the full portfolio: one project per row with its boards two per row from 760 px
-// (two consecutive single-board projects share a row), one column on phones, never cropped.
-// Each board opens the shared viewer (Work.astro), which walks only that project's selected boards.
+// Selected Work: a curated preview of the portfolio — the featured groups (portfolio.json → "featured",
+// managed from /admin/), each shown as its own slider of up to four projects, in the stored order.
+// A slide shows the project's first selected board (or its video's thumbnail), whole and never cropped,
+// and links to that project in the full portfolio below. Projects are the same records the full
+// portfolio renders; nothing is duplicated.
 
 // Same widths/format/quality as Work.astro, so the build reuses the exact same image files.
-const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
-// Packaging and motion are only named once they have featured work (empty groups are not rendered)
-const packaging = featured.some((g) => g.chapter.id === 'packaging');
-const motion = featured.some((g) => g.chapter.id === 'motion');
+const WIDTHS = [640, 960, 1400, 1920];
+const SIZES = '(min-width: 1440px) 1120px, (min-width: 1024px) 80vw, 91vw';
+
+const groups = await Promise.all(featured.map(async (g) => ({
+  ...g,
+  slides: await Promise.all(g.projects.map(async (p) => {
+    const client = projectText(lang, p.client), title = p.title && projectText(lang, p.title);
+    const name = [client, title].filter(Boolean).join(' — ');
+    const meta = [p.country && country(lang, p.country), p.services ? services(lang, p.services) : chapterTitle(lang, p.chapter, chapters.find((c) => c.id === p.chapter)!.title)].filter(Boolean).join(' · ');
+    const visual = p.boards[0] ?? p.videos.find((v) => v.thumb)?.thumb;
+    const img = visual && await getImage({ src: visual.src, widths: WIDTHS, format: 'webp', quality: 82 });
+    return {
+      id: p.id, client, title, name, meta, video: !p.boards.length && p.videos.length > 0,
+      img: img && visual && {
+        src: img.src, srcset: img.srcSet.attribute, alt: lang === 'fr' ? visual.altFr : visual.alt,
+        width: visual.src.width, height: visual.src.height,
+      },
+    };
+  })),
+})));
 ---
 {featured.length > 0 && (
 <section class="selected" id="selected-work" aria-labelledby="selected-title">
   <div class="container">
     <header class="sel-intro">
-      <h2 id="selected-title" class="sel-title">{t.title}</h2>
-      <p class="sel-lede">{t.lede(packaging, motion)}</p>
+      <div class="sel-copy">
+        <h2 id="selected-title" class="sel-title">{t.title}</h2>
+        <p class="sel-lede">{t.lede}</p>
+      </div>
+      <a class="sel-cta" href="#full-portfolio">{t.fullCta}
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>
+      </a>
     </header>
 
-    {featured.map((g) => (
+    {groups.map((g) => {
+      const many = g.slides.length > 1;
+      const label = groupTitle(lang, g.id, g.title);
+      return (
       <section class="group" aria-labelledby={`sel-${g.id}`}>
         <header class="group-head">
           <p class="group-num">{g.number}</p>
-          <h3 id={`sel-${g.id}`} class="group-title">{groupTitle(lang, g.id, g.title)}</h3>
+          <h3 id={`sel-${g.id}`} class="group-title">{label}</h3>
         </header>
 
-        <div class="projects">
-          {rowsOf(g.projects).map((row) => (
-            <div class={videoOnly(row[0]) ? 'row vgrid' : row.length === 2 ? 'row pair' : 'row'}>
-              {row.map((p) => {
-                const client = projectText(lang, p.client), title = p.title && projectText(lang, p.title);
-            const name = [client, title].filter(Boolean).join(' — ');
-                const n = p.boards.length + p.videos.length;
-                const meta = [p.country && country(lang, p.country), p.services ? services(lang, p.services) : chapterTitle(lang, p.chapter, chapters.find((c) => c.id === p.chapter)!.title)].filter(Boolean).join(' · '); // the project's own section
-                return (
-                  <article class="project" aria-labelledby={`sel-title-${g.id}-${p.id}`}>
-                    <header class="project-head">
-                      <h4 id={`sel-title-${g.id}-${p.id}`} class="client">{client}{title && <span class="ptitle"> — {title}</span>}</h4>
-                      <p class="meta">{meta}</p>
-                    </header>
-                    {p.boards.length > 0 && <div class="boards">
-                      {p.boards.map((v, i) => (
-                        <button type="button" class="board"
-                          data-viewer data-viewer-set={`${g.id}/${p.id}`} data-project={name} data-pos={`${i + 1} / ${n}`}>
-                          <Image src={v.src} alt={lang === 'fr' ? v.altFr : v.alt} widths={[640, 960, 1400, 1920]}
-                            sizes={SIZES} format="webp" quality={82} loading="lazy" decoding="async" />
-                          <span class="zoom" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.5 4.5-1.41 1.41-4.5-4.5A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Zm1 2.5v2h2v2h-2v2h-2v-2h-2v-2h2v-2h2Z" fill="currentColor"/></svg>
-                          </span>
-                          <span class="visually-hidden">{w.open}</span>
-                        </button>
-                      ))}
-                    </div>}
-                    {p.videos.length > 0 && <Videos videos={p.videos} name={name} offset={p.boards.length} total={n} set={`${g.id}/${p.id}`} stack={videoOnly(p)} />}
-                  </article>
-                );
-              })}
+        <div class:list={['slider', { many }]} data-slider={many ? '' : undefined}
+          role="region" aria-roledescription="carousel" aria-label={t.slider(label)} tabindex={many ? 0 : undefined}>
+          <div class="frame">
+            <div class="stage" data-stage>
+              {g.slides.map((s, i) => (
+                <a class:list={['slide', { 'is-active': i === 0, video: s.video }]} href={`#${s.id}`} data-slide
+                  aria-label={t.openProject(s.name)} aria-hidden={i ? 'true' : undefined} tabindex={i ? -1 : undefined}>
+                  {s.img
+                    ? (i === 0
+                      ? <img src={s.img.src} srcset={s.img.srcset} sizes={SIZES} alt={s.img.alt} width={s.img.width} height={s.img.height} loading="lazy" decoding="async" />
+                      : <img data-src={s.img.src} data-srcset={s.img.srcset} sizes={SIZES} alt={s.img.alt} width={s.img.width} height={s.img.height} decoding="async" />)
+                    : <span class="placeholder">{s.client}</span>}
+                  {s.video && <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>}
+                </a>
+              ))}
             </div>
-          ))}
+            {many && <button type="button" class="peek" tabindex="-1" aria-hidden="true" data-peek><img alt="" sizes="(min-width: 1440px) 220px, 16vw" /></button>}
+          </div>
+
+          <div class="bar">
+            <div class="captions" aria-live="off" data-captions>
+              {g.slides.map((s, i) => (
+                <div class:list={['caption', { 'is-active': i === 0 }]} data-caption aria-hidden={i ? 'true' : undefined}>
+                  <h4 class="client">{s.client}{s.title && <span class="ptitle"> — {s.title}</span>}</h4>
+                  <p class="meta">{s.meta}</p>
+                </div>
+              ))}
+            </div>
+            {many && (
+              <div class="controls">
+                <p class="count"><span data-current>01</span> / {String(g.slides.length).padStart(2, '0')}</p>
+                <div class="dots">
+                  {g.slides.map((s, i) => (
+                    <button type="button" class="dot" data-dot aria-label={t.goTo(i + 1, s.name)} aria-current={i === 0 ? 'true' : undefined}><span></span></button>
+                  ))}
+                </div>
+                <div class="arrows">
+                  <button type="button" class="ctl" data-prev aria-label={t.prev}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                  </button>
+                  <button type="button" class="ctl" data-next aria-label={t.next}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                  </button>
+                  <button type="button" class="ctl" data-toggle aria-label={t.pause} data-label-pause={t.pause} data-label-play={t.play}>
+                    <svg class="i-pause" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>
+                    <svg class="i-play" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
-        <a class="explore" href={`#work-${g.chapter.id}`}>{t.explore(chapterTitle(lang, g.chapter.id, g.chapter.title))} <span aria-hidden="true">→</span></a>
+        <ExploreCta href={`#work-${g.chapter.id}`} kicker={t.discover} label={t.explore(chapterTitle(lang, g.chapter.id, g.chapter.title))} />
       </section>
-    ))}
+      );
+    })}
 
-    <header class="full-intro">
+    <header class="full-intro" id="full-portfolio">
       <h2 class="full-title">{t.fullTitle}</h2>
       <p class="sel-lede">{t.fullLede}</p>
     </header>
@@ -84,73 +124,251 @@ const motion = featured.some((g) => g.chapter.id === 'motion');
 </section>
 )}
 
+<script>
+  // Independent sliders: each advances every 2.5 s while it is mostly on screen, and pauses on hover,
+  // focus, touch, a hidden tab, the pause button or prefers-reduced-motion. Timers start when a slider
+  // becomes visible (plus a per-slider offset), so sliders never change in step.
+  const DWELL = 2500;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((root, n) => {
+    const slides = [...root.querySelectorAll<HTMLAnchorElement>('[data-slide]')];
+    const captions = [...root.querySelectorAll<HTMLElement>('[data-caption]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const current = root.querySelector<HTMLElement>('[data-current]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const peek = root.querySelector<HTMLButtonElement>('[data-peek]');
+    const peekImg = peek?.querySelector('img');
+    const live = root.querySelector<HTMLElement>('[data-captions]')!;
+    const count = slides.length;
+    let index = 0;
+    let timer = 0;
+    let first = true;
+    const paused = new Set<string>(calm.matches ? ['calm'] : []);
+
+    const load = (i: number) => {
+      const img = slides[i]?.querySelector<HTMLImageElement>('img[data-src]');
+      if (!img) return;
+      img.srcset = img.dataset.srcset!; img.src = img.dataset.src!;
+      img.removeAttribute('data-src'); img.removeAttribute('data-srcset');
+    };
+    const setPeek = () => {
+      const img = slides[(index + 1) % count]?.querySelector('img');
+      if (!peek || !peekImg) return;
+      if (!img) { peekImg.removeAttribute('src'); peekImg.removeAttribute('srcset'); return; }
+      peekImg.srcset = img.getAttribute('srcset') ?? img.dataset.srcset ?? '';
+      peekImg.src = img.getAttribute('src') ?? img.dataset.src ?? '';
+    };
+
+    const show = (i: number) => {
+      index = (i + count) % count;
+      load(index); load((index + 1) % count); // the next slide is ready before it is needed
+      slides.forEach((s, k) => {
+        const on = k === index;
+        s.classList.toggle('is-active', on);
+        if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+        s.tabIndex = on ? 0 : -1;
+        captions[k]?.classList.toggle('is-active', on);
+        if (on) captions[k]?.removeAttribute('aria-hidden'); else captions[k]?.setAttribute('aria-hidden', 'true');
+        if (on) dots[k]?.setAttribute('aria-current', 'true'); else dots[k]?.removeAttribute('aria-current');
+      });
+      current.textContent = String(index + 1).padStart(2, '0');
+      setPeek();
+    };
+
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    const schedule = () => {
+      stop();
+      if (paused.size) return;
+      const delay = DWELL + (first ? n * 450 : 0); // first run offset keeps sliders out of step
+      first = false;
+      timer = window.setTimeout(() => { show(index + 1); schedule(); }, delay);
+    };
+    const pause = (why: string) => { paused.add(why); stop(); root.classList.toggle('is-paused', true); };
+    const resume = (why: string) => {
+      paused.delete(why);
+      root.classList.toggle('is-paused', paused.size > 0);
+      if (!paused.size) schedule();
+    };
+    // Announce slide changes only when the visitor drives them (not during autoplay)
+    const manual = (i: number) => { live.setAttribute('aria-live', 'polite'); show(i); schedule(); };
+
+    root.querySelector('[data-prev]')!.addEventListener('click', () => manual(index - 1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => manual(index + 1));
+    peek?.addEventListener('click', () => manual(index + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => manual(k)));
+    const syncToggle = () => {
+      const off = paused.has('user');
+      toggle.setAttribute('aria-label', off ? toggle.dataset.labelPlay! : toggle.dataset.labelPause!);
+      toggle.classList.toggle('is-off', off);
+    };
+    toggle.addEventListener('click', () => { if (paused.has('user')) resume('user'); else pause('user'); syncToggle(); });
+    if (calm.matches) { toggle.hidden = true; root.classList.add('is-paused'); }
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); manual(index - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); manual(index + 1); }
+    });
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause('hover'); });
+    root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') resume('hover'); });
+    root.addEventListener('focusin', () => pause('focus'));
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) { resume('focus'); live.setAttribute('aria-live', 'off'); } });
+
+    // Swipe (touch / pen / mouse drag) on the image; a swipe never also opens the project
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    let x0 = 0, y0 = 0, swiped = false, touchTimer = 0;
+    stage.addEventListener('pointerdown', (e) => {
+      x0 = e.clientX; y0 = e.clientY; swiped = false;
+      if (e.pointerType !== 'mouse') { clearTimeout(touchTimer); pause('touch'); }
+    });
+    stage.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = true; manual(index + (dx < 0 ? 1 : -1)); }
+      if (e.pointerType !== 'mouse') touchTimer = window.setTimeout(() => resume('touch'), 1200);
+    });
+    stage.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'mouse') touchTimer = window.setTimeout(() => resume('touch'), 1200); });
+    stage.addEventListener('click', (e) => { if (swiped) { e.preventDefault(); swiped = false; } });
+    stage.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // Only sliders that are mostly visible play
+    pause('offscreen');
+    new IntersectionObserver(([e]) => { if (e?.isIntersecting) resume('offscreen'); else pause('offscreen'); }, { threshold: 0.55 }).observe(root);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause('tab'); else resume('tab'); });
+    calm.addEventListener('change', () => { if (calm.matches) { pause('calm'); toggle.hidden = true; } else { toggle.hidden = false; resume('calm'); } });
+
+    root.classList.add('is-ready');
+    show(0);
+  });
+</script>
+
 <style>
   .selected { background: var(--paper); color: var(--ink); padding-top: clamp(48px, 6vw, 88px); scroll-margin-top: calc(var(--header-h) + var(--catnav-h)); }
 
-  .sel-intro { margin-bottom: clamp(32px, 4vw, 56px); }
+  .sel-intro {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px;
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+  .sel-copy { flex: 1 1 420px; min-width: 0; }
   .sel-title, .full-title {
     font-size: clamp(2rem, 4.4vw, 3.5rem); font-weight: 800; line-height: 1.04;
     letter-spacing: 0.02em; text-transform: uppercase;
   }
   .sel-lede { margin-top: 10px; max-width: 60ch; font-size: clamp(0.9375rem, 1.2vw, 1.0625rem); line-height: 1.6; color: var(--label); }
 
-  .group + .group { margin-top: clamp(56px, 7vw, 96px); }
+  /* Full-portfolio CTA, right of the heading (below it on narrow screens) */
+  .sel-cta {
+    flex: none; display: inline-flex; align-items: center; gap: 12px;
+    padding: 16px 22px; background: var(--blue); color: var(--ink); text-decoration: none;
+    font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .sel-cta svg { transition: transform 0.3s var(--ease); }
+  .sel-cta:hover { background: var(--ink); color: var(--blue); }
+  .sel-cta:hover svg, .sel-cta:focus-visible svg { transform: translate(3px, -3px); }
+  @media (max-width: 759px) { .sel-cta { width: 100%; justify-content: space-between; } }
+
+  .group + .group { margin-top: clamp(48px, 6vw, 80px); }
   .group-head {
     display: flex; align-items: baseline; gap: 14px;
-    padding-bottom: clamp(12px, 1.5vw, 18px); margin-bottom: clamp(20px, 2.5vw, 32px);
+    padding-bottom: clamp(12px, 1.5vw, 18px); margin-bottom: clamp(16px, 2vw, 24px);
     border-bottom: 1px solid var(--rule-light);
   }
   .group-num { color: var(--blue); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.24em; }
   .group-title { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.005em; }
 
-  /* Same rules as the full portfolio (Work.astro): one project per row, its boards two per row from
-     760 px, consecutive single-board projects paired, video-only projects in a compact grid, one
-     column on phones */
-  .projects { display: flex; flex-direction: column; gap: clamp(40px, 5vw, 64px); }
-  .project-head { margin-bottom: 12px; }
+  /* ---- Slider ---- */
+  .slider { position: relative; }
+  .slider:focus-visible { outline-offset: 4px; }
+  .frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @media (min-width: 1024px) { .slider.many .frame { grid-template-columns: minmax(0, 1fr) 15%; } }
+
+  /* Stable size (no layout shift): 16:10, capped by the viewport; artwork is contained, never cropped */
+  .stage {
+    position: relative; overflow: hidden; aspect-ratio: 16 / 10; max-height: 74svh;
+    background: rgb(0 0 4 / 0.045);
+    touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  }
+  @media (max-width: 759px) { .stage { aspect-ratio: 4 / 3.4; } }
+
+  .slide {
+    --pad: clamp(10px, 1.6vw, 24px);
+    position: absolute; inset: 0; display: block; overflow: hidden;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+  }
+  .slide.is-active { opacity: 1; visibility: visible; transition: opacity 0.6s ease, visibility 0s; z-index: 1; }
+  .slide img {
+    position: absolute; inset: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad));
+    max-width: none; object-fit: contain;
+    transform: scale(1); transition: transform 0s linear 0.6s; /* reset once faded out */
+    will-change: transform;
+  }
+  /* Subtle zoom while a slide is on display (images only; text and controls stay still) */
+  .slider.is-ready .slide.is-active img { transform: scale(1.03); transition: transform 3.6s cubic-bezier(0.3, 0.1, 0.3, 1); }
+  .slide:focus-visible { outline-offset: -3px; }
+  .slide::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--rule-light);
+  }
+  .placeholder { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 800; text-transform: uppercase; color: var(--label); }
+  .play {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+    background: rgb(0 0 4 / 0.72); color: var(--cream); padding-left: 3px;
+  }
+
+  .peek {
+    position: relative; display: block; padding: 0; border: 0; overflow: hidden; cursor: pointer;
+    background: rgb(0 0 4 / 0.045);
+  }
+  .peek img { width: 100%; height: 100%; object-fit: cover; object-position: left center; opacity: 0.55; transition: opacity 0.4s var(--ease); }
+  .peek:hover img { opacity: 0.85; }
+  @media (max-width: 1023px) { .peek { display: none; } }
+
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+    margin-top: 14px;
+  }
+  .captions { display: grid; flex: 1 1 280px; min-width: 0; }
+  .caption { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s; }
+  .caption.is-active { opacity: 1; visibility: visible; transition: opacity 0.5s ease 0.1s, visibility 0s; }
   .client { margin: 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.25; }
   .ptitle { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--label); }
   .meta { margin-top: 4px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--value); }
 
-  .boards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-  @media (min-width: 760px) {
-    .boards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-    .pair .boards { grid-template-columns: minmax(0, 1fr); }
+  .controls { display: flex; align-items: center; gap: 18px; }
+  .count { font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; color: var(--label); white-space: nowrap; }
+  .count [data-current] { color: var(--ink); }
+  .dots { display: flex; }
+  .dot { display: grid; place-items: center; width: 28px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .dot span { display: block; width: 20px; height: 3px; background: rgb(0 0 4 / 0.16); transition: background-color 0.3s var(--ease); }
+  .dot:hover span { background: var(--label); }
+  .dot[aria-current] span { background: var(--blue); }
+  .arrows { display: flex; gap: 6px; }
+  .ctl {
+    display: grid; place-items: center; width: 40px; height: 40px; padding: 0; cursor: pointer;
+    border: 1px solid var(--ink); background: none; color: var(--ink);
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
   }
-  @media (max-width: 759px) { .pair { display: flex; flex-direction: column; gap: clamp(40px, 5vw, 64px); } }
-  .vgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 24px; align-items: start; }
-  .vgrid > .project { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 0; align-content: start; }
-  @media (min-width: 760px) { .vgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 48px; } }
-  @media (min-width: 1024px) { .vgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (min-width: 1280px) { .vgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ctl:hover { background: var(--blue); border-color: var(--blue); }
+  .ctl .i-play { display: none; }
+  .ctl.is-off .i-play { display: block; }
+  .ctl.is-off .i-pause { display: none; }
+  /* No JS: only the first slide shows and the controls would do nothing */
+  .slider.many:not(.is-ready) .controls { display: none; }
+  @media (max-width: 759px) {
+    .bar { flex-direction: column; align-items: stretch; }
+    .captions { flex: none; }
+    .controls { justify-content: space-between; gap: 10px; }
+    .dot { width: 24px; }
+    .dot span { width: 16px; }
+  }
 
-  .board {
-    position: relative; display: block; width: 100%; padding: 0; border: 0; background: none;
-    cursor: zoom-in; overflow: hidden; transition: box-shadow 0.25s var(--ease);
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide.is-active, .caption, .caption.is-active { transition: none; }
+    .slider.is-ready .slide.is-active img, .slide img { transform: none; transition: none; }
+    .sel-cta, .sel-cta svg { transition: none; }
   }
-  .board :global(img) { display: block; width: 100%; height: auto; box-shadow: inset 0 0 0 1px var(--rule-light); }
-  .board:hover { box-shadow: 0 10px 28px -12px rgb(0 0 4 / 0.28); }
-  .board:focus-visible { outline-offset: 2px; }
-  .zoom {
-    position: absolute; top: 10px; right: 10px;
-    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-    background: rgb(0 0 4 / 0.72); color: var(--cream);
-    opacity: 0; transform: scale(0.85);
-    transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
-  }
-  .board:hover .zoom, .board:focus-visible .zoom { opacity: 1; transform: none; }
-  @media (hover: none) { .zoom { opacity: 0.85; transform: none; width: 28px; height: 28px; top: 8px; right: 8px; } }
-
-  .explore {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: clamp(24px, 3vw, 36px);
-    padding-block: 10px 4px; font-size: 0.875rem; font-weight: 800; letter-spacing: 0.06em; color: var(--ink);
-    text-decoration: none; border-bottom: 1px solid var(--blue);
-    transition: color 0.2s var(--ease);
-  }
-  .explore span { color: var(--blue); transition: transform 0.2s var(--ease); }
-  .explore:hover { color: var(--blue); }
-  .explore:hover span { transform: translateX(3px); }
 
   /* Transition into the complete portfolio (Work follows directly, with its own top padding) */
   .full-intro {

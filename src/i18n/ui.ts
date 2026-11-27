@@ -39,10 +39,14 @@ const en = {
   catnav: { label: 'Portfolio categories', selected: 'Selected Work' },
   selected: {
     title: 'Selected Work',
-    // Joined into the introduction sentence; packaging and motion only appear once they have featured work
-    lede: (packaging: boolean, motion: boolean) =>
-      `A selection of brand identities, campaigns, editorial design,${packaging ? ' packaging,' : ''}${motion ? ' motion design and video,' : ''} and AI-powered visuals.`,
+    lede: 'A curated selection of projects across branding, digital campaigns, editorial design, packaging and AI-powered visuals.',
+    fullCta: 'View full portfolio',
+    discover: 'Discover more',
     explore: (title: string) => `Explore all ${title} projects`,
+    slider: (title: string) => `${title} — selected projects`,
+    prev: 'Previous project', next: 'Next project', pause: 'Pause slideshow', play: 'Play slideshow',
+    goTo: (n: number, name: string) => `Project ${n}: ${name}`,
+    openProject: (name: string) => `${name} — view the project in the full portfolio`,
     fullTitle: 'Full Portfolio',
     fullLede: 'Explore the complete collection of projects.',
   },
@@ -116,10 +120,15 @@ const fr: Dict = {
   proof: { label: 'Chiffres clés' },
   catnav: { label: 'Catégories du portfolio', selected: 'Sélection' },
   selected: {
-    title: 'Sélection de projets',
-    lede: (packaging: boolean, motion: boolean) =>
-      `Une sélection d’identités de marque, de campagnes, de design éditorial${packaging ? ', de packaging' : ''}${motion ? ', de motion design et de vidéo' : ''} et de visuels créés avec l’IA.`,
+    title: 'Projets sélectionnés',
+    lede: 'Une sélection de projets en identité visuelle, communication digitale, design éditorial, packaging et création assistée par l’IA.',
+    fullCta: 'Voir le portfolio complet',
+    discover: 'En découvrir plus',
     explore: (title: string) => `Voir tous les projets « ${title} »`,
+    slider: (title: string) => `${title} — projets sélectionnés`,
+    prev: 'Projet précédent', next: 'Projet suivant', pause: 'Mettre le diaporama en pause', play: 'Lancer le diaporama',
+    goTo: (n: number, name: string) => `Projet ${n} : ${name}`,
+    openProject: (name: string) => `${name} — voir le projet dans le portfolio complet`,
     fullTitle: 'Portfolio complet',
     fullLede: 'Découvrez l’ensemble des projets.',
   },
