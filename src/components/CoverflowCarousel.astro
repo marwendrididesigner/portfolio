@@ -1,6 +1,6 @@
 ---
-// Stacked coverflow carousel: one dominant centre card with up to two fanned cards on each side
-// (smaller, slightly rotated outward, behind it). Each project appears once — no duplicate cards: with
+// Stacked coverflow carousel: one dominant centre card with up to two cards on each side, smaller,
+// fainter and blurred, behind it on one straight horizontal axis (no rotation). Each project appears once — no duplicate cards: with
 // fewer than five projects, the cards that do not fit beside the centre wait in the stack behind it, and
 // cards travel through that stack as the carousel loops.
 // A visual showcase only: the cards are not links (projects open from the full portfolio / Explore band).
@@ -79,7 +79,7 @@ const pos = (i: number) => {
   // a hidden tab, the pause button or prefers-reduced-motion. The first move comes 1.5 s after a carousel
   // first becomes visible (each starts on its own, so carousels do not move in step). Every move sets
   // the final state at once; CSS transitions animate it, so rapid clicks simply retarget the motion.
-  const DWELL = 2500, FIRST = 1500, MOVE = 600;
+  const DWELL = 2500, FIRST = 1500, MOVE = 350;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   document.querySelectorAll<HTMLElement>('[data-cf]').forEach((root) => {
@@ -96,7 +96,7 @@ const pos = (i: number) => {
     const paused = new Set<string>(['offscreen', ...(calm.matches ? ['calm'] : [])]);
     let index = 0, timer = 0, started = false;
 
-    // Position of card i relative to the centre: 0 = centre, ±1 / ±2 = fanned beside it, 'h' = in the stack behind
+    // Position of card i relative to the centre: 0 = centre, ±1 / ±2 = beside it, 'h' = in the stack behind
     const posOf = (i: number) => {
       let o = (((i - index) % count) + count) % count;
       if (o > count / 2) o -= count;
@@ -207,16 +207,18 @@ const pos = (i: number) => {
 </script>
 
 <style>
-  /* Geometry of the fan, per breakpoint: card width, horizontal offset (% of the card), rotation, scale */
+  /* Geometry per breakpoint: card width, horizontal offset (% of the card), scale. Depth comes only from
+     scale, opacity, blur and layering — every card stays on the same horizontal centre line. */
   .cf {
     --cw: 54%;
-    --x1: 40%; --r1: 5deg; --s1: 0.85;
-    --x2: 64%; --r2: 9deg; --s2: 0.72;
+    --x1: 40%; --s1: 0.85;
+    --x2: 64%; --s2: 0.72;
+    --t-cf: 0.35s;
     --ease-cf: cubic-bezier(0.22, 0.61, 0.36, 1);
     position: relative;
   }
-  @media (max-width: 1023px) { .cf { --cw: 62%; --x1: 34%; --r1: 4deg; --x2: 55%; --r2: 7deg; } }
-  @media (max-width: 759px) { .cf { --cw: 74%; --x1: 30%; --r1: 3deg; --s1: 0.84; --x2: 46%; --r2: 6deg; --s2: 0.7; } }
+  @media (max-width: 1023px) { .cf { --cw: 62%; --x1: 34%; --x2: 55%; } }
+  @media (max-width: 759px) { .cf { --cw: 74%; --x1: 30%; --s1: 0.84; --x2: 46%; --s2: 0.7; } }
   .cf:focus-visible { outline-offset: 4px; }
 
   /* The stage clips the fan at the content edge (phones: at the screen edge) — never page overflow */
@@ -233,40 +235,34 @@ const pos = (i: number) => {
   .cf:not(.many) .cf-track { width: min(100%, calc(var(--cw) + 12%)); }
 
   .cf-card {
-    --x: 0%; --r: 0deg; --s: 1;
+    --x: 0%; --s: 1; --o: 1; --b: 0px;
     position: absolute; inset: 0; display: block; overflow: hidden;
     background: #fff; box-shadow: 0 0 0 1px var(--rule-light);
-    transform: translateX(var(--x)) rotate(var(--r)) scale(var(--s));
-    transform-origin: 50% 60%;
-    transition: transform 0.6s var(--ease-cf), opacity 0.6s var(--ease-cf), box-shadow 0.6s var(--ease-cf);
+    transform: translateX(var(--x)) scale(var(--s));
+    transform-origin: 50% 50%;
+    opacity: var(--o);
+    transition: transform var(--t-cf) var(--ease-cf), opacity var(--t-cf) var(--ease-cf), box-shadow var(--t-cf) var(--ease-cf);
     will-change: transform;
     -webkit-user-drag: none; cursor: grab;
   }
   .cf-card[data-pos='0'] { z-index: 5; box-shadow: 0 0 0 1px var(--rule-light), 0 26px 50px -30px rgb(0 0 4 / 0.5); }
-  .cf-card[data-pos='1'] { --x: var(--x1); --r: var(--r1); --s: var(--s1); z-index: 4; }
-  .cf-card[data-pos='-1'] { --x: calc(-1 * var(--x1)); --r: calc(-1 * var(--r1)); --s: var(--s1); z-index: 4; }
-  .cf-card[data-pos='2'] { --x: var(--x2); --r: var(--r2); --s: var(--s2); z-index: 3; }
-  .cf-card[data-pos='-2'] { --x: calc(-1 * var(--x2)); --r: calc(-1 * var(--r2)); --s: var(--s2); z-index: 3; }
+  .cf-card[data-pos='1'] { --x: var(--x1); --s: var(--s1); --o: 0.45; --b: 4px; z-index: 4; }
+  .cf-card[data-pos='-1'] { --x: calc(-1 * var(--x1)); --s: var(--s1); --o: 0.45; --b: 4px; z-index: 4; }
+  .cf-card[data-pos='2'] { --x: var(--x2); --s: var(--s2); --o: 0.25; --b: 6px; z-index: 3; }
+  .cf-card[data-pos='-2'] { --x: calc(-1 * var(--x2)); --s: var(--s2); --o: 0.25; --b: 6px; z-index: 3; }
   /* Waiting in the stack, behind the centre card */
-  .cf-card[data-pos='h'] { --s: 0.66; z-index: 1; opacity: 0; pointer-events: none; }
-
-  /* Side cards recede behind a light ink veil; the centre card is shown as-is */
-  .cf-card::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: var(--ink); opacity: 0.16; transition: opacity 0.6s var(--ease-cf);
-  }
-  .cf-card[data-pos='0']::after { opacity: 0; }
-  .cf-card[data-pos='2']::after, .cf-card[data-pos='-2']::after { opacity: 0.3; }
+  .cf-card[data-pos='h'] { --s: 0.66; --o: 0; --b: 6px; z-index: 1; }
 
   /* Artwork is contained in the card — never cropped or stretched */
   .cf-card img {
     --pad: clamp(8px, 1.3vw, 20px);
     position: absolute; inset: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad));
     max-width: none; object-fit: contain;
-    transform: scale(1); transition: transform 0.6s var(--ease-cf);
+    transform: scale(1); filter: blur(var(--b));
+    transition: transform var(--t-cf) var(--ease-cf), filter var(--t-cf) var(--ease-cf);
   }
   /* Subtle zoom while a card is centred (the image only; card, text and controls stay still) */
-  .cf.is-ready .cf-card[data-pos='0'] img { transform: scale(1.03); transition: transform 3.1s cubic-bezier(0.3, 0.1, 0.3, 1); }
+  .cf.is-ready .cf-card[data-pos='0'] img { transform: scale(1.03); transition: transform 3.1s cubic-bezier(0.3, 0.1, 0.3, 1), filter var(--t-cf) var(--ease-cf); }
   .cf-placeholder { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 800; text-transform: uppercase; color: var(--label); }
   .cf-play {
     position: absolute; left: 50%; top: 50%; z-index: 1; translate: -50% -50%;
@@ -277,8 +273,8 @@ const pos = (i: number) => {
   /* Project information + controls */
   .cf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 6px; }
   .cf-captions { display: grid; flex: 1 1 280px; min-width: 0; }
-  .cf-caption { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
-  .cf-caption.is-active { opacity: 1; visibility: visible; transition: opacity 0.4s ease 0.2s, visibility 0s; }
+  .cf-caption { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0s linear 0.18s; }
+  .cf-caption.is-active { opacity: 1; visibility: visible; transition: opacity 0.25s ease 0.12s, visibility 0s; }
   .cf-client { margin: 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.25; }
   .cf-ptitle { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--label); }
   .cf-meta { margin-top: 4px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--value); }
@@ -313,7 +309,7 @@ const pos = (i: number) => {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cf-card, .cf-card::after, .cf-card img, .cf-caption, .cf-caption.is-active, .cf-track { transition: none; }
+    .cf-card, .cf-card img, .cf-caption, .cf-caption.is-active, .cf-track { transition: none; }
     .cf.is-ready .cf-card[data-pos='0'] img { transform: none; transition: none; }
   }
 </style>
