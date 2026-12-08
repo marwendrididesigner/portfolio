@@ -2254,13 +2254,6 @@
           ]
         },
         {
-          "project": "social-eddykenzo",
-          "boards": [
-            "d-02.webp",
-            "d-03.webp"
-          ]
-        },
-        {
           "project": "social-shitanaultratrail",
           "boards": [
             "d-mvkxu69u6.webp"
@@ -2271,6 +2264,12 @@
           "boards": [
             "d-01.webp",
             "d-02.webp"
+          ]
+        },
+        {
+          "project": "social-seensociety",
+          "boards": [
+            "d-mvry6htu0.webp"
           ]
         }
       ]
@@ -2291,7 +2290,7 @@
           ]
         },
         {
-          "project": "identity-pavlov",
+          "project": "guidelines-p81",
           "boards": [
             "d-01.webp"
           ]
@@ -2301,13 +2300,6 @@
           "boards": [
             "d-01.webp",
             "d-02.webp"
-          ]
-        },
-        {
-          "project": "guidelines-p67",
-          "boards": [
-            "d-02.webp",
-            "d-01.webp"
           ]
         }
       ]
@@ -2410,7 +2402,8 @@
             "vmvpd3qag1"
           ]
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "ai",
@@ -2428,27 +2421,23 @@
           ]
         },
         {
-          "project": "ai-p146",
-          "boards": [
-            "d-mvryscj1i.webp",
-            "d-mvrysccnh.webp"
-          ]
-        },
-        {
           "project": "ai-p157",
           "boards": [
             "d-01.webp",
             "d-02.webp"
           ]
-        },
-        {
-          "project": "ai-p165",
-          "boards": [
-            "d-mvryy65st.webp",
-            "d-mvryy5mgp.webp"
-          ]
         }
       ]
+    },
+    {
+      "id": "guidelines",
+      "title": "Brand Guidelines",
+      "chapter": "guidelines",
+      "chapters": [
+        "guidelines"
+      ],
+      "items": [],
+      "hidden": true
     }
   ]
 }
