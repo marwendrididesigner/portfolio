@@ -18,9 +18,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <section class="sc" aria-label={t.showcaseOf(label)} style={`--sc-bg:${first.bg}`}
   data-showcase data-pause={t.pause} data-play={t.play} id={`showcase-${id}`}>
   <div class="sc-stage">
-    <div class="fit">
+    <div class="art-fit">
       {frames.map((f, i) => (
-        <span class={i === 0 ? 'art is-on' : 'art'} style={f.art.style} data-frame
+        <span class={i === 0 ? 'art-box is-on' : 'art-box'} style={f.art.style} data-frame
           data-bg={f.bg} data-name={f.name} data-meta={f.meta} data-href={f.href}>
           <img src={i === 0 ? f.art.src : undefined} srcset={i === 0 ? f.art.srcset : undefined}
             data-src={f.art.src} data-srcset={f.art.srcset} sizes={SIZES}
@@ -119,8 +119,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transition: none;
   }
   .sc-stage { position: relative; height: clamp(280px, 46vw, min(66vh, 760px)); --frame-pad: 0px; }
-  .sc .art { visibility: hidden; transition: none; animation: none; }
-  .sc .art.is-on { visibility: visible; }
+  .sc .art-box { visibility: hidden; transition: none; animation: none; }
+  .sc .art-box.is-on { visibility: visible; }
 
   .sc-bar {
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 20px;

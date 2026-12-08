@@ -1,0 +1,278 @@
+---
+// Selected Work — two stacked editorial showcases of identical size, mirrored:
+//   01 Brand & Digital Design: featured art LEFT (82%) | vertical thumbnails RIGHT (18%)
+//   02 Editorial, Print & Visual Innovation: thumbnails LEFT | featured art RIGHT
+// Membership comes from each selected project's own chapter (SHOWCASE_1 ids; every other chapter → 02).
+// One shared scheduler ticks every 1500 ms and alternates: 1.5 s → 02 changes, 3.0 s → 01, 4.5 s → 02…
+// so each project stays ~3000 ms and the two never change together. Changes are instant (artwork,
+// tint, metadata, active thumbnail, link). Main viewport 3:2 (median selected board ratio = 1.43).
+import { art, closestTo, inkFor } from '../data/presentation';
+import { featured, type Visual } from '../data/portfolio';
+import { chapterTitle, langOf, projectText, ui } from '../i18n/ui';
+import { chapters } from '../data/portfolio';
+
+const lang = langOf(Astro.url);
+const t = ui[lang].selected;
+const SHOWCASE_1 = ['social', 'identity', 'guidelines'];
+const MAIN_SIZES = '(min-width: 768px) 76vw, 92vw';
+const THUMB_SIZES = '240px';
+
+// Every selected project once (first occurrence), disciplines interleaved within each showcase
+const seen = new Set<string>();
+const lists = featured.map((g) => g.projects.filter((p) => !seen.has(p.id) && seen.add(p.id)));
+const order = [] as (typeof lists)[number];
+for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i++) for (const l of lists) if (l[i]) order.push(l[i]!);
+
+const build = async (inFirst: boolean) => Promise.all(order
+  .filter((p) => SHOWCASE_1.includes(p.chapter) === inFirst)
+  .map(async (p, i, all) => {
+    const visuals = [p.cover, ...p.boards, ...p.videos.map((v) => v.thumb)].filter((v): v is Visual => !!v);
+    const v = closestTo(visuals, 3 / 2);
+    if (!v) return undefined;
+    const a = await art(v, lang);
+    return {
+      id: p.id, href: `#${p.id}`, index: `${String(i + 1).padStart(2, '0')} / ${String(all.length).padStart(2, '0')}`,
+      name: [projectText(lang, p.client), p.title && projectText(lang, p.title)].filter(Boolean).join(' — '),
+      category: chapterTitle(lang, p.chapter, chapters.find((c) => c.id === p.chapter)?.title ?? p.chapter),
+      bg: p.color.bg, ink: inkFor(p.color.brand), art: a,
+    };
+  })).then((l) => l.filter((x) => !!x));
+
+const shows = [
+  { key: 'brand', title: t.show1, items: await build(true), flip: false },
+  { key: 'editorial', title: t.show2, items: await build(false), flip: true },
+].filter((s) => s.items.length);
+---
+<div class="eds" data-eds data-pause={t.pause} data-play={t.play}>
+  {shows.map((s, si) => {
+    const f = s.items[0]!;
+    return (
+      <section class:list={['ed', { 'is-flip': s.flip }]} aria-labelledby={`ed-${s.key}`} style={`--bg:${f.bg};--ink:${f.ink}`} data-ed={si}>
+        <script type="application/json" data-ed-data set:html={JSON.stringify(s.items)} />
+        <div class="ed-main">
+          <a class="ed-view" href={f.href} data-ed-link tabindex="-1" aria-hidden="true">
+            <span class="art-fit">
+              <span class="art-box is-on" style={f.art.style} data-layer>
+                <img src={f.art.src} srcset={f.art.srcset} sizes={MAIN_SIZES} alt={f.art.alt} width={f.art.width} height={f.art.height} loading="lazy" decoding="async" />
+              </span>
+              <span class="art-box" data-layer><img alt="" sizes={MAIN_SIZES} decoding="async" /></span>
+            </span>
+          </a>
+          <div class="ed-meta">
+            <p class="ed-kicker"><span id={`ed-${s.key}`} class="ed-title">{s.title}</span><span class="ed-index" data-ed-index>{f.index}</span></p>
+            <a class="ed-name u-link" href={f.href} data-ed-name>{f.name}</a>
+            <span class="ed-cat" data-ed-cat>{f.category}</span>
+            {si === 0 && (
+              <button type="button" class="ed-toggle" aria-label={t.pause} data-eds-toggle>
+                <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+                <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
+              </button>
+            )}
+          </div>
+        </div>
+        <div class="ed-rail">
+          <ul class="ed-thumbs" aria-label={t.thumbs(s.title)} data-ed-thumbs>
+            {s.items.map((it, i) => (
+              <li>
+                <button type="button" class="ed-thumb" aria-current={i === 0 ? 'true' : undefined} aria-label={`${it.index} — ${it.name}`} style={`--tbg:${it.bg}`} data-ed-thumb={i}>
+                  <span class="art-fit">
+                    <span class="art-box" style={it.art.style}>
+                      <img src={it.art.src} srcset={it.art.srcset} sizes={THUMB_SIZES} alt="" width={it.art.width} height={it.art.height} loading="lazy" decoding="async" />
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    );
+  })}
+</div>
+
+<script>
+  type Item = { id: string; href: string; index: string; name: string; category: string; bg: string; ink: string;
+    art: { src: string; srcset: string; alt: string; width: number; height: number; style: string } };
+  const STEP = 1500; // one showcase changes every 1500 ms, alternating → each project ~3000 ms
+  const root = document.querySelector<HTMLElement>('[data-eds]');
+  if (root) {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-eds-toggle]');
+    const shows = [...root.querySelectorAll<HTMLElement>('[data-ed]')].map((el) => {
+      const items = JSON.parse(el.querySelector('[data-ed-data]')!.textContent!) as Item[];
+      const thumbs = [...el.querySelectorAll<HTMLButtonElement>('[data-ed-thumb]')];
+      const strip = el.querySelector<HTMLElement>('[data-ed-thumbs]')!;
+      const layers = [...el.querySelectorAll<HTMLElement>('[data-layer]')];
+      const s = { el, items, thumbs, strip, layers, cur: 0, decoded: new Map<number, Promise<unknown>>() };
+      return s;
+    });
+    type Show = (typeof shows)[number];
+
+    // Decode item i onto the hidden layer (only one hidden layer per showcase: re-staging replaces it)
+    const stage = (s: Show, i: number) => {
+      const back = s.layers.find((l) => !l.classList.contains('is-on'))!;
+      const img = back.querySelector('img')!;
+      const it = s.items[i]!;
+      if (back.dataset.i !== String(i)) {
+        back.dataset.i = String(i);
+        back.setAttribute('style', it.art.style);
+        img.width = it.art.width; img.height = it.art.height;
+        img.srcset = it.art.srcset; img.src = it.art.src;
+        s.decoded.set(i, img.decode().catch(() => undefined));
+      }
+      return s.decoded.get(i)!;
+    };
+    // Instant change of one showcase: layer, tint, ink, index, name, category, link, active thumbnail
+    const show = async (s: Show, i: number) => {
+      if (i === s.cur) return;
+      await stage(s, i);
+      const back = s.layers.find((l) => !l.classList.contains('is-on'))!;
+      if (back.dataset.i !== String(i)) return; // superseded by a newer request
+      const front = s.layers.find((l) => l.classList.contains('is-on'))!;
+      const it = s.items[i]!;
+      front.classList.remove('is-on'); front.querySelector('img')!.alt = '';
+      back.classList.add('is-on'); back.querySelector('img')!.alt = it.art.alt;
+      s.el.style.setProperty('--bg', it.bg); s.el.style.setProperty('--ink', it.ink);
+      s.el.querySelector('[data-ed-index]')!.textContent = it.index;
+      const name = s.el.querySelector<HTMLAnchorElement>('[data-ed-name]')!;
+      name.textContent = it.name; name.href = it.href;
+      s.el.querySelector<HTMLAnchorElement>('[data-ed-link]')!.href = it.href;
+      s.el.querySelector('[data-ed-cat]')!.textContent = it.category;
+      s.thumbs.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      s.cur = i;
+      // Keep the active thumbnail in view — scrolls the strip only, never the page
+      const th = s.thumbs[i]!.parentElement!, st = s.strip;
+      const vertical = st.scrollHeight > st.clientHeight + 1;
+      if (vertical) {
+        if (th.offsetTop < st.scrollTop || th.offsetTop + th.offsetHeight > st.scrollTop + st.clientHeight)
+          st.scrollTo({ top: th.offsetTop - (st.clientHeight - th.offsetHeight) / 2 });
+      } else if (th.offsetLeft < st.scrollLeft || th.offsetLeft + th.offsetWidth > st.scrollLeft + st.clientWidth) {
+        st.scrollTo({ left: th.offsetLeft - (st.clientWidth - th.offsetWidth) / 2 });
+      }
+      stage(s, (i + 1) % s.items.length); // decode this showcase's next project now
+    };
+
+    // ---- One shared scheduler ----
+    let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let inView = false, timer = 0, turn = shows.length > 1 ? 1 : 0, shownAt = performance.now();
+    const holds = new Set<string>();
+    const playing = () => wanted && inView && !document.hidden && !holds.size;
+    const tick = async () => {
+      timer = 0;
+      if (!playing()) return;
+      const s = shows[turn]!;
+      await show(s, (s.cur + 1) % s.items.length);
+      shownAt = performance.now();
+      turn = (turn + 1) % shows.length;
+      schedule();
+    };
+    // Wake slightly early and change in the animation frame closest to shownAt + STEP
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!playing()) { timer = 0; return; }
+      const due = shownAt + STEP;
+      timer = window.setTimeout(() => {
+        const frame = (now: number) => { if (now < due - 8) requestAnimationFrame(frame); else tick(); };
+        requestAnimationFrame(frame);
+      }, Math.max(0, due - performance.now() - 40));
+    };
+    const sync = () => { if (playing()) { if (!timer) { shownAt = performance.now(); schedule(); } } else { clearTimeout(timer); timer = 0; } };
+    const paint = () => {
+      root.classList.toggle('is-manual', !wanted);
+      toggle?.setAttribute('aria-label', (wanted ? root.dataset.pause : root.dataset.play) ?? '');
+    };
+
+    shows.forEach((s) => {
+      // Thumbnail = manual selection: show it at once and stop autoplay (Play resumes)
+      s.thumbs.forEach((b, i) => {
+        b.addEventListener('pointerenter', () => stage(s, i));
+        b.addEventListener('click', () => { wanted = false; paint(); sync(); show(s, i); });
+      });
+      if (s.items.length > 1) stage(s, 1);
+      s.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); sync(); } });
+      s.el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { holds.delete('hover'); sync(); } });
+      s.el.addEventListener('focusin', () => { holds.add('focus'); sync(); });
+      s.el.addEventListener('focusout', (e) => { if (!s.el.contains(e.relatedTarget as Node)) { holds.delete('focus'); sync(); } });
+    });
+    toggle?.addEventListener('click', () => { wanted = !wanted; paint(); sync(); });
+    document.addEventListener('visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      const vis = new Set<Element>();
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); });
+        inView = vis.size > 0; sync();
+      }, { threshold: 0.25 });
+      shows.forEach((s) => io.observe(s.el));
+    } else inView = true;
+    paint(); sync();
+  }
+</script>
+
+<style>
+  .eds { display: grid; gap: clamp(20px, 2.4vw, 32px); }
+
+  /* One showcase: [main 82% | rail 18%] (mirrored with .is-flip). Identical size for both. */
+  .ed {
+    --gapx: clamp(12px, 1.4vw, 20px);
+    display: grid; grid-template-columns: minmax(0, 82fr) minmax(0, 18fr); column-gap: var(--gapx); row-gap: 14px;
+    grid-template-areas: 'view rail' 'meta .';
+    padding: var(--gapx); border-radius: var(--r-lg);
+    background: var(--bg); color: var(--ink); transition: none;
+  }
+  .ed.is-flip { grid-template-columns: minmax(0, 18fr) minmax(0, 82fr); grid-template-areas: 'rail view' '. meta'; }
+  .ed-main { display: contents; }
+  .ed-view { grid-area: view; display: block; position: relative; aspect-ratio: 3 / 2; --frame-pad: 0px; min-width: 0; }
+  .ed-meta { grid-area: meta; }
+  .ed-view .art-box { border-radius: 14px; visibility: hidden; transition: none; }
+  .ed-view .art-box.is-on { visibility: visible; }
+
+  .ed-meta {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'k k' 'n b' 'c b';
+    column-gap: 16px; row-gap: 2px; align-items: center;
+  }
+  .ed-kicker { grid-area: k; display: flex; gap: 14px; font-size: var(--fs-meta); font-weight: 600; letter-spacing: 0.04em; opacity: 0.8; }
+  .ed-index { font-variant-numeric: tabular-nums; }
+  .ed-name { grid-area: n; justify-self: start; font-family: var(--font-display); font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem); font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; color: inherit; }
+  .ed-cat { grid-area: c; font-size: var(--fs-meta); opacity: 0.78; }
+  .ed-toggle {
+    grid-area: b; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: var(--r-btn);
+    background: transparent; color: inherit; cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .ed-toggle:hover { background: var(--ink); color: var(--white); }
+  .i-play { display: none; }
+  :global(.is-manual) .i-play { display: block; }
+  :global(.is-manual) .i-pause { display: none; }
+
+  /* Rail: exactly as tall as the artwork viewport (never taller); thumbnails scroll inside it */
+  .ed-rail { grid-area: rail; position: relative; min-width: 0; }
+  .ed-thumbs {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  }
+  .ed-thumbs::-webkit-scrollbar { display: none; }
+  .ed-thumbs li { flex: none; height: calc((100% - 4 * 10px) / 5); }
+  .ed-thumb {
+    position: relative; display: block; width: 100%; height: 100%; padding: 0; cursor: pointer;
+    border: 0; border-radius: 10px; background: var(--tbg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+    --frame-pad: 6px;
+  }
+  .ed-thumb .art-box { border-radius: 4px; }
+  .ed-thumb:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
+  .ed-thumb[aria-current] { box-shadow: 0 0 0 2px var(--ink); }
+  .ed-thumb:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ed-thumbs { padding: 2px; } /* room for the active ring; li heights resolve against the content box */
+
+  /* Phones: artwork on top, thumbnails as a horizontal strip below */
+  @media (max-width: 767px) {
+    .ed, .ed.is-flip { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'view' 'meta' 'rail'; }
+    .ed-rail { position: static; }
+    .ed-thumbs { position: static; height: auto; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 2px; }
+    .ed-thumbs li { height: auto; width: calc((100% - 3 * 10px) / 3.4); }
+    .ed-thumb { aspect-ratio: 4 / 3; height: auto; }
+    /* Same caption height in both showcases whatever wraps */
+    .ed-meta { min-height: calc(var(--fs-meta) * 1.6 * 2 + 1.375rem * 1.25 * 2 + var(--fs-meta) * 1.6); align-content: start; }
+  }
+</style>

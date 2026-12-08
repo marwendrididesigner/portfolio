@@ -204,14 +204,14 @@ a:hover > .nudge, a:focus-visible > .nudge { transform: translate(3px, -3px); }
 }
 
 /* ---- Artwork presentation (ProjectCard, CategoryShowcase) ----
-   .fit is a size container; .art is the largest box of the artwork's (trimmed) ratio that fits it;
+   .art-fit is a size container; .art-box is the largest box of the artwork's (trimmed) ratio that fits it;
    the image inside is offset/scaled so only the solid baked-in margin falls outside. Never distorted. */
-.fit { position: absolute; inset: var(--frame-pad); container-type: size; display: grid; place-items: center; }
-.art {
+.art-fit { position: absolute; inset: var(--frame-pad); container-type: size; display: grid; place-items: center; }
+.art-box {
   grid-area: 1 / 1; position: relative; overflow: hidden; border-radius: var(--r-sm);
   aspect-ratio: var(--ar); width: min(100cqw, 100cqh * var(--ar));
 }
-.art img {
+.art-box img {
   position: absolute; max-width: none;
   left: calc(var(--tx) * -100% / var(--tw)); top: calc(var(--ty) * -100% / var(--th));
   width: calc(100% / var(--tw)); height: auto;

@@ -1,24 +1,15 @@
 ---
-import CreativeSpectrum, { type SpectrumItem } from './CreativeSpectrum.astro';
-import { featured, type Visual } from '../data/portfolio';
-import { groupTitle, langOf, projectText, ui } from '../i18n/ui';
+import EditorialShowcases from './EditorialShowcases.astro';
+import { featured } from '../data/portfolio';
+import { langOf, ui } from '../i18n/ui';
 
 const lang = langOf(Astro.url);
 const t = ui[lang].selected;
 
-// Selected Work — "The Creative Spectrum": every selected project (portfolio.json → featured, managed in
-// /admin/) in one multidisciplinary exhibition, disciplines interleaved (round robin over the groups).
-// Hidden groups/items and admin covers are respected; each project brings its artwork-derived colours.
-const lists = featured.map((g) => g.projects.map((p): SpectrumItem => ({
-  href: `#${p.id}`,
-  name: [projectText(lang, p.client), p.title && projectText(lang, p.title)].filter(Boolean).join(' — '),
-  category: groupTitle(lang, g.id, g.title),
-  brand: p.color.brand, bg: p.color.bg,
-  visuals: [p.cover, ...p.boards, ...p.videos.map((v) => v.thumb)].filter((v): v is Visual => !!v),
-})).filter((it) => it.visuals.length));
-const items: SpectrumItem[] = [];
-for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i++) for (const l of lists) if (l[i]) items.push(l[i]!);
-const total = items.length;
+// Selected Work — two mirrored editorial showcases of every selected project (EditorialShowcases.astro;
+// portfolio.json → featured, managed in /admin/). Hidden groups/items and admin covers are respected.
+const total = new Set(featured.flatMap((g) => g.projects.map((p) => p.id))).size;
+const disciplines = new Set(featured.flatMap((g) => g.projects.map((p) => p.chapter))).size;
 ---
 {featured.length > 0 && (
 <section class="selected" id="selected-work" aria-labelledby="selected-title">
@@ -28,12 +19,12 @@ const total = items.length;
       <h2 id="selected-title" class="sel-title h-display">{t.title}</h2>
       <div class="sel-side">
         <p class="sel-lede">{t.lede}</p>
-        <p class="sel-count meta-label">{t.count(total, lists.filter((l) => l.length).length)}</p>
+        <p class="sel-count meta-label">{t.count(total, disciplines)}</p>
         <a class="sel-cta u-link" href="#full-portfolio">{t.fullCta} <span class="nudge" aria-hidden="true">↓</span></a>
       </div>
     </header>
 
-    {items.length > 0 && <CreativeSpectrum items={items} lang={lang} t={t} />}
+    <EditorialShowcases />
 
     <header class="full-intro grid-12" id="full-portfolio">
       <h2 class="full-title h-section">{t.fullTitle}</h2>

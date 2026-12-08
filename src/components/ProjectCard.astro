@@ -9,8 +9,8 @@ const { href, art, bg, client, title, meta, sizes } = Astro.props;
 <a class="card" href={href} style={`--bg:${bg}`}>
   <span class="frame">
     {art && (
-      <span class="fit">
-        <span class="art" style={art.style}>
+      <span class="art-fit">
+        <span class="art-box" style={art.style}>
           <img src={art.src} srcset={art.srcset} sizes={sizes} alt={art.alt} width={art.width} height={art.height} loading="lazy" decoding="async" />
         </span>
       </span>
