@@ -50,13 +50,13 @@ import { ribbon } from '../data/ribbon';
     />
   </div>
 
-  <!-- Creative disciplines (wide desktop only): small pills in the empty dark area left of the lettering,
-       two rows above and two below the ribbon, which crosses this zone at 58.6–63.9 % of the artwork
-       height. Decorative indicators, not links. -->
+  <!-- Creative disciplines (desktop ≥1440px): one typographic block aligned to the intro's left edge,
+       centred in the free band between the CTA buttons and the ribbon. 3 rows (2 / 3 / 2), uniform pills. -->
   <div class="disc">
-    <ul aria-label={t.disciplinesLabel}>
-      {[[0, 1], [2, 3], [4, 5], [6]].map((row, r) => (
-        <li class={`disc-row disc-row-${r + 1}`}><ul>{row.map((k) => <li class="pill">{t.disciplines[k]}</li>)}</ul></li>
+    <p class="disc-label" aria-hidden="true"><span>{t.disciplinesLabel}</span><span class="disc-count">07</span></p>
+    <ul class="disc-grid" aria-label={t.disciplinesLabel}>
+      {[[0, 1], [2, 3, 4], [5, 6]].map((row) => (
+        <li class="disc-row"><ul>{row.map((k) => <li class="pill">{t.disciplines[k]}</li>)}</ul></li>
       ))}
     </ul>
   </div>
@@ -188,32 +188,34 @@ import { ribbon } from '../data/ribbon';
   .rib { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .letters { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-  /* Creative disciplines — same grid area and height as the lettering band; the list fills the dark
-     gap between the page margin and the left edge of the artwork. */
+  /* Creative disciplines — positioned over the band's empty left zone. Its bottom sits a fixed 64px
+     above the ribbon (which crosses this zone at 58.6% of the artwork height); its left edge is the
+     intro column edge, so it aligns with the CTA buttons. */
   .disc { display: none; }
-  @media (min-width: 1400px) {
+  @media (min-width: 1440px) {
     .disc {
-      display: block; grid-column: full; grid-row: 2 / 4; align-self: start; position: relative; z-index: 2;
-      height: var(--bh); pointer-events: none;
-      --pill-h: 32px; --row-gap: 12px; --clear: 16px;
+      --pill-h: 32px; --gap: 8px; --clear: 64px;
+      display: flex; flex-direction: column; gap: 14px;
+      grid-column: full; grid-row: 2 / 4; align-self: start; z-index: 2; pointer-events: none;
+      margin-left: var(--side); width: max-content;
+      /* block height = label (16) + 14 + 3 rows + 2 gaps */
+      margin-top: calc(var(--bh) * 0.586 - var(--clear) - (16px + 14px + 3 * var(--pill-h) + 2 * var(--gap)));
     }
-    .disc > ul { position: absolute; inset: 0 calc(var(--er) + var(--lw) + 40px) 0 var(--side); margin: 0; padding: 0; list-style: none; }
-    .disc-row { position: absolute; left: 0; right: 0; height: var(--pill-h); }
-    .disc-row ul { display: flex; gap: 10px; height: 100%; margin: 0; padding: 0; list-style: none; }
-    .disc-row-1 { top: calc(var(--bh) * 0.586 - var(--clear) - 2 * var(--pill-h) - var(--row-gap)); }
-    .disc-row-1 ul { padding-left: 6%; }
-    .disc-row-2 { top: calc(var(--bh) * 0.586 - var(--clear) - var(--pill-h)); }
-    .disc-row-2 ul { justify-content: flex-end; padding-right: 2%; }
-    .disc-row-3 { top: calc(var(--bh) * 0.639 + var(--clear)); }
-    .disc-row-3 ul { padding-left: 14%; }
-    .disc-row-4 { top: calc(var(--bh) * 0.639 + var(--clear) + var(--pill-h) + var(--row-gap)); }
-    .disc-row-4 ul { padding-left: 40%; }
+    .disc-label {
+      display: flex; align-items: center; gap: 12px; height: 16px; margin: 0;
+      font-family: var(--font-display); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgb(255 245 234 / 0.5);
+    }
+    .disc-label::after { content: ''; width: 40px; height: 1px; background: rgb(255 245 234 / 0.25); order: 1; }
+    .disc-count { order: 2; color: rgb(0 160 222 / 0.9); font-variant-numeric: tabular-nums; }
+    .disc-grid, .disc-row ul { margin: 0; padding: 0; list-style: none; }
+    .disc-grid { display: grid; row-gap: var(--gap); }
+    .disc-row ul { display: flex; gap: var(--gap); }
     .pill {
       display: inline-flex; align-items: center; height: var(--pill-h); padding: 0 14px; white-space: nowrap;
-      font-family: var(--font-display); font-size: 0.78125rem; font-weight: 600; letter-spacing: 0.01em;
-      color: rgb(255 245 234 / 0.86);
-      background: rgb(0 0 4 / 0.38); border: 1px solid rgb(0 160 222 / 0.42); border-radius: 999px;
-      -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+      font-family: var(--font-display); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em;
+      color: rgb(255 245 234 / 0.88);
+      background: rgb(255 255 255 / 0.04); border: 1px solid rgb(255 245 234 / 0.2); border-radius: 999px;
     }
   }
 
