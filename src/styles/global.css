@@ -9,15 +9,10 @@
   --line: rgb(23 23 23 / 0.12);
   --line-strong: rgb(23 23 23 / 0.85);
 
-  /* Category backgrounds (chapter ids) — tuned against the artwork */
-  --cat-social: #f0c7b5;
-  --cat-identity: #dcd3f1;
-  --cat-guidelines: #e8bfc9;
-  --cat-editorial: #d9dcc9;
-  --cat-collateral: #d8d3ca;
-  --cat-packaging: #f3dfa7;
-  --cat-motion: #c9dfea;
-  --cat-ai: #d4e4d6;
+  /* Project colours are not fixed per category: each project carries its own artwork-derived
+     brand colour + background tint (portfolio.json → color, scripts/artwork-colors.py). */
+  --tint-neutral: #e9e7e0;
+  --frame-pad: clamp(14px, 2.4vw, 40px);  /* breathing room inside artwork frames */
 
   /* Type */
   --font-display: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
@@ -206,4 +201,18 @@ a:hover > .nudge, a:focus-visible > .nudge { transform: translate(3px, -3px); }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---- Artwork presentation (ProjectCard, CategoryShowcase) ----
+   .fit is a size container; .art is the largest box of the artwork's (trimmed) ratio that fits it;
+   the image inside is offset/scaled so only the solid baked-in margin falls outside. Never distorted. */
+.fit { position: absolute; inset: var(--frame-pad); container-type: size; display: grid; place-items: center; }
+.art {
+  grid-area: 1 / 1; position: relative; overflow: hidden; border-radius: var(--r-sm);
+  aspect-ratio: var(--ar); width: min(100cqw, 100cqh * var(--ar));
+}
+.art img {
+  position: absolute; max-width: none;
+  left: calc(var(--tx) * -100% / var(--tw)); top: calc(var(--ty) * -100% / var(--th));
+  width: calc(100% / var(--tw)); height: auto;
 }

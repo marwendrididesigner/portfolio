@@ -23,111 +23,36 @@ const items = [
 </nav>
 
 <script>
-  // 1) Slow, seamless loop: the list is cloned (clones are aria-hidden + inert, so each link is announced
-  //    and focused once) and scrollLeft advances a fraction of a pixel per frame, wrapping by exactly one
-  //    list width. It stays native scrolling, so wheel, trackpad and touch drags keep working; hover,
-  //    focus and touch pause it. Off screen, in a hidden tab or with reduced motion it does not run.
-  // 2) Active category: the last section whose top has passed a line a little below the sticky bars.
-  //    One IntersectionObserver whose root ends at that line triggers the check — no scroll listeners.
+  // Stable index bar: each category appears once. On narrow screens it scrolls horizontally (native).
+  // Active category = the last section whose top has passed a line just below the sticky bars; one
+  // IntersectionObserver triggers the check (no scroll listeners). The active tab is kept in view.
   const nav = document.querySelector<HTMLElement>('[data-catnav]');
   const scroller = nav?.querySelector<HTMLElement>('[data-catnav-scroller]');
   if (nav && scroller) {
     const links = [...scroller.querySelectorAll<HTMLAnchorElement>('[data-catnav-link]')];
-    const originals = [...scroller.children] as HTMLElement[];
-    const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const SPEED = 18; // px per second
-    let copies: HTMLElement[] = [];
-    let period = 0; // width of one full list
-    let pos = 0;    // sub-pixel scroll position we drive
-    let raf = 0, last = 0, holdUntil = 0;
-    const hold = new Set<string>();
-
-    const build = () => {
-      copies.forEach((c) => c.remove()); copies = [];
-      scroller.classList.remove('is-loop');
-      period = 0;
-      if (calm.matches || !originals.length) return;
-      scroller.classList.add('is-loop');
-      const end = originals[originals.length - 1]!;
-      const width = end.offsetLeft + end.offsetWidth - originals[0]!.offsetLeft;
-      if (!width) return;
-      // Enough copies that one full period can always scroll past without reaching the end
-      const need = Math.ceil(scroller.clientWidth / width) + 1;
-      for (let k = 0; k < need; k++) originals.forEach((li) => {
-        const c = li.cloneNode(true) as HTMLElement;
-        c.setAttribute('aria-hidden', 'true'); c.inert = true;
-        c.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; a.removeAttribute('aria-current'); });
-        scroller.appendChild(c); copies.push(c);
-      });
-      period = copies[0]!.offsetLeft - originals[0]!.offsetLeft;
-      pos = scroller.scrollLeft;
-    };
-    // Manual scrolling past one period jumps back by exactly one period (identical content: invisible)
-    const wrap = () => {
-      if (period && scroller.scrollLeft >= period) { scroller.scrollLeft -= period; pos = scroller.scrollLeft; }
-    };
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (hold.size || now < holdUntil || !period) { pos = scroller.scrollLeft; return; }
-      pos += SPEED * dt;
-      if (pos >= period) pos -= period;
-      scroller.scrollLeft = pos;
-    };
-    const run = () => { if (!raf && period && onScreen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-    const halt = () => { cancelAnimationFrame(raf); raf = 0; };
-
-    scroller.addEventListener('scroll', wrap, { passive: true });
-    nav.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold.add('hover'); });
-    nav.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hold.delete('hover'); holdUntil = performance.now() + 600; } });
-    nav.addEventListener('focusin', () => hold.add('focus'));
-    nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget as Node)) hold.delete('focus'); });
-    nav.addEventListener('touchstart', () => hold.add('touch'), { passive: true });
-    const release = () => { hold.delete('touch'); holdUntil = performance.now() + 3000; };
-    nav.addEventListener('touchend', release, { passive: true });
-    nav.addEventListener('touchcancel', release, { passive: true });
-    nav.addEventListener('wheel', () => { holdUntil = performance.now() + 2500; }, { passive: true });
-
-    // Run only while the bar is on screen and the tab is visible
-    let onScreen = true;
-    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { onScreen = !!e?.isIntersecting; if (onScreen) run(); else halt(); }).observe(nav);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else run(); });
-
-    // ---- Active category ----
     const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const OFFSET = 48;
     let active = -1;
-    const OFFSET = 48; // px below the bar, so a section whose heading was just scrolled to counts
-    const paint = () => {
-      [...scroller.querySelectorAll<HTMLAnchorElement>('a')].forEach((a, k) => {
-        const on = active >= 0 && k % links.length === active;
-        a.classList.toggle('is-active', on);
-        // Only the real (focusable, announced) link carries aria-current
-        if (k < links.length) { if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
-      });
-    };
     const update = () => {
       const line = nav.getBoundingClientRect().bottom + OFFSET;
       let next = -1;
       for (let i = 0; i < targets.length; i++) if ((targets[i]?.getBoundingClientRect().top ?? Infinity) <= line) next = i;
-      // Past the end of the portfolio (credentials, contact): nothing is highlighted
       const lastT = targets[targets.length - 1];
       if (lastT && lastT.getBoundingClientRect().bottom < line) next = -1;
       if (next === active) return;
       active = next;
-      paint();
-      if (active < 0 || scroller.scrollWidth <= scroller.clientWidth) return;
-      // Bring the nearest copy of the active tab into view if it is not (horizontal only — never moves the page)
-      const lis = [...scroller.children] as HTMLElement[];
-      const view0 = scroller.scrollLeft, view1 = view0 + scroller.clientWidth;
-      const shown = lis.some((li, k) => k % links.length === active && li.offsetLeft >= view0 + 24 && li.offsetLeft + li.offsetWidth <= view1 - 24);
-      if (shown) return;
-      const mid = (view0 + view1) / 2;
-      const li = lis.filter((_, k) => k % links.length === active)
-        .reduce((a, b) => Math.abs(b.offsetLeft - mid) < Math.abs(a.offsetLeft - mid) ? b : a);
-      holdUntil = performance.now() + 2500;
-      scroller.scrollTo({ left: Math.max(0, li.offsetLeft - (scroller.clientWidth - li.offsetWidth) / 2), behavior: calm.matches ? 'auto' : 'smooth' });
+      links.forEach((a, k) => {
+        a.classList.toggle('is-active', k === active);
+        if (k === active) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      const a = links[active];
+      if (!a || scroller.scrollWidth <= scroller.clientWidth) return;
+      const li = a.parentElement!;
+      const v0 = scroller.scrollLeft, v1 = v0 + scroller.clientWidth;
+      if (li.offsetLeft >= v0 + 16 && li.offsetLeft + li.offsetWidth <= v1 - 16) return;
+      scroller.scrollTo({ left: Math.max(0, li.offsetLeft - 16), behavior: calm.matches ? 'auto' : 'smooth' });
     };
-
     let io: IntersectionObserver | null = null;
     const observe = () => {
       if (!('IntersectionObserver' in window)) return;
@@ -136,16 +61,9 @@ const items = [
       io = new IntersectionObserver(update, { rootMargin: `0px 0px -${Math.max(0, innerHeight - line)}px 0px` });
       targets.forEach((t) => t && io!.observe(t));
     };
-    const setup = () => { halt(); build(); paint(); observe(); run(); };
-    calm.addEventListener('change', setup);
-    // Item widths depend on the web font: measure once it is ready
-    (document.fonts?.ready ?? Promise.resolve()).then(setup);
-    let timer = 0, width = innerWidth;
-    addEventListener('resize', () => {
-      clearTimeout(timer);
-      const full = innerWidth !== width; width = innerWidth;
-      timer = window.setTimeout(full ? setup : observe, 200);
-    });
+    observe();
+    let timer = 0;
+    addEventListener('resize', () => { clearTimeout(timer); timer = window.setTimeout(observe, 200); });
   }
 </script>
 
@@ -165,10 +83,6 @@ const items = [
     overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   }
   .scroller::-webkit-scrollbar { display: none; }
-  .scroller.is-loop {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-  }
   .scroller li { position: relative; flex: none; display: flex; }
   .scroller a {
     position: relative; display: flex; align-items: center; height: 36px; padding-inline: 14px;
@@ -182,7 +96,6 @@ const items = [
 
   @media (max-width: 767px) {
     .scroller { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-    .scroller.is-loop { padding-inline: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .scroller a { transition: none; }

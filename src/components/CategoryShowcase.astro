@@ -1,0 +1,151 @@
+---
+// One category's showcase: every published project of the category, one representative artwork each.
+// A fixed stage; every 1000 ms the artwork is REPLACED instantly and the panel background switches to
+// that project's own artwork-derived tint in the same frame. No sliding, fading, scaling or movement.
+// The next two artworks are fetched + decoded ahead; if one is not ready the current one simply stays,
+// so there is never a blank frame. Stage size never changes. Each instance runs independently and only
+// while on screen in a visible tab; reduced motion → no automatic switching (Play still works).
+import type { Art } from '../data/presentation';
+import type { ui } from '../i18n/ui';
+
+export interface ShowcaseFrame { art: Art; bg: string; name: string; meta: string; href: string }
+interface Props { id: string; label: string; frames: ShowcaseFrame[]; t: (typeof ui)['en']['selected'] }
+const { id, label, frames, t } = Astro.props;
+const SIZES = '(min-width: 1100px) 64vw, 86vw';
+const first = frames[0]!;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="sc" aria-label={t.showcaseOf(label)} style={`--sc-bg:${first.bg}`}
+  data-showcase data-pause={t.pause} data-play={t.play} id={`showcase-${id}`}>
+  <div class="sc-stage">
+    <div class="fit">
+      {frames.map((f, i) => (
+        <span class={i === 0 ? 'art is-on' : 'art'} style={f.art.style} data-frame
+          data-bg={f.bg} data-name={f.name} data-meta={f.meta} data-href={f.href}>
+          <img src={i === 0 ? f.art.src : undefined} srcset={i === 0 ? f.art.srcset : undefined}
+            data-src={f.art.src} data-srcset={f.art.srcset} sizes={SIZES}
+            alt={i === 0 ? f.art.alt : ''} data-alt={f.art.alt}
+            width={f.art.width} height={f.art.height} loading={i === 0 ? 'lazy' : undefined} decoding="async" />
+        </span>
+      ))}
+    </div>
+  </div>
+  <div class="sc-bar">
+    <p class="sc-cap">
+      <a class="sc-name u-link" href={first.href} data-sc-name>{first.name}</a>
+      <span class="sc-meta" data-sc-meta>{first.meta}</span>
+    </p>
+    <p class="sc-count" aria-hidden="true"><span data-sc-index>01</span> / {pad(frames.length)}</p>
+    {frames.length > 1 && (
+      <button type="button" class="sc-toggle" aria-label={t.pause} data-sc-toggle>
+        <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
+      </button>
+    )}
+  </div>
+</section>
+
+<script>
+  const HOLD = 1000; // ms each artwork stays on screen
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-showcase]').forEach((root) => {
+    const frames = [...root.querySelectorAll<HTMLElement>('[data-frame]')];
+    const n = frames.length;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-sc-toggle]');
+    if (n < 2 || !toggle) return;
+    const name = root.querySelector<HTMLAnchorElement>('[data-sc-name]')!;
+    const meta = root.querySelector<HTMLElement>('[data-sc-meta]')!;
+    const index = root.querySelector<HTMLElement>('[data-sc-index]')!;
+    const ready: boolean[] = [];
+    const pending: (Promise<void> | undefined)[] = [];
+    let cur = 0, timer = 0, waiting = false, wanted = !reduce, inView = false;
+
+    const load = (i: number) => pending[i] ??= (async () => {
+      const img = frames[i]!.querySelector('img')!;
+      if (!img.getAttribute('src')) { img.srcset = img.dataset.srcset!; img.src = img.dataset.src!; }
+      try { await img.decode(); } catch { /* broken image: never stall the sequence */ }
+      ready[i] = true;
+    })();
+
+    // Instant swap: one class change for the artwork, one custom property for the background
+    const show = (i: number) => {
+      const prev = frames[cur]!, next = frames[i]!;
+      const pi = prev.querySelector('img')!, ni = next.querySelector('img')!;
+      prev.classList.remove('is-on'); pi.alt = '';
+      next.classList.add('is-on'); ni.alt = ni.dataset.alt ?? '';
+      root.style.setProperty('--sc-bg', next.dataset.bg!);
+      name.textContent = next.dataset.name!; name.href = next.dataset.href!;
+      meta.textContent = next.dataset.meta!;
+      index.textContent = String(i + 1).padStart(2, '0');
+      cur = i;
+      load((i + 1) % n); load((i + 2) % n);
+    };
+    const playing = () => wanted && inView && !document.hidden;
+    const advance = () => {
+      timer = 0;
+      if (!playing()) return;
+      const nxt = (cur + 1) % n;
+      if (ready[nxt]) { show(nxt); schedule(); return; }
+      waiting = true;
+      load(nxt).then(() => { waiting = false; if (playing()) { show(nxt); schedule(); } });
+    };
+    const schedule = () => { clearTimeout(timer); timer = window.setTimeout(advance, HOLD); };
+    const sync = () => {
+      if (playing()) { if (!timer && !waiting) schedule(); }
+      else { clearTimeout(timer); timer = 0; }
+    };
+    const paint = () => {
+      root.classList.toggle('is-paused', !wanted);
+      toggle.setAttribute('aria-label', (wanted ? root.dataset.pause : root.dataset.play) ?? '');
+    };
+    toggle.addEventListener('click', () => { wanted = !wanted; paint(); sync(); });
+    document.addEventListener('visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        inView = !!e?.isIntersecting;
+        if (inView) { load(0); load(1); load(2 % n); }
+        sync();
+      }, { threshold: 0.25, rootMargin: '200px 0px 0px 0px' }).observe(root);
+    } else inView = true;
+    paint(); sync();
+  });
+</script>
+
+<style>
+  /* Constant geometry: only --sc-bg and the visible artwork ever change — never transitioned */
+  .sc {
+    background: var(--sc-bg); border-radius: var(--r-xl);
+    padding: clamp(16px, 2.4vw, 40px); padding-bottom: clamp(14px, 1.6vw, 24px);
+    transition: none;
+  }
+  .sc-stage { position: relative; height: clamp(280px, 46vw, min(66vh, 760px)); --frame-pad: 0px; }
+  .sc .art { visibility: hidden; transition: none; animation: none; }
+  .sc .art.is-on { visibility: visible; }
+
+  .sc-bar {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 20px;
+    margin-top: clamp(16px, 2vw, 28px); padding-top: 14px; border-top: 1px solid rgb(23 23 23 / 0.14);
+    color: var(--text);
+  }
+  .sc-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
+  .sc-name { font-family: var(--font-display); font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--text); }
+  .sc-meta { font-size: var(--fs-meta); color: rgb(23 23 23 / 0.66); }
+  .sc-count { font-size: var(--fs-meta); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sc-toggle {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid rgb(23 23 23 / 0.2); border-radius: var(--r-btn); background: transparent; color: var(--text);
+    cursor: pointer; transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .sc-toggle:hover { background: var(--text); color: var(--white); }
+  .i-play { display: none; }
+  .is-paused .i-play { display: block; }
+  .is-paused .i-pause { display: none; }
+
+  @media (max-width: 767px) {
+    .sc-stage { height: min(86vw, 60vh); }
+    .sc-bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }
+    .sc-count { grid-row: 1; grid-column: 1; }
+    .sc-toggle { grid-row: 1; grid-column: 2; }
+    .sc-cap { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

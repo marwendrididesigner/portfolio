@@ -1,0 +1,13 @@
+---
+// Disciplined two-column project grid: equal columns, shared top alignment, constant gaps.
+// One column on phones.
+---
+<div class="pgrid"><slot /></div>
+
+<style>
+  .pgrid {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: start;
+    column-gap: var(--gap); row-gap: clamp(40px, 4.5vw, 64px);
+  }
+  @media (min-width: 768px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

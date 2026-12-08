@@ -9,7 +9,7 @@
     // Groups, not individual images: chapter intros, project headers, each project's board group,
     // and the credentials / contact blocks.
     const targets = document.querySelectorAll<HTMLElement>([
-      '.sel-intro > *', '.ex-head', '.ex-item', '.full-intro > *',
+      '.sel-intro > *', '.ex-head', '.card', '.full-intro > *',
       '.chapter-head > *', '.project-head', '.boards', '.videos',
       '.credentials .cap-head', '.credentials .cap-block',
       '.contact .title', '.contact .lede', '.contact .channels', '.contact .actions',
@@ -46,7 +46,9 @@
   if (strip && nums.length && !calm && 'IntersectionObserver' in window) {
     const finals = nums.map((el) => Number(el.dataset.count));
     // Reserve each number's final width (right-aligned) so the "+" never moves while counting
-    nums.forEach((el) => { el.style.minWidth = `${el.getBoundingClientRect().width}px`; });
+    // While counting: tabular figures in a box of the final width (left-aligned) so "+" stays put;
+    // both are released at the end, leaving the static lining figures.
+    nums.forEach((el) => { el.classList.add('is-counting'); el.style.minWidth = `${el.getBoundingClientRect().width}px`; });
     const set = (k: number) => nums.forEach((el, i) => { el.textContent = String(Math.round(finals[i]! * k)); });
     if (strip.getBoundingClientRect().top >= innerHeight) set(0); // off screen: start from 0 unseen
 
@@ -58,7 +60,7 @@
         const p = Math.min(1, (now - t0) / dur);
         set(1 - Math.pow(1 - p, 3)); // ease-out cubic, never overshoots
         if (p < 1) requestAnimationFrame(tick);
-        else nums.forEach((el, i) => { el.textContent = String(finals[i]); });
+        else nums.forEach((el, i) => { el.textContent = String(finals[i]); el.classList.remove('is-counting'); el.style.minWidth = ''; });
       };
       requestAnimationFrame(tick);
     });

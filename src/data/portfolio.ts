@@ -5,6 +5,7 @@ import { deliverables } from './projects';
 import { projectText, services as frServices } from '../i18n/ui';
 import { driveId, drivePreview, driveView, RATIOS, type Ratio } from './drive';
 import { resolveSlider, type SliderSettings } from './slider';
+import trimData from './artwork-trim.json';
 
 // The Work section renders src/data/portfolio.json: chapters in PDF order, each with its ordered project
 // ids, and every project's boards in display order (files in src/assets/portfolio/<folder>/).
@@ -12,7 +13,14 @@ import { resolveSlider, type SliderSettings } from './slider';
 // never replaces the live site.
 // (portfolio-inventory.json remains the PDF audit record used by the scripts/ tooling.)
 
-export interface Visual { src: ImageMetadata; alt: string; altFr: string } // alt text for /en/ and /fr/
+// alt text for /en/ and /fr/; `trim` = crop box (x, y, w, h fractions) that removes a solid baked-in
+// margin for presentation (scripts/artwork-colors.py → artwork-trim.json; files are never modified)
+export interface Visual { src: ImageMetadata; alt: string; altFr: string; trim?: readonly number[] }
+// Artwork-derived colours (scripts/artwork-colors.py; "source": "manual" = hand-approved override)
+export interface ProjectColor { brand: string; bg: string; source?: 'auto' | 'manual' }
+export const NEUTRAL: ProjectColor = { brand: '#777773', bg: '#e9e7e0' };
+const trims = trimData as Record<string, number[]>;
+const trimOf = (folder: string, f: string) => trims[`${folder}/${f}`];
 // A Google Drive video: Drive's player is embedded only when the visitor clicks the thumbnail.
 export interface Video { id: string; title?: string; ratio: Ratio; embed: string; link: string; thumb?: Visual }
 export interface PortfolioProject {
@@ -24,6 +32,7 @@ export interface PortfolioProject {
   services?: string;
   boards: Visual[];
   videos: Video[];
+  color: ProjectColor;
 }
 export interface Chapter { id: string; number: string; title: string; deliverables: readonly string[]; projects: PortfolioProject[] }
 
@@ -37,6 +46,7 @@ export interface StoredProject {
   // Hidden from the public site (both languages, Work and Selected Work) but kept with its section
   // position, boards and Selected Work entries, so un-hiding restores it as it was. Absent = visible.
   hidden?: boolean;
+  color?: ProjectColor;
 }
 export interface StoredVideo { id: string; url: string; title: string | null; ratio: Ratio; thumb: string | null }
 // Selected Work: four fixed groups. Each item references an existing project by id plus the boards to
@@ -80,7 +90,7 @@ function project(id: string, chapter: string): PortfolioProject {
     // follow a board when the admin reorders; boards added or replaced from the admin get other names).
     const k = Number(/^d-(\d{2})\.(?:webp|jpg)$/.exec(f)?.[1] ?? 0) - 1;
     return {
-      src: image(p.folder, f),
+      src: image(p.folder, f), trim: trimOf(p.folder, f),
       alt: given[k] ?? `${name} — ${p.services ?? 'project'} presentation ${n > 1 ? `${i + 1} of ${n}` : ''}`.trim(),
       altFr: givenFr[k] ?? `${[p.client, p.title].filter(Boolean).map((x) => projectText('fr', x!)).join(' — ') || 'Projet'} — planche de présentation${p.services ? ` (${frServices('fr', p.services)})` : ''}${n > 1 ? ` ${i + 1} sur ${n}` : ''}`,
     };
@@ -96,7 +106,7 @@ function project(id: string, chapter: string): PortfolioProject {
     const label = v.title ? ` — ${v.title}` : '';
     return {
       id: v.id, title: v.title ?? undefined, ratio: v.ratio, embed: drivePreview(drive), link: driveView(drive),
-      thumb: v.thumb ? { src: image(p.folder, v.thumb), alt: `${name}${label} — video thumbnail`, altFr: `${nameFr}${label} — vignette de la vidéo` } : undefined,
+      thumb: v.thumb ? { src: image(p.folder, v.thumb), trim: trimOf(p.folder, v.thumb), alt: `${name}${label} — video thumbnail`, altFr: `${nameFr}${label} — vignette de la vidéo` } : undefined,
     };
   });
   return {
@@ -104,6 +114,7 @@ function project(id: string, chapter: string): PortfolioProject {
     // Unlabelled projects without a visible brand are headed by their descriptive title
     client: p.client ?? p.title ?? 'Untitled', title: p.client ? (p.title ?? undefined) : undefined,
     country: p.country ?? undefined, services: p.services ?? undefined, boards, videos,
+    color: p.color ?? NEUTRAL,
   };
 }
 
@@ -160,7 +171,7 @@ export const featured = (portfolioData.featured ?? []).filter((g) => !g.hidden &
       // Slider cover: a board keeps its written alt text; another image is described by the project name
       const bi = cover ? stored.boards.indexOf(cover) : -1;
       const coverVisual: Visual | undefined = !cover ? undefined : bi >= 0 ? p.boards[bi]! : {
-        src: image(stored.folder, cover),
+        src: image(stored.folder, cover), trim: trimOf(stored.folder, cover),
         alt: `${[p.client, p.title].filter(Boolean).join(' — ')} — cover`,
         altFr: `${[p.client, p.title].filter(Boolean).map((x) => projectText('fr', x!)).join(' — ')} — visuel de couverture`,
       };
@@ -174,7 +185,7 @@ export const featured = (portfolioData.featured ?? []).filter((g) => !g.hidden &
         if (!v) throw new Error(`portfolio.json: featured "${id}" selects video "${vid}", which is not one of its videos`);
         // A Selected-Work-only thumbnail replaces the video's own one here
         const cover = covers[vid];
-        return cover ? { ...v, thumb: { ...(v.thumb ?? { alt: `${[p.client, p.title].filter(Boolean).join(' — ')} — video thumbnail`, altFr: `${p.client} — vignette de la vidéo` }), src: image(stored.folder, cover) } } : v;
+        return cover ? { ...v, thumb: { ...(v.thumb ?? { alt: `${[p.client, p.title].filter(Boolean).join(' — ')} — video thumbnail`, altFr: `${p.client} — vignette de la vidéo` }), src: image(stored.folder, cover), trim: trimOf(stored.folder, cover) } } : v;
       }) };
     }),
   };

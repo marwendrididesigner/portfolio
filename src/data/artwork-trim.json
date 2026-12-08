@@ -1,0 +1,686 @@
+{
+ "001-social-mzuriorganics/d-mvkxmy240.webp": [
+  0.0304,
+  0.0233,
+  0.9393,
+  0.9533
+ ],
+ "002-social-kukupoultry/d-mvkxp6wu2.webp": [
+  0.0302,
+  0.0233,
+  0.9397,
+  0.9533
+ ],
+ "004-social-acemobility/d-mvkxtamx4.webp": [
+  0.0304,
+  0.0233,
+  0.9393,
+  0.9533
+ ],
+ "005-social-indintambwe/d-mvkxnapc1.webp": [
+  0.0304,
+  0.0233,
+  0.9393,
+  0.9533
+ ],
+ "007-social-motirentals/d-mvkxpd4n3.webp": [
+  0.0304,
+  0.0233,
+  0.9393,
+  0.9533
+ ],
+ "008-social-patvention/d-mvkxtj9a5.webp": [
+  0.0304,
+  0.0233,
+  0.9393,
+  0.9533
+ ],
+ "021-identity-optinetconsulting/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.9433,
+  0.9289
+ ],
+ "022-identity-aenergihouse/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.9433,
+  0.9267
+ ],
+ "023-identity-proofagency/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.945,
+  0.9289
+ ],
+ "024-identity-hattabio/d-01.webp": [
+  0.0267,
+  0.0378,
+  0.945,
+  0.9267
+ ],
+ "026-identity-touneselmezyena/d-01.webp": [
+  0.0267,
+  0.0378,
+  0.945,
+  0.9267
+ ],
+ "027-identity-espresso21/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.9433,
+  0.9289
+ ],
+ "028-identity-cleantech216/d-01.webp": [
+  0.0267,
+  0.0378,
+  0.9467,
+  0.9289
+ ],
+ "029-identity-futureislands/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.9433,
+  0.9289
+ ],
+ "031-identity-elhudaib/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.9433,
+  0.9244
+ ],
+ "032-identity-akeedtravel/d-01.webp": [
+  0.0267,
+  0.0378,
+  0.945,
+  0.9289
+ ],
+ "033-identity-vita/d-01.webp": [
+  0.0267,
+  0.0378,
+  0.945,
+  0.9289
+ ],
+ "034-identity-ajiddouz/d-01.webp": [
+  0.0267,
+  0.0378,
+  0.945,
+  0.9267
+ ],
+ "035-identity-ghitra/d-01.webp": [
+  0.0267,
+  0.0378,
+  0.945,
+  0.9289
+ ],
+ "036-identity-aquarabia/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.9433,
+  0.9289
+ ],
+ "037-identity-pavlov/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.9433,
+  0.9244
+ ],
+ "038-identity-tada/d-01.webp": [
+  0.0283,
+  0.0378,
+  0.945,
+  0.9289
+ ],
+ "039-identity-greenbazar/d-01.webp": [
+  0.0267,
+  0.0378,
+  0.9467,
+  0.9289
+ ],
+ "040-guidelines-p61/d-01.webp": [
+  0.015,
+  0.2028,
+  0.9517,
+  0.5967
+ ],
+ "040-guidelines-p61/d-02.webp": [
+  0.0217,
+  0.184,
+  0.9617,
+  0.6392
+ ],
+ "041-guidelines-p63/d-01.webp": [
+  0.015,
+  0.1816,
+  0.965,
+  0.6392
+ ],
+ "041-guidelines-p63/d-02.webp": [
+  0.0483,
+  0.0269,
+  0.915,
+  0.9389
+ ],
+ "042-guidelines-p65/d-01.webp": [
+  0.0217,
+  0.2028,
+  0.9583,
+  0.5967
+ ],
+ "042-guidelines-p65/d-02.webp": [
+  0.0367,
+  0.0293,
+  0.94,
+  0.9193
+ ],
+ "043-guidelines-p67/d-01.webp": [
+  0.015,
+  0.2028,
+  0.965,
+  0.5967
+ ],
+ "043-guidelines-p67/d-02.webp": [
+  0.0217,
+  0.184,
+  0.9617,
+  0.6392
+ ],
+ "044-guidelines-p69/d-01.webp": [
+  0.0133,
+  0.1816,
+  0.9567,
+  0.6392
+ ],
+ "044-guidelines-p69/d-02.webp": [
+  0.0367,
+  0.0224,
+  0.9333,
+  0.9289
+ ],
+ "045-guidelines-p71/d-01.webp": [
+  0.015,
+  0.2335,
+  0.965,
+  0.5354
+ ],
+ "045-guidelines-p71/d-02.webp": [
+  0.0433,
+  0.0542,
+  0.945,
+  0.8293
+ ],
+ "046-guidelines-p73/d-01.webp": [
+  0.035,
+  0.2028,
+  0.9483,
+  0.5943
+ ],
+ "046-guidelines-p73/d-02.webp": [
+  0.035,
+  0.0293,
+  0.9417,
+  0.9169
+ ],
+ "047-guidelines-p75/d-01.webp": [
+  0.015,
+  0.2028,
+  0.9583,
+  0.5967
+ ],
+ "047-guidelines-p75/d-02.webp": [
+  0.0217,
+  0.184,
+  0.96,
+  0.6392
+ ],
+ "048-guidelines-p77/d-01.webp": [
+  0.02,
+  0.2028,
+  0.96,
+  0.5943
+ ],
+ "048-guidelines-p77/d-02.webp": [
+  0.02,
+  0.1816,
+  0.9583,
+  0.6392
+ ],
+ "049-guidelines-p79/d-01.webp": [
+  0.0167,
+  0.2028,
+  0.9633,
+  0.5967
+ ],
+ "049-guidelines-p79/d-02.webp": [
+  0.0217,
+  0.184,
+  0.9583,
+  0.6344
+ ],
+ "050-guidelines-p81/d-01.webp": [
+  0.015,
+  0.2028,
+  0.955,
+  0.5967
+ ],
+ "050-guidelines-p81/d-02.webp": [
+  0.0283,
+  0.184,
+  0.955,
+  0.6392
+ ],
+ "051-editorial-p84/d-01.webp": [
+  0.0183,
+  0.2664,
+  0.955,
+  0.5467
+ ],
+ "051-editorial-p84/d-02.webp": [
+  0.0217,
+  0.053,
+  0.9567,
+  0.894
+ ],
+ "051-editorial-p84/d-03.webp": [
+  0.0217,
+  0.0519,
+  0.9567,
+  0.9368
+ ],
+ "052-editorial-p87/d-01.webp": [
+  0.1217,
+  0.0479,
+  0.7617,
+  0.9107
+ ],
+ "052-editorial-p87/d-02.webp": [
+  0.0233,
+  0.0291,
+  0.9533,
+  0.9508
+ ],
+ "053-editorial-p89/d-01.webp": [
+  0.0167,
+  0.2358,
+  0.9633,
+  0.5283
+ ],
+ "053-editorial-p89/d-02.webp": [
+  0.0183,
+  0.0259,
+  0.9633,
+  0.9292
+ ],
+ "053-editorial-p89/d-03.webp": [
+  0.02,
+  0.2193,
+  0.9617,
+  0.566
+ ],
+ "054-editorial-p92/d-01.webp": [
+  0.0183,
+  0.2358,
+  0.965,
+  0.5283
+ ],
+ "054-editorial-p92/d-02.webp": [
+  0.0217,
+  0.0665,
+  0.955,
+  0.8644
+ ],
+ "055-editorial-p94/d-mvryde84b.webp": [
+  0.0283,
+  0.0344,
+  0.9433,
+  0.9141
+ ],
+ "056-editorial-p95/d-mvrybab39.webp": [
+  0.0283,
+  0.0344,
+  0.9433,
+  0.9141
+ ],
+ "056-editorial-p95/d-mvrybadya.webp": [
+  0.0283,
+  0.0344,
+  0.9433,
+  0.9141
+ ],
+ "057-editorial-p97/d-01.webp": [
+  0.1233,
+  0.0352,
+  0.755,
+  0.9251
+ ],
+ "057-editorial-p97/d-02.webp": [
+  0.1483,
+  0.0352,
+  0.7033,
+  0.9251
+ ],
+ "058-editorial-p99/d-01.webp": [
+  0.0183,
+  0.1816,
+  0.965,
+  0.6368
+ ],
+ "059-editorial-p101/d-01.webp": [
+  0.02,
+  0.1816,
+  0.9567,
+  0.6179
+ ],
+ "060-editorial-p102/d-mvryebiyc.webp": [
+  0.0283,
+  0.0246,
+  0.9433,
+  0.9386
+ ],
+ "060-editorial-p102/d-mvryeblhd.webp": [
+  0.0283,
+  0.0344,
+  0.9433,
+  0.9141
+ ],
+ "061-editorial-p104/d-mvrygvxhe.webp": [
+  0.0283,
+  0.0246,
+  0.945,
+  0.9386
+ ],
+ "061-editorial-p104/d-mvrygw1df.webp": [
+  0.0283,
+  0.0246,
+  0.9433,
+  0.9386
+ ],
+ "062-editorial-p106/d-01.webp": [
+  0.0183,
+  0.2358,
+  0.9617,
+  0.5283
+ ],
+ "062-editorial-p106/d-02.webp": [
+  0.015,
+  0.0397,
+  0.97,
+  0.8972
+ ],
+ "064-collateral-p110/d-01.webp": [
+  0.12,
+  0.0448,
+  0.7583,
+  0.9417
+ ],
+ "064-collateral-p110/d-02.webp": [
+  0.12,
+  0.0448,
+  0.7567,
+  0.9395
+ ],
+ "074-collateral-p121/d-01.webp": [
+  0.105,
+  0.0837,
+  0.785,
+  0.8904
+ ],
+ "077-collateral-p124/d-01.webp": [
+  0.1183,
+  0.12,
+  0.7967,
+  0.7533
+ ],
+ "077-collateral-p124/d-02.webp": [
+  0.1117,
+  0.1675,
+  0.7917,
+  0.7665
+ ],
+ "079-collateral-p127/d-01.webp": [
+  0.0567,
+  0.0,
+  0.8867,
+  0.9741
+ ],
+ "079-collateral-p127/d-02.webp": [
+  0.0133,
+  0.0,
+  0.9183,
+  0.9439
+ ],
+ "080-collateral-p129/d-01.webp": [
+  0.01,
+  0.0,
+  0.975,
+  0.771
+ ],
+ "085-collateral-p136/d-01.webp": [
+  0.105,
+  0.1429,
+  0.8133,
+  0.7321
+ ],
+ "086-collateral-p137/d-01.webp": [
+  0.2133,
+  0.0047,
+  0.5733,
+  0.9953
+ ],
+ "086-collateral-p137/d-02.webp": [
+  0.0433,
+  0.1981,
+  0.905,
+  0.6557
+ ],
+ "087-collateral-p139/d-03.webp": [
+  0.0967,
+  0.1355,
+  0.8,
+  0.7266
+ ],
+ "098-ai-p164/d-mvryuzlcm.webp": [
+  0.0238,
+  0.0183,
+  0.9568,
+  0.9717
+ ],
+ "098-ai-p164/d-mvryuzswn.webp": [
+  0.0264,
+  0.0217,
+  0.9533,
+  0.965
+ ],
+ "104-ai-p181/d-mvrz4e2zz.webp": [
+  0.0339,
+  0.0383,
+  0.948,
+  0.9517
+ ],
+ "104-ai-p181/d-mvrz4e8l10.webp": [
+  0.0339,
+  0.0333,
+  0.948,
+  0.9567
+ ],
+ "104-ai-p181/d-mvrz4ebk11.webp": [
+  0.0417,
+  0.0885,
+  0.9333,
+  0.8804
+ ],
+ "104-ai-p181/d-mvrz4eed12.webp": [
+  0.04,
+  0.0861,
+  0.9333,
+  0.8828
+ ],
+ "collateral-aiq-brochure-design/d-01.webp": [
+  0.0583,
+  0.12,
+  0.8767,
+  0.75
+ ],
+ "collateral-billboard-ace-mobility/d-01.webp": [
+  0.13,
+  0.0667,
+  0.7183,
+  0.9333
+ ],
+ "collateral-concept-note-african-cleantech-congress/d-01.webp": [
+  0.1017,
+  0.0118,
+  0.7933,
+  0.9764
+ ],
+ "collateral-concept-note-african-cleantech-congress/d-02.webp": [
+  0.26,
+  0.0118,
+  0.4783,
+  0.9811
+ ],
+ "collateral-indintambwe-billboard/d-01.webp": [
+  0.1267,
+  0.0733,
+  0.7217,
+  0.9267
+ ],
+ "collateral-mzuri-organics-billboard/d-01.webp": [
+  0.115,
+  0.0289,
+  0.7333,
+  0.9711
+ ],
+ "collateral-rdvmedecins-bifold-brochure-design/d-01.webp": [
+  0.0833,
+  0.0775,
+  0.8417,
+  0.89
+ ],
+ "collateral-rdvmedecins-bifold-brochure-design/d-02.webp": [
+  0.0833,
+  0.0775,
+  0.8417,
+  0.9
+ ],
+ "collateral-rdvmedecins-easyboost-plaquette/d-01.webp": [
+  0.0317,
+  0.0118,
+  0.9367,
+  0.9764
+ ],
+ "editorial-ghareeb-group-company-profile-design/d-01.webp": [
+  0.02,
+  0.0811,
+  0.9467,
+  0.7838
+ ],
+ "editorial-ghareeb-group-company-profile-design/d-02.webp": [
+  0.0233,
+  0.1622,
+  0.9583,
+  0.5921
+ ],
+ "editorial-ghareeb-group-company-profile-design/d-03.webp": [
+  0.2033,
+  0.1253,
+  0.5867,
+  0.7322
+ ],
+ "packaging-altura/d-02.webp": [
+  0.0183,
+  0.0325,
+  0.9083,
+  0.9379
+ ],
+ "packaging-crac/d-02.webp": [
+  0.0117,
+  0.074,
+  0.9783,
+  0.8698
+ ],
+ "packaging-crac/d-03.webp": [
+  0.01,
+  0.0266,
+  0.9217,
+  0.9645
+ ],
+ "packaging-froste/d-03.webp": [
+  0.0167,
+  0.1686,
+  0.9667,
+  0.6657
+ ],
+ "packaging-pulse-zero/d-01.webp": [
+  0.08,
+  0.0325,
+  0.84,
+  0.9349
+ ],
+ "packaging-samray/d-mwyx6tu50.webp": [
+  0.075,
+  0.0377,
+  0.85,
+  0.9269
+ ],
+ "packaging-samray/d-mwyx78ql2.webp": [
+  0.0433,
+  0.0377,
+  0.9133,
+  0.9245
+ ],
+ "packaging-voltage/d-01.webp": [
+  0.0167,
+  0.1598,
+  0.9667,
+  0.6953
+ ],
+ "packaging-voltage/d-02.webp": [
+  0.0183,
+  0.1124,
+  0.965,
+  0.7781
+ ],
+ "packaging-voltage/d-03.webp": [
+  0.0117,
+  0.1095,
+  0.9767,
+  0.7988
+ ],
+ "social-billboard-patvention/d-01.webp": [
+  0.125,
+  0.0444,
+  0.7233,
+  0.9556
+ ],
+ "social-darlek-carousels/d-01.webp": [
+  0.0317,
+  0.0575,
+  0.9367,
+  0.8875
+ ],
+ "social-darlek/d-01.webp": [
+  0.03,
+  0.0575,
+  0.94,
+  0.89
+ ],
+ "social-darlek/d-02.webp": [
+  0.03,
+  0.0575,
+  0.94,
+  0.89
+ ],
+ "social-darlek/d-03.webp": [
+  0.03,
+  0.0575,
+  0.94,
+  0.89
+ ],
+ "social-mgmr-restaurant/d-01.webp": [
+  0.0317,
+  0.0575,
+  0.9367,
+  0.885
+ ]
+}

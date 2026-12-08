@@ -184,7 +184,12 @@
       "folder": "001-social-mzuriorganics",
       "boards": [
         "d-mvkxmy240.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#1f3f2f",
+        "bg": "#d8ece2",
+        "source": "auto"
+      }
     },
     "social-kukupoultry": {
       "client": "Kuku Poultry",
@@ -194,7 +199,12 @@
       "folder": "002-social-kukupoultry",
       "boards": [
         "d-mvkxp6wu2.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#57331f",
+        "bg": "#eeded5",
+        "source": "auto"
+      }
     },
     "social-eddykenzo": {
       "client": "Eddy Kenzo",
@@ -206,7 +216,12 @@
         "d-01.webp",
         "d-02.webp",
         "d-03.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#c37843",
+        "bg": "#eee0d5",
+        "source": "auto"
+      }
     },
     "social-acemobility": {
       "client": "Ace Mobility",
@@ -216,7 +231,12 @@
       "folder": "004-social-acemobility",
       "boards": [
         "d-mvkxtamx4.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#f5d32f",
+        "bg": "#eeead5",
+        "source": "auto"
+      }
     },
     "social-indintambwe": {
       "client": "Indintambwe",
@@ -226,7 +246,12 @@
       "folder": "005-social-indintambwe",
       "boards": [
         "d-mvkxnapc1.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#303e21",
+        "bg": "#e2ebd9",
+        "source": "auto"
+      }
     },
     "social-shepherdcollege": {
       "client": "Shepherd College",
@@ -238,7 +263,12 @@
         "d-01.webp",
         "d-02.webp",
         "d-03.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#2e5080",
+        "bg": "#d5e0ee",
+        "source": "auto"
+      }
     },
     "social-motirentals": {
       "client": "Moti Rentals",
@@ -248,7 +278,12 @@
       "folder": "007-social-motirentals",
       "boards": [
         "d-mvkxpd4n3.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#ec5114",
+        "bg": "#eedcd5",
+        "source": "auto"
+      }
     },
     "social-patvention": {
       "client": "Patvention",
@@ -258,7 +293,12 @@
       "folder": "008-social-patvention",
       "boards": [
         "d-mvkxtj9a5.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#947030",
+        "bg": "#eee5d5",
+        "source": "auto"
+      }
     },
     "social-vijaysales": {
       "client": "Vijay Sales",
@@ -270,7 +310,12 @@
         "d-01.webp",
         "d-02.webp",
         "d-03.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#cc011d",
+        "bg": "#eed5d9",
+        "source": "auto"
+      }
     },
     "social-seensociety": {
       "client": "Seen Society",
@@ -280,7 +325,12 @@
       "folder": "010-social-seensociety",
       "boards": [
         "d-mvry6htu0.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#c26112",
+        "bg": "#eee0d5",
+        "source": "auto"
+      }
     },
     "social-shitanaultratrail": {
       "client": "Shitana Ultra Trail",
@@ -290,7 +340,12 @@
       "folder": "011-social-shitanaultratrail",
       "boards": [
         "d-mvkxu69u6.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#28865d",
+        "bg": "#d5eee3",
+        "source": "auto"
+      }
     },
     "social-bodies": {
       "client": "Bodies",
@@ -300,7 +355,12 @@
       "folder": "012-social-bodies",
       "boards": [
         "d-mvry776z1.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#ac876a",
+        "bg": "#eae1d9",
+        "source": "auto"
+      }
     },
     "social-vivaextensions": {
       "client": "Viva Extensions",
@@ -310,7 +370,12 @@
       "folder": "013-social-vivaextensions",
       "boards": [
         "d-mvry7pc82.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#172e56",
+        "bg": "#d5deee",
+        "source": "auto"
+      }
     },
     "social-papparazo": {
       "client": "Papparazo",
@@ -321,7 +386,12 @@
       "boards": [
         "d-mvry985z6.webp",
         "d-mvry97yq5.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#1b305a",
+        "bg": "#d5deee",
+        "source": "auto"
+      }
     },
     "social-elspace": {
       "client": "Elspace",
@@ -331,7 +401,12 @@
       "folder": "015-social-elspace",
       "boards": [
         "d-mvry8kgw4.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#153d51",
+        "bg": "#d5e6ee",
+        "source": "auto"
+      }
     },
     "social-futureisland": {
       "client": "Future Islands",
@@ -342,7 +417,12 @@
       "boards": [
         "d-mvkxuzqk9.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#0e5667",
+        "bg": "#d5e9ee",
+        "source": "auto"
+      }
     },
     "social-ccd4tunisia": {
       "client": "CCD4Tunisia",
@@ -353,7 +433,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#292f58",
+        "bg": "#d7daec",
+        "source": "auto"
+      }
     },
     "social-cleantech216": {
       "client": "Cleantech216",
@@ -364,7 +449,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#232c57",
+        "bg": "#d5daee",
+        "source": "auto"
+      }
     },
     "social-wyanatravels": {
       "client": "Wyana Travels",
@@ -374,7 +464,12 @@
       "folder": "019-social-wyanatravels",
       "boards": [
         "d-mvry81x33.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#436fae",
+        "bg": "#d5dfee",
+        "source": "auto"
+      }
     },
     "social-eventandfacebookcovers": {
       "client": null,
@@ -385,7 +480,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#15395f",
+        "bg": "#d5e1ee",
+        "source": "auto"
+      }
     },
     "identity-optinetconsulting": {
       "client": "Optinet Consulting",
@@ -395,7 +495,12 @@
       "folder": "021-identity-optinetconsulting",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#7942f9",
+        "bg": "#ddd5ee",
+        "source": "auto"
+      }
     },
     "identity-aenergihouse": {
       "client": "A+ EnergiHouse",
@@ -405,7 +510,12 @@
       "folder": "022-identity-aenergihouse",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#ef5822",
+        "bg": "#eedcd5",
+        "source": "auto"
+      }
     },
     "identity-proofagency": {
       "client": "Proof Agency",
@@ -415,7 +525,12 @@
       "folder": "023-identity-proofagency",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#42e558",
+        "bg": "#d5eed9",
+        "source": "auto"
+      }
     },
     "identity-hattabio": {
       "client": "Hatta Bio",
@@ -425,7 +540,12 @@
       "folder": "024-identity-hattabio",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#089145",
+        "bg": "#d5eee0",
+        "source": "auto"
+      }
     },
     "identity-soun": {
       "client": "Soun",
@@ -435,7 +555,12 @@
       "folder": "025-identity-soun",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#0f0f35",
+        "bg": "#d5d5ee",
+        "source": "auto"
+      }
     },
     "identity-touneselmezyena": {
       "client": "Tounes El Mezyena",
@@ -445,7 +570,12 @@
       "folder": "026-identity-touneselmezyena",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#044d94",
+        "bg": "#d5e2ee",
+        "source": "auto"
+      }
     },
     "identity-espresso21": {
       "client": "Espresso21",
@@ -455,7 +585,12 @@
       "folder": "027-identity-espresso21",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#b22726",
+        "bg": "#eed6d5",
+        "source": "auto"
+      }
     },
     "identity-cleantech216": {
       "client": "Cleantech216",
@@ -465,7 +600,12 @@
       "folder": "028-identity-cleantech216",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#27285c",
+        "bg": "#d6d6ee",
+        "source": "auto"
+      }
     },
     "identity-futureislands": {
       "client": "Future Islands",
@@ -475,7 +615,12 @@
       "folder": "029-identity-futureislands",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#0a5468",
+        "bg": "#d5e9ee",
+        "source": "auto"
+      }
     },
     "identity-almizan": {
       "client": "Almizan",
@@ -485,7 +630,12 @@
       "folder": "030-identity-almizan",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#29344b",
+        "bg": "#d9dfea",
+        "source": "auto"
+      }
     },
     "identity-elhudaib": {
       "client": "Elhudaib",
@@ -495,7 +645,12 @@
       "folder": "031-identity-elhudaib",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#d04441",
+        "bg": "#eed6d5",
+        "source": "auto"
+      }
     },
     "identity-akeedtravel": {
       "client": "Akeed Travel",
@@ -505,7 +660,12 @@
       "folder": "032-identity-akeedtravel",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#0b2a48",
+        "bg": "#d5e2ee",
+        "source": "auto"
+      }
     },
     "identity-vita": {
       "client": "Vita",
@@ -515,7 +675,12 @@
       "folder": "033-identity-vita",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#876f4c",
+        "bg": "#eae3d9",
+        "source": "auto"
+      }
     },
     "identity-ajiddouz": {
       "client": "Ajid Douz",
@@ -525,7 +690,12 @@
       "folder": "034-identity-ajiddouz",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#7c482e",
+        "bg": "#eeded5",
+        "source": "auto"
+      }
     },
     "identity-ghitra": {
       "client": "Ghitra",
@@ -535,7 +705,12 @@
       "folder": "035-identity-ghitra",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#303527",
+        "bg": "#e3e6dd",
+        "source": "auto"
+      }
     },
     "identity-aquarabia": {
       "client": "Aquarabia",
@@ -545,7 +720,12 @@
       "folder": "036-identity-aquarabia",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#0294ac",
+        "bg": "#d5ebee",
+        "source": "auto"
+      }
     },
     "identity-pavlov": {
       "client": "Pavlov",
@@ -555,7 +735,12 @@
       "folder": "037-identity-pavlov",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#e15637",
+        "bg": "#eedad5",
+        "source": "auto"
+      }
     },
     "identity-tada": {
       "client": "TADA",
@@ -565,7 +750,12 @@
       "folder": "038-identity-tada",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#089694",
+        "bg": "#d5eeee",
+        "source": "auto"
+      }
     },
     "identity-greenbazar": {
       "client": "Green Bazar",
@@ -575,7 +765,12 @@
       "folder": "039-identity-greenbazar",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#8bc53f",
+        "bg": "#e3eed5",
+        "source": "auto"
+      }
     },
     "guidelines-p61": {
       "client": "Patvention",
@@ -586,7 +781,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#383838",
+        "bg": "#e6e6e6",
+        "source": "auto"
+      }
     },
     "guidelines-p63": {
       "client": "Ghitra",
@@ -597,7 +797,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#333c33",
+        "bg": "#e4e7e4",
+        "source": "auto"
+      }
     },
     "guidelines-p65": {
       "client": "Gzara Studio",
@@ -608,7 +813,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#787670",
+        "bg": "#e6e6e5",
+        "source": "auto"
+      }
     },
     "guidelines-p67": {
       "client": "Ace Mobility",
@@ -619,7 +829,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#383838",
+        "bg": "#e6e6e6",
+        "source": "auto"
+      }
     },
     "guidelines-p69": {
       "client": "Akeed Travel",
@@ -630,7 +845,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#40b0de",
+        "bg": "#d5e7ee",
+        "source": "auto"
+      }
     },
     "guidelines-p71": {
       "client": "Kuku Pure",
@@ -641,7 +861,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#603d34",
+        "bg": "#eaddd9",
+        "source": "auto"
+      }
     },
     "guidelines-p73": {
       "client": "Almizan",
@@ -652,7 +877,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#162233",
+        "bg": "#d6e0ed",
+        "source": "auto"
+      }
     },
     "guidelines-p75": {
       "client": "Indintambwe",
@@ -663,7 +893,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#4d4a46",
+        "bg": "#e7e6e4",
+        "source": "auto"
+      }
     },
     "guidelines-p77": {
       "client": "Alhudaib",
@@ -674,7 +909,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#787670",
+        "bg": "#e6e6e5",
+        "source": "auto"
+      }
     },
     "guidelines-p79": {
       "client": "Moti Rentals",
@@ -685,7 +925,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#3b3d3f",
+        "bg": "#e5e6e6",
+        "source": "auto"
+      }
     },
     "guidelines-p81": {
       "client": "MZURI Organics",
@@ -696,7 +941,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#263f32",
+        "bg": "#dae9e1",
+        "source": "auto"
+      }
     },
     "editorial-p84": {
       "client": "Impact Hub",
@@ -708,7 +958,12 @@
         "d-01.webp",
         "d-02.webp",
         "d-03.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#39675c",
+        "bg": "#d9eae6",
+        "source": "auto"
+      }
     },
     "editorial-p87": {
       "client": "Future Islands",
@@ -719,7 +974,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#787670",
+        "bg": "#e6e6e5",
+        "source": "auto"
+      }
     },
     "editorial-p89": {
       "client": "Seen Society",
@@ -731,7 +991,12 @@
         "d-01.webp",
         "d-02.webp",
         "d-03.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#c7814e",
+        "bg": "#eee0d5",
+        "source": "auto"
+      }
     },
     "editorial-p92": {
       "client": "Dairat Podcast",
@@ -742,7 +1007,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#f57848",
+        "bg": "#eedcd5",
+        "source": "auto"
+      }
     },
     "editorial-p94": {
       "client": "RDVmédecins",
@@ -752,7 +1022,12 @@
       "folder": "055-editorial-p94",
       "boards": [
         "d-mvryde84b.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#2d4f7d",
+        "bg": "#d5e0ee",
+        "source": "auto"
+      }
     },
     "editorial-p95": {
       "client": "RDVmédecins",
@@ -763,7 +1038,12 @@
       "boards": [
         "d-mvrybadya.webp",
         "d-mvrybab39.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#4092a6",
+        "bg": "#d5e9ee",
+        "source": "auto"
+      }
     },
     "editorial-p97": {
       "client": "AIQ",
@@ -774,7 +1054,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#787670",
+        "bg": "#e6e6e5",
+        "source": "auto"
+      }
     },
     "editorial-p99": {
       "client": "Balad Alkhayr",
@@ -785,7 +1070,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#1fa34a",
+        "bg": "#d5eedd",
+        "source": "auto"
+      }
     },
     "editorial-p101": {
       "client": "Cleantech Group",
@@ -795,7 +1085,12 @@
       "folder": "059-editorial-p101",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#787670",
+        "bg": "#e6e6e5",
+        "source": "auto"
+      }
     },
     "editorial-p102": {
       "client": "CCD4Libya",
@@ -806,7 +1101,12 @@
       "boards": [
         "d-mvryebiyc.webp",
         "d-mvryeblhd.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#787670",
+        "bg": "#e6e6e5",
+        "source": "auto"
+      }
     },
     "editorial-p104": {
       "client": "Cleantech216",
@@ -817,7 +1117,12 @@
       "boards": [
         "d-mvrygw1df.webp",
         "d-mvrygvxhe.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#363158",
+        "bg": "#dbd9ea",
+        "source": "auto"
+      }
     },
     "editorial-p106": {
       "client": "Future Islands",
@@ -828,7 +1133,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#215568",
+        "bg": "#d5e7ee",
+        "source": "auto"
+      }
     },
     "collateral-p109": {
       "client": null,
@@ -838,7 +1148,12 @@
       "folder": "063-collateral-p109",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#0a5879",
+        "bg": "#d5e7ee",
+        "source": "auto"
+      }
     },
     "collateral-p110": {
       "client": "Future Islands",
@@ -849,7 +1164,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#3f627e",
+        "bg": "#d8e3eb",
+        "source": "auto"
+      }
     },
     "collateral-p121": {
       "client": "Future Islands",
@@ -859,7 +1179,12 @@
       "folder": "074-collateral-p121",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#00a2c8",
+        "bg": "#d5e9ee",
+        "source": "auto"
+      }
     },
     "collateral-p122": {
       "client": "CCD4Libya",
@@ -869,7 +1194,12 @@
       "folder": "075-collateral-p122",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#cd313d",
+        "bg": "#eed5d7",
+        "source": "auto"
+      }
     },
     "collateral-p123": {
       "client": "Maarifa for Transition",
@@ -879,7 +1209,12 @@
       "folder": "076-collateral-p123",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#2013a4",
+        "bg": "#d8d5ee",
+        "source": "auto"
+      }
     },
     "collateral-p124": {
       "client": "Fifth Insight",
@@ -890,7 +1225,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#1c3b7e",
+        "bg": "#d5ddee",
+        "source": "auto"
+      }
     },
     "collateral-p126": {
       "client": null,
@@ -901,7 +1241,12 @@
       "boards": [
         "d-01.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#3eb5be",
+        "bg": "#d5ecee",
+        "source": "auto"
+      }
     },
     "collateral-p127": {
       "client": null,
@@ -912,7 +1257,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#01701b",
+        "bg": "#d5eedb",
+        "source": "auto"
+      }
     },
     "collateral-p129": {
       "client": "Career Insider",
@@ -922,7 +1272,12 @@
       "folder": "080-collateral-p129",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#2d527e",
+        "bg": "#d5e1ee",
+        "source": "auto"
+      }
     },
     "collateral-p130": {
       "client": "CCD4Libya",
@@ -932,7 +1287,12 @@
       "folder": "081-collateral-p130",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#0273bc",
+        "bg": "#d5e4ee",
+        "source": "auto"
+      }
     },
     "collateral-p131": {
       "client": "Delace",
@@ -942,7 +1302,12 @@
       "folder": "082-collateral-p131",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#24284a",
+        "bg": "#d8daec",
+        "source": "auto"
+      }
     },
     "collateral-p132": {
       "client": "BD’s — Saudi Business Developers Forum",
@@ -953,7 +1318,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#924114",
+        "bg": "#eeded5",
+        "source": "auto"
+      }
     },
     "collateral-p134": {
       "client": "IEEEXtreme — Egypt Section",
@@ -964,7 +1334,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#785d20",
+        "bg": "#eee6d5",
+        "source": "auto"
+      }
     },
     "collateral-p136": {
       "client": null,
@@ -974,7 +1349,12 @@
       "folder": "085-collateral-p136",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#3fab9a",
+        "bg": "#d5eeea",
+        "source": "auto"
+      }
     },
     "collateral-p137": {
       "client": null,
@@ -986,7 +1366,12 @@
         "d-01.webp",
         "d-02.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#5e01d0",
+        "bg": "#e0d5ee",
+        "source": "auto"
+      }
     },
     "collateral-p139": {
       "client": "Career Insider — IEEE Mansoura Student Branch",
@@ -999,7 +1384,12 @@
         "d-02.webp",
         "d-03.webp",
         "d-04.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#18397b",
+        "bg": "#d5deee",
+        "source": "auto"
+      }
     },
     "collateral-p143": {
       "client": null,
@@ -1009,7 +1399,12 @@
       "folder": "088-collateral-p143",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#00d78c",
+        "bg": "#d5eee5",
+        "source": "auto"
+      }
     },
     "collateral-p144": {
       "client": "Nayyar",
@@ -1019,7 +1414,12 @@
       "folder": "089-collateral-p144",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#793214",
+        "bg": "#eeddd5",
+        "source": "auto"
+      }
     },
     "ai-p146": {
       "client": "Bodies",
@@ -1031,7 +1431,12 @@
         "d-mvrysc5ng.webp",
         "d-mvrysccnh.webp",
         "d-mvryscj1i.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#754a2d",
+        "bg": "#eedfd5",
+        "source": "auto"
+      }
     },
     "ai-p149": {
       "client": "Bodies",
@@ -1043,7 +1448,12 @@
         "d-mvrytz3ej.webp",
         "d-mvrytz8pk.webp",
         "d-mvrytzfjl.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#663f27",
+        "bg": "#eedfd5",
+        "source": "auto"
+      }
     },
     "ai-p150": {
       "client": "Ghitra",
@@ -1058,7 +1468,12 @@
         "d-04.webp",
         "d-05.webp",
         "d-06.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#2c3527",
+        "bg": "#e0e6dd",
+        "source": "auto"
+      }
     },
     "ai-p156": {
       "client": "Flawless",
@@ -1068,7 +1483,12 @@
       "folder": "093-ai-p156",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#46281b",
+        "bg": "#eeddd5",
+        "source": "auto"
+      }
     },
     "ai-p157": {
       "client": "Indintambwe",
@@ -1079,7 +1499,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#3e331e",
+        "bg": "#ece5d7",
+        "source": "auto"
+      }
     },
     "ai-p159": {
       "client": "MZURI Organics",
@@ -1090,7 +1515,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#313c24",
+        "bg": "#e2e9da",
+        "source": "auto"
+      }
     },
     "ai-p161": {
       "client": "Viva",
@@ -1100,7 +1530,12 @@
       "folder": "096-ai-p161",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#492525",
+        "bg": "#ebd8d8",
+        "source": "auto"
+      }
     },
     "ai-p162": {
       "client": "Patvention",
@@ -1111,7 +1546,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#755230",
+        "bg": "#eee1d5",
+        "source": "auto"
+      }
     },
     "ai-p164": {
       "client": null,
@@ -1123,7 +1563,12 @@
         "d-mvryuzxao.webp",
         "d-mvryuzswn.webp",
         "d-mvryuzlcm.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#8b674b",
+        "bg": "#eae1d9",
+        "source": "auto"
+      }
     },
     "ai-p165": {
       "client": null,
@@ -1136,7 +1581,12 @@
         "d-mvryy5mgp.webp",
         "d-mvryy5vrr.webp",
         "d-mvryy62cs.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#90443c",
+        "bg": "#eed8d6",
+        "source": "auto"
+      }
     },
     "ai-p170": {
       "client": "Almizan Economy",
@@ -1147,7 +1597,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#0a1e37",
+        "bg": "#d5e0ee",
+        "source": "auto"
+      }
     },
     "ai-p172": {
       "client": "Bodies",
@@ -1158,7 +1613,12 @@
       "boards": [
         "d-mvryzsbpu.webp",
         "d-mvryzshnv.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#443222",
+        "bg": "#ebe1d8",
+        "source": "auto"
+      }
     },
     "ai-p176": {
       "client": null,
@@ -1169,7 +1629,12 @@
       "boards": [
         "d-mvrz23j8y.webp",
         "d-mvrz1flrx.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#4b3322",
+        "bg": "#ede0d7",
+        "source": "auto"
+      }
     },
     "ai-p180": {
       "client": null,
@@ -1180,7 +1645,12 @@
       "boards": [
         "d-01.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#4b3524",
+        "bg": "#ece0d7",
+        "source": "auto"
+      }
     },
     "ai-p181": {
       "client": null,
@@ -1193,7 +1663,12 @@
         "d-mvrz4e2zz.webp",
         "d-mvrz4eed12.webp",
         "d-mvrz4e8l10.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#b18068",
+        "bg": "#ebded8",
+        "source": "auto"
+      }
     },
     "ai-p186": {
       "client": null,
@@ -1206,7 +1681,12 @@
         "d-02.webp",
         "d-03.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#7e2f36",
+        "bg": "#eed5d8",
+        "source": "auto"
+      }
     },
     "ai-p189": {
       "client": null,
@@ -1219,7 +1699,12 @@
         "d-02.webp",
         "d-03.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#483729",
+        "bg": "#eae1da",
+        "source": "auto"
+      }
     },
     "ai-p192": {
       "client": null,
@@ -1230,7 +1715,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#573a39",
+        "bg": "#e8dcdc",
+        "source": "auto"
+      }
     },
     "ai-p194": {
       "client": null,
@@ -1247,7 +1737,12 @@
         "d-06.webp",
         "d-07.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#703d36",
+        "bg": "#ecdad7",
+        "source": "auto"
+      }
     },
     "social-mgmr-restaurant": {
       "client": "MGMR Restaurant",
@@ -1257,7 +1752,12 @@
       "folder": "social-mgmr-restaurant",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#a30d0f",
+        "bg": "#eed5d6",
+        "source": "auto"
+      }
     },
     "social-darlek": {
       "client": "DARLEK",
@@ -1270,7 +1770,12 @@
         "d-02.webp",
         "d-03.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#0c4748",
+        "bg": "#d5eeee",
+        "source": "auto"
+      }
     },
     "social-darlek-carousels": {
       "client": "DARLEK CAROUSELS",
@@ -1280,7 +1785,12 @@
       "folder": "social-darlek-carousels",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#124d4c",
+        "bg": "#d5eeee",
+        "source": "auto"
+      }
     },
     "packaging-crac": {
       "client": "CRAC",
@@ -1293,7 +1803,12 @@
         "d-02.webp",
         "d-03.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#ce3619",
+        "bg": "#eed9d5",
+        "source": "auto"
+      }
     },
     "packaging-froste": {
       "client": "FROSTE",
@@ -1306,7 +1821,12 @@
         "d-02.webp",
         "d-03.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#3c2016",
+        "bg": "#eedcd5",
+        "source": "auto"
+      }
     },
     "packaging-altura": {
       "client": "ALTURA",
@@ -1318,7 +1838,12 @@
         "d-01.webp",
         "d-02.webp",
         "d-03.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#1e2f45",
+        "bg": "#d6e0ed",
+        "source": "auto"
+      }
     },
     "packaging-pulse-zero": {
       "client": "PULSE ZERO",
@@ -1330,7 +1855,12 @@
         "d-01.webp",
         "d-02.webp",
         "d-03.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#1d103f",
+        "bg": "#dcd5ee",
+        "source": "auto"
+      }
     },
     "packaging-voltage": {
       "client": "VOLTAGE",
@@ -1344,7 +1874,12 @@
         "d-03.webp",
         "d-04.webp",
         "d-05.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#93b4d5",
+        "bg": "#d5e2ee",
+        "source": "auto"
+      }
     },
     "collateral-mzuri-organics-billboard": {
       "client": "MZURI ORGANICS Billboard",
@@ -1354,7 +1889,12 @@
       "folder": "collateral-mzuri-organics-billboard",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#347556",
+        "bg": "#d6ede2",
+        "source": "auto"
+      }
     },
     "collateral-moti-rentals-billboard": {
       "client": "MOTI RENTALS Billboard",
@@ -1364,7 +1904,12 @@
       "folder": "collateral-moti-rentals-billboard",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#df6534",
+        "bg": "#eedcd5",
+        "source": "auto"
+      }
     },
     "collateral-billboard-ace-mobility": {
       "client": "Ace Mobility Billboard",
@@ -1374,7 +1919,12 @@
       "folder": "collateral-billboard-ace-mobility",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#d9ae45",
+        "bg": "#eee7d5",
+        "source": "auto"
+      }
     },
     "social-billboard-patvention": {
       "client": "Billboard PATVENTION",
@@ -1384,7 +1934,12 @@
       "folder": "social-billboard-patvention",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#f4bf3e",
+        "bg": "#eee7d5",
+        "source": "auto"
+      }
     },
     "collateral-indintambwe-billboard": {
       "client": "INDINTAMBWE Billboard",
@@ -1394,7 +1949,12 @@
       "folder": "collateral-indintambwe-billboard",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#474f33",
+        "bg": "#e4e8db",
+        "source": "auto"
+      }
     },
     "collateral-concept-note-african-cleantech-congress": {
       "client": "Concept Note - African Cleantech Congress",
@@ -1405,7 +1965,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#463957",
+        "bg": "#e1dce8",
+        "source": "auto"
+      }
     },
     "collateral-rdvmedecins-easyboost-plaquette": {
       "client": "RDVmédecins - EASYBOOST Plaquette",
@@ -1416,7 +1981,12 @@
       "boards": [
         "d-01.webp"
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#446a8a",
+        "bg": "#d8e3ec",
+        "source": "auto"
+      }
     },
     "packaging-samray": {
       "client": "SAMRAY",
@@ -1428,7 +1998,12 @@
         "d-mwyx78ql2.webp",
         "d-mwyx6tu50.webp",
         "d-mwyx7kbv3.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#5c3420",
+        "bg": "#eeded5",
+        "source": "auto"
+      }
     },
     "motion-video-editing-project-01": {
       "client": "Video Editing — Project 01",
@@ -1446,7 +2021,12 @@
           "thumb": "v-mvpd3qag0.webp"
         }
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#62543c",
+        "bg": "#e9e4db",
+        "source": "auto"
+      }
     },
     "motion-video-editing-project-02": {
       "client": "Video Editing — Project 02",
@@ -1464,7 +2044,12 @@
           "thumb": "v-mvpd3qag1.webp"
         }
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#56aeb6",
+        "bg": "#d6ebed",
+        "source": "auto"
+      }
     },
     "collateral-rdvmedecins-bifold-brochure-design": {
       "client": "RDVmédecins Bifold Brochure Design",
@@ -1475,7 +2060,12 @@
       "boards": [
         "d-01.webp",
         "d-02.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#253067",
+        "bg": "#d5d9ee",
+        "source": "auto"
+      }
     },
     "collateral-aiq-brochure-design": {
       "client": "AIQ Brochure Design",
@@ -1485,7 +2075,12 @@
       "folder": "collateral-aiq-brochure-design",
       "boards": [
         "d-01.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#58371d",
+        "bg": "#eee0d5",
+        "source": "auto"
+      }
     },
     "editorial-ghareeb-group-company-profile-design": {
       "client": "Ghareeb Group Company Profile Design",
@@ -1497,7 +2092,12 @@
         "d-01.webp",
         "d-02.webp",
         "d-03.webp"
-      ]
+      ],
+      "color": {
+        "brand": "#333333",
+        "bg": "#e6e6e6",
+        "source": "auto"
+      }
     },
     "motion-testimonial-video-yousinet-project": {
       "client": "Testimonial video - YOUSINET PROJECT",
@@ -1515,7 +2115,12 @@
           "thumb": "v-mw1yxyw70.webp"
         }
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#c68571",
+        "bg": "#eedbd5",
+        "source": "auto"
+      }
     },
     "motion-teaser-african-cleantech-congress": {
       "client": "TEASER - AFRICAN CLEANTECH CONGRESS",
@@ -1533,7 +2138,12 @@
           "thumb": "v-mw1zp6bs1.webp"
         }
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#364656",
+        "bg": "#dbe2e8",
+        "source": "auto"
+      }
     },
     "motion-promotional-video-dazzy-women-s-clothing": {
       "client": "Promotional Video - DAZZY women's clothing boutique",
@@ -1551,7 +2161,12 @@
           "thumb": "v-mw1ztytw2.webp"
         }
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#153246",
+        "bg": "#d5e4ee",
+        "source": "auto"
+      }
     },
     "motion-short-interview-video-ccd4tunisia-projec": {
       "client": "Short Interview video - CCD4TUNISIA PROJECT",
@@ -1569,7 +2184,12 @@
           "thumb": "v-mw1zxvyg3.webp"
         }
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#87e131",
+        "bg": "#e1eed5",
+        "source": "auto"
+      }
     },
     "motion-backstage-highlight-reel-daffah-project": {
       "client": "Backstage Highlight Reel - DAFFAH PROJECT",
@@ -1587,7 +2207,12 @@
           "thumb": "v-mw203u6d4.webp"
         }
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#3d1a10",
+        "bg": "#eedbd5",
+        "source": "auto"
+      }
     },
     "motion-reel-ads-electronet-services-mp4": {
       "client": "Reel Ads - ElectroNet Services.mp4",
@@ -1605,7 +2230,12 @@
           "thumb": "v-mw214kc65.webp"
         }
       ],
-      "hidden": true
+      "hidden": true,
+      "color": {
+        "brand": "#845b3b",
+        "bg": "#ede0d6",
+        "source": "auto"
+      }
     }
   },
   "featured": [

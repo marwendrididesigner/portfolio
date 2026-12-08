@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Hero from '../../components/Hero.astro';
-import SocialProof from '../../components/SocialProof.astro';
+import StatisticsGrid from '../../components/StatisticsGrid.astro';
 import Credentials from '../../components/Credentials.astro';
 import SelectedWork from '../../components/SelectedWork.astro';
 import Work from '../../components/Work.astro';
@@ -24,7 +24,7 @@ const lang = Astro.params.lang as Lang;
   <Header />
   <main>
     <Hero />
-    <SocialProof />
+    <StatisticsGrid />
     <!-- The category bar stays stuck only while browsing these two sections -->
     <div class="browse">
       <CategoryNav />

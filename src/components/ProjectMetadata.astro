@@ -1,0 +1,29 @@
+---
+// Project caption: name (+ optional descriptive title) and one metadata line, flush with the left edge
+// of the artwork frame; an optional arrow sits on the name's first line at the right edge.
+interface Props { client: string; title?: string; meta?: string; arrow?: boolean; tag?: 'span' | 'h3' }
+const { client, title, meta, arrow = false, tag: Tag = 'span' } = Astro.props;
+---
+<span class="pm">
+  <Tag class="pm-name">{client}{title && <span class="pm-sub"> — {title}</span>}</Tag>
+  {arrow && <svg class="pm-arrow" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>}
+  {meta && <span class="pm-meta">{meta}</span>}
+</span>
+
+<style>
+  .pm {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 6px;
+    padding-top: 16px; color: var(--text);
+  }
+  .pm-name {
+    grid-column: 1; margin: 0;
+    font-family: var(--font-display); font-size: var(--fs-project); font-weight: 700;
+    line-height: 1.15; letter-spacing: -0.02em;
+  }
+  .pm-sub { font-weight: 500; color: var(--text-2); }
+  /* Arrow centred on the first line of the name (line box = 1.15em) */
+  .pm-arrow { grid-column: 2; grid-row: 1; align-self: start; margin-top: calc((1.15 * var(--fs-project) - 20px) / 2); transition: transform var(--t-base) var(--ease); }
+  .pm-meta { grid-column: 1 / -1; font-size: var(--fs-meta); font-weight: 500; line-height: 1.4; letter-spacing: 0.02em; color: var(--text-2); }
+  :global(a:hover) .pm-arrow, :global(a:focus-visible) .pm-arrow { transform: translate(3px, -3px); }
+  @media (prefers-reduced-motion: reduce) { .pm-arrow { transition: none; } }
+</style>

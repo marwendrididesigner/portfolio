@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import Videos from './Videos.astro';
+import CategoryShowcase from './CategoryShowcase.astro';
+import { art, representative } from '../data/presentation';
 import { chapters, rowsOf, videoOnly } from '../data/portfolio';
 import { chapterTitle, country, deliverables, langOf, services, projectText, ui } from '../i18n/ui';
 
@@ -21,13 +23,26 @@ const t = ui[lang].work;
 // `sizes` can't use CSS variables: the gutter is ~4.5vw, the board gap 16px.
 const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
 
+// Every category opens with its own CategoryShowcase: all of its published projects, one representative
+// artwork each, on the project's own artwork-derived tint. The complete collection follows below it.
+const showcases = Object.fromEntries(await Promise.all(chapters.map(async (c) => [c.id, (await Promise.all(c.projects.map(async (p) => {
+  const v = representative(p);
+  if (!v) return undefined;
+  const client = projectText(lang, p.client), title = p.title && projectText(lang, p.title);
+  return {
+    art: await art(v, lang), bg: p.color.bg, href: `#${p.id}`,
+    name: [client, title].filter(Boolean).join(' — '),
+    meta: [p.country && country(lang, p.country), p.services && services(lang, p.services)].filter(Boolean).join(' · '),
+  };
+}))).filter((f) => !!f)] as const)));
+
 ---
 <section class="work" id="work" aria-label={t.label}>
   <div class="container">
     {chapters.map((c) => (
-      <section class="chapter" id={`work-${c.id}`} aria-labelledby={`chapter-${c.id}`} style={`--cat:var(--cat-${c.id}, #e7e5de)`}>
+      <section class="chapter" id={`work-${c.id}`} aria-labelledby={`chapter-${c.id}`}>
         <header class="chapter-head">
-          <p class="chapter-num"><span class="swatch" aria-hidden="true"></span>{c.number}</p>
+          <p class="chapter-num">{c.number}</p>
           <h2 id={`chapter-${c.id}`} class="chapter-title">{chapterTitle(lang, c.id, c.title)}</h2>
           {(deliverables[lang][c.id] ?? []).length > 0 && (
             <ul class="deliv" aria-label={t.deliverables}>
@@ -35,6 +50,8 @@ const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
             </ul>
           )}
         </header>
+
+        {showcases[c.id]!.length > 0 && <CategoryShowcase id={c.id} label={chapterTitle(lang, c.id, c.title)} frames={showcases[c.id]!} t={ui[lang].selected} />}
 
         <div class="projects">
           {rowsOf(c.projects).map((row) => (
@@ -243,27 +260,27 @@ const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
   .chapter { scroll-margin-top: calc(var(--header-h) + var(--catnav-h) + 16px); }
   .chapter-head {
     display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); row-gap: 12px;
-    align-items: end;
-    padding: clamp(24px, 3vw, 40px); margin-bottom: clamp(32px, 4vw, 56px);
-    background: var(--cat); border-radius: var(--r-lg);
+    align-items: end; padding-top: 16px; border-top: 1px solid var(--line-strong);
+    margin-bottom: clamp(24px, 3vw, 40px);
   }
   .chapter-num {
-    grid-column: 1 / -1; display: flex; align-items: center; gap: 10px;
-    font-family: var(--font-display); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums;
+    grid-column: 1 / -1; font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+    font-variant-numeric: tabular-nums; color: var(--text-2);
   }
-  .swatch { width: 14px; height: 14px; border-radius: 4px; background: var(--text); }
   .chapter-title {
-    grid-column: 1 / span 7;
-    font-family: var(--font-display); font-size: clamp(2.5rem, 1.6rem + 3vw, 4.5rem); font-weight: 750;
+    grid-column: 1 / span 7; margin-left: -0.04em;
+    font-family: var(--font-display); font-size: var(--fs-section); font-weight: 750;
     line-height: 1; letter-spacing: -0.035em; text-wrap: balance;
   }
   .deliv {
-    grid-column: 8 / -1; list-style: none; margin: 0; padding: 0;
+    grid-column: 8 / -1; list-style: none; margin: 0; padding: 0 0 0.3em;
     display: flex; flex-wrap: wrap; row-gap: 2px;
-    font-size: 0.9375rem; line-height: 1.55; color: rgb(23 23 23 / 0.78);
+    font-size: 0.9375rem; line-height: 1.55; color: var(--text-2);
   }
-  .deliv li:not(:last-child)::after { content: '/'; margin-inline: 0.5em; color: rgb(23 23 23 / 0.35); }
+  .deliv li:not(:last-child)::after { content: '/'; margin-inline: 0.5em; color: rgb(23 23 23 / 0.3); }
   @media (max-width: 1099px) { .chapter-title, .deliv { grid-column: 1 / -1; } }
+  /* The collection follows the showcase */
+  .chapter :global(.sc) { margin-bottom: clamp(56px, 6vw, 96px); }
 
   /* Projects: one per full-width row, a clear gap between projects */
   .projects { display: flex; flex-direction: column; gap: clamp(56px, 7vw, 112px); }
