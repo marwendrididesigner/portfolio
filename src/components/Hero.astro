@@ -50,6 +50,17 @@ import { ribbon } from '../data/ribbon';
     />
   </div>
 
+  <!-- Creative disciplines (wide desktop only): small pills in the empty dark area left of the lettering,
+       two rows above and two below the ribbon, which crosses this zone at 58.6–63.9 % of the artwork
+       height. Decorative indicators, not links. -->
+  <div class="disc">
+    <ul aria-label={t.disciplinesLabel}>
+      {[[0, 1], [2, 3], [4, 5], [6]].map((row, r) => (
+        <li class={`disc-row disc-row-${r + 1}`}><ul>{row.map((k) => <li class="pill">{t.disciplines[k]}</li>)}</ul></li>
+      ))}
+    </ul>
+  </div>
+
   <!-- Region 3 — lower band: original lettering + ONE continuous ribbon path.
        The ribbon weaves like the original: drawn once beneath the letters, and the same path is
        revealed on top only where the original passes in front of a letter (mask). -->
@@ -176,6 +187,35 @@ import { ribbon } from '../data/ribbon';
   }
   .rib { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .letters { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Creative disciplines — same grid area and height as the lettering band; the list fills the dark
+     gap between the page margin and the left edge of the artwork. */
+  .disc { display: none; }
+  @media (min-width: 1400px) {
+    .disc {
+      display: block; grid-column: full; grid-row: 2 / 4; align-self: start; position: relative; z-index: 2;
+      height: var(--bh); pointer-events: none;
+      --pill-h: 32px; --row-gap: 12px; --clear: 16px;
+    }
+    .disc > ul { position: absolute; inset: 0 calc(var(--er) + var(--lw) + 40px) 0 var(--side); margin: 0; padding: 0; list-style: none; }
+    .disc-row { position: absolute; left: 0; right: 0; height: var(--pill-h); }
+    .disc-row ul { display: flex; gap: 10px; height: 100%; margin: 0; padding: 0; list-style: none; }
+    .disc-row-1 { top: calc(var(--bh) * 0.586 - var(--clear) - 2 * var(--pill-h) - var(--row-gap)); }
+    .disc-row-1 ul { padding-left: 6%; }
+    .disc-row-2 { top: calc(var(--bh) * 0.586 - var(--clear) - var(--pill-h)); }
+    .disc-row-2 ul { justify-content: flex-end; padding-right: 2%; }
+    .disc-row-3 { top: calc(var(--bh) * 0.639 + var(--clear)); }
+    .disc-row-3 ul { padding-left: 14%; }
+    .disc-row-4 { top: calc(var(--bh) * 0.639 + var(--clear) + var(--pill-h) + var(--row-gap)); }
+    .disc-row-4 ul { padding-left: 40%; }
+    .pill {
+      display: inline-flex; align-items: center; height: var(--pill-h); padding: 0 14px; white-space: nowrap;
+      font-family: var(--font-display); font-size: 0.78125rem; font-weight: 600; letter-spacing: 0.01em;
+      color: rgb(255 245 234 / 0.86);
+      background: rgb(0 0 4 / 0.38); border: 1px solid rgb(0 160 222 / 0.42); border-radius: 999px;
+      -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    }
+  }
 
   /* Mobile/tablet: the intro is flattened onto the hero grid (display: contents) so the artwork can sit
      between the title and the statement without duplicating content:

@@ -8,7 +8,7 @@
 // tint, metadata, active thumbnail, link). Main viewport 3:2 (median selected board ratio = 1.43).
 import { art, closestTo, inkFor } from '../data/presentation';
 import { featured, type Visual } from '../data/portfolio';
-import { chapterTitle, langOf, projectText, ui } from '../i18n/ui';
+import { chapterTitle, country, langOf, projectText, services, ui } from '../i18n/ui';
 import { chapters } from '../data/portfolio';
 
 const lang = langOf(Astro.url);
@@ -35,6 +35,8 @@ const build = async (inFirst: boolean) => Promise.all(order
       name: [projectText(lang, p.client), p.title && projectText(lang, p.title)].filter(Boolean).join(' — '),
       category: chapterTitle(lang, p.chapter, chapters.find((c) => c.id === p.chapter)?.title ?? p.chapter),
       bg: p.color.bg, ink: inkFor(p.color.brand), art: a,
+      // Overview modal: existing data only (no descriptions exist in the data, so none are shown)
+      country: p.country ? country(lang, p.country) : '', services: p.services ? services(lang, p.services) : '',
     };
   })).then((l) => l.filter((x) => !!x));
 
@@ -43,21 +45,21 @@ const shows = [
   { key: 'editorial', title: t.show2, items: await build(false), flip: true },
 ].filter((s) => s.items.length);
 ---
-<div class="eds" data-eds data-pause={t.pause} data-play={t.play}>
+<div class="eds" data-eds data-pause={t.pause} data-play={t.play} data-overview={t.overview('{name}')}>
   {shows.map((s, si) => {
     const f = s.items[0]!;
     return (
       <section class:list={['ed', { 'is-flip': s.flip }]} aria-labelledby={`ed-${s.key}`} style={`--bg:${f.bg};--ink:${f.ink}`} data-ed={si}>
         <script type="application/json" data-ed-data set:html={JSON.stringify(s.items)} />
         <div class="ed-main">
-          <a class="ed-view" href={f.href} data-ed-link tabindex="-1" aria-hidden="true">
+          <button type="button" class="ed-view" aria-haspopup="dialog" aria-label={t.overview(f.name)} data-ed-open>
             <span class="art-fit">
               <span class="art-box is-on" style={f.art.style} data-layer>
                 <img src={f.art.src} srcset={f.art.srcset} sizes={MAIN_SIZES} alt={f.art.alt} width={f.art.width} height={f.art.height} loading="lazy" decoding="async" />
               </span>
               <span class="art-box" data-layer><img alt="" sizes={MAIN_SIZES} decoding="async" /></span>
             </span>
-          </a>
+          </button>
           <div class="ed-meta">
             <p class="ed-kicker"><span id={`ed-${s.key}`} class="ed-title">{s.title}</span><span class="ed-index" data-ed-index>{f.index}</span></p>
             <a class="ed-name u-link" href={f.href} data-ed-name>{f.name}</a>
@@ -88,30 +90,49 @@ const shows = [
       </section>
     );
   })}
+
+  <dialog class="ov" aria-labelledby="ov-name" data-ov>
+    <div class="ov-panel" data-ov-panel>
+      <button type="button" class="ov-close" aria-label={t.close} data-ov-close>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z" fill="currentColor"/></svg>
+      </button>
+      <div class="ov-stage"><img class="ov-img" alt="" decoding="async" data-ov-img /></div>
+      <div class="ov-info">
+        <p class="ov-cat" data-ov-cat></p>
+        <h3 id="ov-name" class="ov-name" data-ov-name></h3>
+        <dl class="ov-facts">
+          <div data-ov-row="country"><dt>{t.countryLabel}</dt><dd data-ov-country></dd></div>
+          <div data-ov-row="services"><dt>{t.servicesLabel}</dt><dd data-ov-services></dd></div>
+        </dl>
+        <a class="ov-link u-link" href="#" data-ov-link>{t.viewProject} <span class="nudge" aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </dialog>
 </div>
 
 <script>
   type Item = { id: string; href: string; index: string; name: string; category: string; bg: string; ink: string;
+    country: string; services: string;
     art: { src: string; srcset: string; alt: string; width: number; height: number; style: string } };
-  const STEP = 1500; // one showcase changes every 1500 ms, alternating → each project ~3000 ms
+  const STEP = 1500;      // the two showcases alternate: one change every 1500 ms
+  const HOLD = 2 * STEP;  // so each project stays ~3000 ms
   const root = document.querySelector<HTMLElement>('[data-eds]');
   if (root) {
     const toggle = root.querySelector<HTMLButtonElement>('[data-eds-toggle]');
-    const shows = [...root.querySelectorAll<HTMLElement>('[data-ed]')].map((el) => {
-      const items = JSON.parse(el.querySelector('[data-ed-data]')!.textContent!) as Item[];
-      const thumbs = [...el.querySelectorAll<HTMLButtonElement>('[data-ed-thumb]')];
-      const strip = el.querySelector<HTMLElement>('[data-ed-thumbs]')!;
-      const layers = [...el.querySelectorAll<HTMLElement>('[data-layer]')];
-      const s = { el, items, thumbs, strip, layers, cur: 0, decoded: new Map<number, Promise<unknown>>() };
-      return s;
-    });
+    const shows = [...root.querySelectorAll<HTMLElement>('[data-ed]')].map((el) => ({
+      el,
+      items: JSON.parse(el.querySelector('[data-ed-data]')!.textContent!) as Item[],
+      thumbs: [...el.querySelectorAll<HTMLButtonElement>('[data-ed-thumb]')],
+      strip: el.querySelector<HTMLElement>('[data-ed-thumbs]')!,
+      layers: [...el.querySelectorAll<HTMLElement>('[data-layer]')],
+      cur: 0, due: 0, held: new Set<string>(), decoded: new Map<number, Promise<unknown>>(),
+    }));
     type Show = (typeof shows)[number];
 
-    // Decode item i onto the hidden layer (only one hidden layer per showcase: re-staging replaces it)
+    // ---- Artwork: decode on the hidden layer, then one synchronous flip ----
     const stage = (s: Show, i: number) => {
       const back = s.layers.find((l) => !l.classList.contains('is-on'))!;
-      const img = back.querySelector('img')!;
-      const it = s.items[i]!;
+      const img = back.querySelector('img')!, it = s.items[i]!;
       if (back.dataset.i !== String(i)) {
         back.dataset.i = String(i);
         back.setAttribute('style', it.art.style);
@@ -121,77 +142,133 @@ const shows = [
       }
       return s.decoded.get(i)!;
     };
-    // Instant change of one showcase: layer, tint, ink, index, name, category, link, active thumbnail
-    const show = async (s: Show, i: number) => {
+    const show = async (s: Show, i: number, auto = false) => {
       if (i === s.cur) return;
       await stage(s, i);
+      // An automatic change still decoding when the visitor arrives (hover, focus, modal) is dropped
+      if (auto && (s.held.size || !running())) return;
       const back = s.layers.find((l) => !l.classList.contains('is-on'))!;
-      if (back.dataset.i !== String(i)) return; // superseded by a newer request
-      const front = s.layers.find((l) => l.classList.contains('is-on'))!;
-      const it = s.items[i]!;
+      if (back.dataset.i !== String(i)) return; // superseded
+      const front = s.layers.find((l) => l.classList.contains('is-on'))!, it = s.items[i]!;
       front.classList.remove('is-on'); front.querySelector('img')!.alt = '';
       back.classList.add('is-on'); back.querySelector('img')!.alt = it.art.alt;
       s.el.style.setProperty('--bg', it.bg); s.el.style.setProperty('--ink', it.ink);
       s.el.querySelector('[data-ed-index]')!.textContent = it.index;
       const name = s.el.querySelector<HTMLAnchorElement>('[data-ed-name]')!;
       name.textContent = it.name; name.href = it.href;
-      s.el.querySelector<HTMLAnchorElement>('[data-ed-link]')!.href = it.href;
       s.el.querySelector('[data-ed-cat]')!.textContent = it.category;
+      s.el.querySelector('[data-ed-open]')!.setAttribute('aria-label', root.dataset.overview!.replace('{name}', it.name));
       s.thumbs.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       s.cur = i;
-      // Keep the active thumbnail in view — scrolls the strip only, never the page
       const th = s.thumbs[i]!.parentElement!, st = s.strip;
-      const vertical = st.scrollHeight > st.clientHeight + 1;
-      if (vertical) {
+      if (st.scrollHeight > st.clientHeight + 1) {
         if (th.offsetTop < st.scrollTop || th.offsetTop + th.offsetHeight > st.scrollTop + st.clientHeight)
           st.scrollTo({ top: th.offsetTop - (st.clientHeight - th.offsetHeight) / 2 });
       } else if (th.offsetLeft < st.scrollLeft || th.offsetLeft + th.offsetWidth > st.scrollLeft + st.clientWidth) {
         st.scrollTo({ left: th.offsetLeft - (st.clientWidth - th.offsetWidth) / 2 });
       }
-      stage(s, (i + 1) % s.items.length); // decode this showcase's next project now
+      stage(s, (i + 1) % s.items.length);
     };
 
     // ---- One shared scheduler ----
+    // Every showcase has its own due time. The scheduler always serves the earliest due showcase that is
+    // not held (hover / focus). A due time is never set within STEP of the other showcase's, so the two
+    // never change together. A held showcase is simply skipped (no catching up); when released it gets a
+    // fresh full display interval from its current project.
     let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let inView = false, timer = 0, turn = shows.length > 1 ? 1 : 0, shownAt = performance.now();
-    const holds = new Set<string>();
-    const playing = () => wanted && inView && !document.hidden && !holds.size;
-    const tick = async () => {
-      timer = 0;
-      if (!playing()) return;
-      const s = shows[turn]!;
-      await show(s, (s.cur + 1) % s.items.length);
-      shownAt = performance.now();
-      turn = (turn + 1) % shows.length;
-      schedule();
+    let inView = false, timer = 0;
+    const global = new Set<string>(); // modal
+    const running = () => wanted && inView && !document.hidden && !global.size;
+    const eligible = () => shows.filter((s) => !s.held.size && s.items.length > 1);
+    const setDue = (s: Show, t: number) => {
+      for (const o of shows) if (o !== s && !o.held.size && Math.abs(t - o.due) < STEP) t = o.due + STEP;
+      s.due = t;
     };
-    // Wake slightly early and change in the animation frame closest to shownAt + STEP
-    const schedule = () => {
-      clearTimeout(timer);
-      if (!playing()) { timer = 0; return; }
-      const due = shownAt + STEP;
+    const restart = () => { // fresh rhythm: showcase 02 changes first, then 01
+      const now = performance.now();
+      shows.forEach((s, k) => { s.due = now + (shows.length > 1 && k === 0 ? HOLD : STEP); });
+    };
+    const loop = () => {
+      clearTimeout(timer); timer = 0;
+      if (!running()) return;
+      const cand = eligible().sort((a, b) => a.due - b.due)[0];
+      if (!cand) return;
       timer = window.setTimeout(() => {
-        const frame = (now: number) => { if (now < due - 8) requestAnimationFrame(frame); else tick(); };
+        // Change in the animation frame closest to the due time
+        const frame = (now: number) => {
+          if (now < cand.due - 8) { requestAnimationFrame(frame); return; }
+          if (!running() || cand.held.size) { loop(); return; }
+          show(cand, (cand.cur + 1) % cand.items.length, true).then(() => { setDue(cand, performance.now() + HOLD); loop(); });
+        };
         requestAnimationFrame(frame);
-      }, Math.max(0, due - performance.now() - 40));
+      }, Math.max(0, cand.due - performance.now() - 40));
     };
-    const sync = () => { if (playing()) { if (!timer) { shownAt = performance.now(); schedule(); } } else { clearTimeout(timer); timer = 0; } };
+    let wasRunning = false;
+    const sync = () => {
+      const r = running();
+      if (r && !wasRunning) restart();
+      wasRunning = r;
+      loop();
+    };
+    const hold = (s: Show, why: string) => { s.held.add(why); loop(); };
+    const release = (s: Show, why: string) => {
+      if (!s.held.delete(why) || s.held.size) return;
+      setDue(s, performance.now() + HOLD); // fresh interval from the current project
+      loop();
+    };
     const paint = () => {
       root.classList.toggle('is-manual', !wanted);
       toggle?.setAttribute('aria-label', (wanted ? root.dataset.pause : root.dataset.play) ?? '');
     };
 
+    // ---- Overview modal (locked to the exact clicked project + artwork) ----
+    const dlg = root.querySelector<HTMLDialogElement>('[data-ov]')!;
+    const panel = dlg.querySelector<HTMLElement>('[data-ov-panel]')!;
+    const oImg = dlg.querySelector<HTMLImageElement>('[data-ov-img]')!;
+    let opener: HTMLElement | null = null, scrollY0 = 0;
+    const openOverview = (s: Show, btn: HTMLElement) => {
+      const it = s.items[s.cur]!; // snapshot: later scheduler ticks never touch the modal
+      dlg.querySelector('[data-ov-cat]')!.textContent = it.category;
+      dlg.querySelector('[data-ov-name]')!.textContent = it.name;
+      for (const [k, v] of [['country', it.country], ['services', it.services]] as const) {
+        dlg.querySelector<HTMLElement>(`[data-ov-row="${k}"]`)!.hidden = !v;
+        dlg.querySelector(`[data-ov-${k}]`)!.textContent = v;
+      }
+      dlg.querySelector<HTMLAnchorElement>('[data-ov-link]')!.href = it.href;
+      // Largest available version: the full-size file (its `src`) added to the srcset
+      oImg.removeAttribute('src');
+      oImg.width = it.art.width; oImg.height = it.art.height;
+      oImg.removeAttribute('srcset'); oImg.removeAttribute('sizes');
+      oImg.src = it.art.src; oImg.alt = it.art.alt; // full-size file: the highest-quality version available
+      opener = btn; scrollY0 = window.scrollY;
+      global.add('modal'); loop();
+      document.documentElement.classList.add('ov-open');
+      dlg.showModal();
+      panel.scrollTop = 0;
+    };
+    dlg.addEventListener('close', () => {
+      document.documentElement.classList.remove('ov-open');
+      window.scrollTo({ top: scrollY0, behavior: 'instant' as ScrollBehavior });
+      opener?.focus({ preventScroll: true });
+      global.delete('modal');
+      shows.forEach((s) => { if (!s.el.matches(':hover')) s.held.delete('hover'); if (!s.el.contains(document.activeElement)) s.held.delete('focus'); });
+      wasRunning = false; sync();
+    });
+    dlg.querySelector('[data-ov-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // backdrop
+    dlg.querySelector('[data-ov-link]')!.addEventListener('click', () => dlg.close());
+
     shows.forEach((s) => {
-      // Thumbnail = manual selection: show it at once and stop autoplay (Play resumes)
       s.thumbs.forEach((b, i) => {
         b.addEventListener('pointerenter', () => stage(s, i));
-        b.addEventListener('click', () => { wanted = false; paint(); sync(); show(s, i); });
+        b.addEventListener('click', () => show(s, i)); // select only — no navigation, no modal
       });
+      s.el.querySelector<HTMLElement>('[data-ed-open]')!.addEventListener('click', (e) => openOverview(s, e.currentTarget as HTMLElement));
       if (s.items.length > 1) stage(s, 1);
-      s.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); sync(); } });
-      s.el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { holds.delete('hover'); sync(); } });
-      s.el.addEventListener('focusin', () => { holds.add('focus'); sync(); });
-      s.el.addEventListener('focusout', (e) => { if (!s.el.contains(e.relatedTarget as Node)) { holds.delete('focus'); sync(); } });
+      s.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(s, 'hover'); });
+      s.el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') release(s, 'hover'); });
+      s.el.addEventListener('focusin', () => hold(s, 'focus'));
+      s.el.addEventListener('focusout', (e) => { if (!s.el.contains(e.relatedTarget as Node) && !dlg.open) release(s, 'focus'); });
     });
     toggle?.addEventListener('click', () => { wanted = !wanted; paint(); sync(); });
     document.addEventListener('visibilitychange', sync);
@@ -222,7 +299,14 @@ const shows = [
   .ed-main { display: contents; }
   .ed-view { grid-area: view; display: block; position: relative; aspect-ratio: 3 / 2; --frame-pad: 0px; min-width: 0; }
   .ed-meta { grid-area: meta; }
+  .ed-view { padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit; }
+  .ed-view:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 14px; }
   .ed-view .art-box { border-radius: 14px; visibility: hidden; transition: none; }
+  /* Hover: only the artwork scales (1 → 1.02), clipped by its rounded box; both layers together so a
+     project change is still instant */
+  .ed-view .art-box img { transform: scale(1); transition: transform 400ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .ed-view:hover .art-box img { transform: scale(1.02); }
+  @media (prefers-reduced-motion: reduce) { .ed-view .art-box img, .ed-view:hover .art-box img { transform: none; transition: none; } }
   .ed-view .art-box.is-on { visibility: visible; }
 
   .ed-meta {
@@ -274,5 +358,44 @@ const shows = [
     .ed-thumb { aspect-ratio: 4 / 3; height: auto; }
     /* Same caption height in both showcases whatever wraps */
     .ed-meta { min-height: calc(var(--fs-meta) * 1.6 * 2 + 1.375rem * 1.25 * 2 + var(--fs-meta) * 1.6); align-content: start; }
+  }
+
+  /* ---- Project overview modal ---- */
+  :global(html.ov-open) { overflow: hidden; }
+  .ov {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: clamp(8px, 4vh, 48px) clamp(8px, 5vw, 80px);
+    border: 0; background: transparent; overflow: hidden;
+  }
+  .ov[open] { display: grid; place-items: center; }
+  .ov::backdrop { background: rgb(10 10 12 / 0.62); }
+  .ov-panel {
+    position: relative; width: min(90vw, 1500px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: clamp(16px, 2vw, 32px);
+    padding: clamp(16px, 2vw, 28px); border-radius: var(--r-lg);
+    background: var(--white); color: var(--text); box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.5);
+  }
+  .ov-stage { display: grid; place-items: center; min-width: 0; background: var(--canvas); border-radius: 14px; padding: clamp(8px, 1.2vw, 16px); }
+  .ov-img { display: block; max-width: 100%; max-height: calc(100dvh - 2 * clamp(8px, 4vh, 48px) - 2 * clamp(16px, 2vw, 28px) - 2 * clamp(8px, 1.2vw, 16px)); width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+  .ov-info { display: flex; flex-direction: column; gap: 10px; padding-top: 48px; min-width: 0; }
+  .ov-cat { font-size: var(--fs-meta); font-weight: 600; letter-spacing: 0.04em; color: var(--text-2); }
+  .ov-name { font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; }
+  .ov-facts { display: grid; gap: 12px; margin: 12px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .ov-facts div[hidden] { display: none; }
+  .ov-facts dt { font-size: var(--fs-meta); color: var(--text-2); }
+  .ov-facts dd { margin: 2px 0 0; font-size: 0.9375rem; line-height: 1.45; }
+  .ov-link { align-self: start; margin-top: 8px; font-family: var(--font-display); font-weight: 700; color: var(--text); }
+  .ov-close {
+    position: absolute; top: clamp(12px, 1.4vw, 20px); right: clamp(12px, 1.4vw, 20px); z-index: 1;
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
+    border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--white); color: var(--text);
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .ov-close:hover { background: var(--text); color: var(--white); }
+  @media (max-width: 899px) {
+    .ov { padding: 8px; }
+    .ov-panel { width: 100%; max-height: 100%; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 12px; }
+    .ov-img { max-height: 70dvh; }
+    .ov-info { padding: 0 4px 8px; }
+    .ov-stage { margin-top: 52px; }
   }
 </style>
