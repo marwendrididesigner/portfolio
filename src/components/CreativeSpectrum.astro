@@ -1,0 +1,209 @@
+---
+// The Creative Spectrum — Selected Work as one multidisciplinary exhibition.
+// Four identical portrait panels (2 on tablets, 1 on phones) show four different selected projects at
+// once. One shared scheduler holds them perfectly still for 1500 ms, then replaces all four at the same
+// instant (artwork, panel tint, index, name, category, link). No transition of any kind.
+// Sequence = every selected project (portfolio.json → featured), disciplines interleaved; each step
+// shows the next N projects, wrapping into the next cycle, so no panel is ever empty and no project is
+// shown twice at once. Each panel double-buffers: the next artwork is decoded on a hidden layer first.
+import { art, closestTo, inkFor } from '../data/presentation';
+import type { ui } from '../i18n/ui';
+import type { Visual } from '../data/portfolio';
+
+export interface SpectrumItem { href: string; name: string; category: string; brand: string; bg: string; visuals: Visual[] }
+interface Props { items: SpectrumItem[]; lang: 'en' | 'fr'; t: (typeof ui)['en']['selected'] }
+const { items, lang, t } = Astro.props;
+const SIZES = '(min-width: 1100px) 22vw, (min-width: 600px) 44vw, 88vw';
+const frames = await Promise.all(items.map(async (it, i) => {
+  const v = closestTo(it.visuals, 2 / 3)!;
+  return { href: it.href, name: it.name, category: it.category, bg: it.bg, ink: inkFor(it.brand), index: String(i + 1).padStart(2, '0'), art: await art(v, lang) };
+}));
+const total = String(frames.length).padStart(2, '0');
+const PANELS = 4;
+---
+<div class="spectrum" data-spectrum data-pause={t.pause} data-play={t.play} aria-roledescription={t.spectrumRole} aria-label={t.spectrumLabel}>
+  <script type="application/json" data-spectrum-data set:html={JSON.stringify(frames)} />
+  <div class="sp-panels">
+    {Array.from({ length: Math.min(PANELS, frames.length) }, (_, k) => {
+      const f = frames[k]!;
+      return (
+        <a class="sp-panel" href={f.href} style={`--bg:${f.bg};--ink:${f.ink}`} data-panel>
+          <span class="sp-index"><span data-p-index>{f.index}</span> / {total}</span>
+          <span class="sp-view">
+            <span class="fit">
+              <span class="art is-on" style={f.art.style} data-layer>
+                <img src={f.art.src} srcset={f.art.srcset} sizes={SIZES} alt={f.art.alt} width={f.art.width} height={f.art.height} loading="lazy" decoding="async" />
+              </span>
+              <span class="art" data-layer><img alt="" sizes={SIZES} decoding="async" /></span>
+            </span>
+          </span>
+          <span class="sp-cap">
+            <span class="sp-name" data-p-name>{f.name}</span>
+            <span class="sp-cat" data-p-cat>{f.category}</span>
+          </span>
+        </a>
+      );
+    })}
+  </div>
+  <div class="sp-controls">
+    <button type="button" class="sp-btn sp-step" data-sp-prev aria-label={t.prev}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="sp-btn sp-step" data-sp-next aria-label={t.next}>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="sp-btn" data-sp-toggle aria-label={t.pause}>
+      <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  type Frame = { href: string; name: string; category: string; bg: string; ink: string; index: string;
+    art: { src: string; srcset: string; alt: string; width: number; height: number; style: string } };
+  const HOLD = 1500;
+  const root = document.querySelector<HTMLElement>('[data-spectrum]');
+  if (root) {
+    const frames = JSON.parse(root.querySelector('[data-spectrum-data]')!.textContent!) as Frame[];
+    const panels = [...root.querySelectorAll<HTMLAnchorElement>('[data-panel]')];
+    const toggle = root.querySelector<HTMLButtonElement>('[data-sp-toggle]')!;
+    const n = frames.length;
+    let offset = 0, timer = 0, busy = false;
+    let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let inView = false;
+    const holds = new Set<string>();
+
+    // Panels actually displayed at this width (4 / 2 / 1, set in CSS)
+    const visible = () => panels.filter((p) => p.offsetParent !== null);
+    const count = () => Math.min(visible().length, n);
+
+    // Decode artwork i onto panel k's hidden layer
+    const prepare = (k: number, i: number) => {
+      const panel = panels[k]!, f = frames[i]!;
+      const back = panel.querySelector<HTMLElement>('[data-layer]:not(.is-on)')!;
+      const img = back.querySelector('img')!;
+      back.dataset.frame = String(i);
+      back.setAttribute('style', f.art.style);
+      img.width = f.art.width; img.height = f.art.height;
+      if (img.getAttribute('src') !== f.art.src) { img.srcset = f.art.srcset; img.src = f.art.src; }
+      return img.decode().catch(() => undefined);
+    };
+    // Flip every panel in the same task: artwork layer, tint, text and link together
+    const flip = (k: number, i: number) => {
+      const panel = panels[k]!, f = frames[i]!;
+      const [a, b] = [...panel.querySelectorAll<HTMLElement>('[data-layer]')];
+      const front = a!.classList.contains('is-on') ? a! : b!, back = front === a ? b! : a!;
+      front.classList.remove('is-on'); front.querySelector('img')!.alt = '';
+      back.classList.add('is-on'); back.querySelector('img')!.alt = f.art.alt;
+      panel.style.setProperty('--bg', f.bg); panel.style.setProperty('--ink', f.ink);
+      panel.href = f.href;
+      panel.querySelector('[data-p-index]')!.textContent = f.index;
+      panel.querySelector('[data-p-name]')!.textContent = f.name;
+      panel.querySelector('[data-p-cat]')!.textContent = f.category;
+    };
+    // A step = the next `count()` projects from `start`. Its artworks are decoded on the hidden layers
+    // during the current hold, so the swap itself is one synchronous flip of every panel.
+    let staged: { start: number; c: number; ready: Promise<unknown> } | null = null;
+    const stage = (start: number) => {
+      const c = count();
+      const ids = Array.from({ length: c }, (_, k) => (start + k) % n);
+      staged = { start, c, ready: Promise.all(ids.map((i, k) => prepare(k, i))) };
+    };
+    const go = async (next: number) => {
+      if (busy) return; busy = true;
+      if (!staged || staged.start !== next || staged.c !== count()) stage(next);
+      const st = staged!;
+      await st.ready;
+      for (let k = 0; k < st.c; k++) flip(k, (next + k) % n);
+      shownAt = performance.now();
+      offset = next; staged = null; busy = false;
+      stage((offset + count()) % n); // decode the following step while this one is on screen
+    };
+    const playing = () => wanted && inView && !document.hidden && !holds.size;
+    // Timers fire late by up to a frame; wake a little early and flip in the animation frame closest to
+    // shownAt + HOLD, so each step is on screen 1500 ms (± half a frame), without drift.
+    let shownAt = performance.now();
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!playing()) { timer = 0; return; }
+      const due = Math.max(shownAt + HOLD, performance.now() + 50);
+      timer = window.setTimeout(() => {
+        const frame = (now: number) => { if (now < due - 8) requestAnimationFrame(frame); else tick(); };
+        requestAnimationFrame(frame);
+      }, Math.max(0, due - performance.now() - 40));
+    };
+    const tick = async () => { timer = 0; if (!playing()) return; await go((offset + count()) % n); schedule(); };
+    // (Re)starting — first view, after hover/focus, back in the tab — always gives the current step a full hold
+    const sync = () => { if (playing()) { if (!timer && !busy) { shownAt = performance.now(); schedule(); } } else { clearTimeout(timer); timer = 0; } };
+    const paint = () => {
+      root.classList.toggle('is-manual', !wanted);
+      toggle.setAttribute('aria-label', (wanted ? root.dataset.pause : root.dataset.play) ?? '');
+    };
+
+    toggle.addEventListener('click', () => { wanted = !wanted; paint(); sync(); });
+    root.querySelector('[data-sp-next]')!.addEventListener('click', () => go((offset + count()) % n));
+    root.querySelector('[data-sp-prev]')!.addEventListener('click', () => go(((offset - count()) % n + n) % n));
+    // Hover / focus on a project: it stays put while being inspected or clicked
+    const panelsBox = root.querySelector<HTMLElement>('.sp-panels')!;
+    panelsBox.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { holds.add('hover'); sync(); } });
+    panelsBox.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { holds.delete('hover'); sync(); } });
+    panelsBox.addEventListener('focusin', () => { holds.add('focus'); sync(); });
+    panelsBox.addEventListener('focusout', (e) => { if (!panelsBox.contains(e.relatedTarget as Node)) { holds.delete('focus'); sync(); } });
+    document.addEventListener('visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { inView = !!e?.isIntersecting; if (inView && !staged) stage((offset + count()) % n); sync(); }, { threshold: 0.3 }).observe(panelsBox);
+    } else inView = true;
+    // Panel count changes with the width: re-lay the current step so it never shows a stale panel
+    let w = innerWidth, rt = 0;
+    addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(rt); rt = window.setTimeout(() => go(offset), 150); });
+    paint(); sync();
+  }
+</script>
+
+<style>
+  .spectrum { display: grid; gap: 16px; }
+  .sp-panels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+  .sp-panel {
+    display: grid; grid-template-rows: auto auto auto; row-gap: 14px;
+    padding: clamp(12px, 1.2vw, 18px); border-radius: 20px;
+    background: var(--bg); color: var(--ink); text-decoration: none;
+    transition: none;
+  }
+  .sp-index { font-family: var(--font-display); font-size: var(--fs-meta); font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+  .sp-view { display: block; position: relative; aspect-ratio: 2 / 3; --frame-pad: 0px; }
+  .sp-view .art { border-radius: 14px; visibility: hidden; transition: none; }
+  .sp-view .art.is-on { visibility: visible; }
+  .sp-cap { display: grid; row-gap: 3px; min-height: calc(1.25em * 2 + 1.4em + 3px); align-content: start; }
+  .sp-name {
+    font-family: var(--font-display); font-size: clamp(1rem, 0.92rem + 0.3vw, 1.1875rem); font-weight: 700;
+    line-height: 1.25; letter-spacing: -0.015em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .sp-cat { font-size: var(--fs-meta); line-height: 1.4; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sp-panel:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+  .sp-controls { display: flex; justify-content: flex-end; gap: 8px; }
+  .sp-btn {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--white); color: var(--text); cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .sp-btn:hover { background: var(--text); color: var(--white); }
+  /* Previous / next appear only when automatic playback is off (space is always reserved) */
+  .sp-step { visibility: hidden; }
+  .is-manual .sp-step { visibility: visible; }
+  .i-play { display: none; }
+  .is-manual .i-play { display: block; }
+  .is-manual .i-pause { display: none; }
+
+  @media (max-width: 1099px) {
+    .sp-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sp-panel:nth-child(n + 3) { display: none; }
+  }
+  @media (max-width: 599px) {
+    .sp-panels { grid-template-columns: minmax(0, 1fr); }
+    .sp-panel:nth-child(n + 2) { display: none; }
+    .sp-view { aspect-ratio: 4 / 5; }
+  }
+</style>

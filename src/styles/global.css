@@ -84,7 +84,7 @@ html {
   html:not(.jump) { scroll-behavior: smooth; }
 }
 main [id] { scroll-margin-top: calc(var(--header-h) + var(--catnav-h)); }
-.browse { --catnav-h: 52px; }
+.browse { --catnav-h: 72px; } /* 56px surface + 8px air above and below */
 
 body {
   margin: 0;

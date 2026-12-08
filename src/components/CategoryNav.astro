@@ -68,36 +68,30 @@ const items = [
 </script>
 
 <style>
-  /* Category exploration: a quiet index bar on the canvas — text links, the active one an ink tab. */
+  /* Category navigation: its own rounded surface (white on the canvas), sticky under the header.
+     The 8px band above/below is transparent so the surface reads as a separate object. */
   .catnav {
     position: sticky; top: var(--header-h); z-index: 80;
-    height: var(--catnav-h);
-    background: rgb(245 244 239 / 0.94);
-    -webkit-backdrop-filter: saturate(1.2) blur(12px); backdrop-filter: saturate(1.2) blur(12px);
-    border-bottom: 1px solid var(--line);
+    height: var(--catnav-h); padding-block: 8px;
     font-family: var(--font-display);
   }
   .catnav .container { height: 100%; }
   .scroller {
-    position: relative; display: flex; align-items: center; gap: 2px; height: 100%; margin: 0; padding: 0; list-style: none;
-    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    position: relative; display: flex; align-items: center; gap: 4px; height: 100%; margin: 0; padding: 0 6px; list-style: none;
+    background: var(--white); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 6px 20px -14px rgb(23 23 23 / 0.35);
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: 6px;
   }
   .scroller::-webkit-scrollbar { display: none; }
   .scroller li { position: relative; flex: none; display: flex; }
   .scroller a {
-    position: relative; display: flex; align-items: center; height: 36px; padding-inline: 14px;
+    position: relative; display: flex; align-items: center; height: 42px; padding-inline: 16px;
     font-size: 0.875rem; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap;
-    text-decoration: none; color: var(--text-2); border-radius: var(--r-sm);
+    text-decoration: none; color: var(--text-2); border-radius: 11px;
     transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
   }
   .scroller a:hover { color: var(--text); background: rgb(23 23 23 / 0.05); }
-  .scroller a.is-active { background: var(--text); color: var(--canvas); }
+  .scroller a.is-active { background: var(--text); color: var(--white); }
   .scroller a:focus-visible { outline-offset: -2px; }
-
-  @media (max-width: 767px) {
-    .scroller { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .scroller a { transition: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .scroller a { transition: none; } }
 </style>
