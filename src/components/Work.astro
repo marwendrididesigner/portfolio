@@ -25,9 +25,9 @@ const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
 <section class="work" id="work" aria-label={t.label}>
   <div class="container">
     {chapters.map((c) => (
-      <section class="chapter" id={`work-${c.id}`} aria-labelledby={`chapter-${c.id}`}>
+      <section class="chapter" id={`work-${c.id}`} aria-labelledby={`chapter-${c.id}`} style={`--cat:var(--cat-${c.id}, #e7e5de)`}>
         <header class="chapter-head">
-          <p class="chapter-num">{c.number}</p>
+          <p class="chapter-num"><span class="swatch" aria-hidden="true"></span>{c.number}</p>
           <h2 id={`chapter-${c.id}`} class="chapter-title">{chapterTitle(lang, c.id, c.title)}</h2>
           {(deliverables[lang][c.id] ?? []).length > 0 && (
             <ul class="deliv" aria-label={t.deliverables}>
@@ -236,43 +236,53 @@ const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
 </script>
 
 <style>
-  .work { background: var(--paper); color: var(--ink); padding-block: clamp(40px, 5vw, 72px) clamp(64px, 8vw, 112px); }
+  .work { color: var(--text); padding-block: clamp(48px, 6vw, 96px) var(--section-y); }
 
-  /* Chapter introduction — full portfolio width, compact */
-  .chapter + .chapter { margin-top: clamp(56px, 7vw, 96px); }
+  /* Chapter introduction: number + swatch, large title, deliverables as a quiet right-hand column */
+  .chapter + .chapter { margin-top: clamp(96px, 10vw, 176px); }
   .chapter { scroll-margin-top: calc(var(--header-h) + var(--catnav-h) + 16px); }
   .chapter-head {
-    padding-bottom: clamp(16px, 2vw, 24px); margin-bottom: clamp(24px, 3vw, 40px);
-    border-bottom: 1px solid var(--rule-light);
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap); row-gap: 12px;
+    align-items: end;
+    padding: clamp(24px, 3vw, 40px); margin-bottom: clamp(32px, 4vw, 56px);
+    background: var(--cat); border-radius: var(--r-lg);
   }
-  .chapter-num { color: var(--blue); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.24em; }
+  .chapter-num {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums;
+  }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; background: var(--text); }
   .chapter-title {
-    margin-top: 6px;
-    font-size: clamp(1.75rem, 3.6vw, 3rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.01em;
+    grid-column: 1 / span 7;
+    font-family: var(--font-display); font-size: clamp(2.5rem, 1.6rem + 3vw, 4.5rem); font-weight: 750;
+    line-height: 1; letter-spacing: -0.035em; text-wrap: balance;
   }
   .deliv {
-    list-style: none; margin: 12px 0 0; padding: 0;
+    grid-column: 8 / -1; list-style: none; margin: 0; padding: 0;
     display: flex; flex-wrap: wrap; row-gap: 2px;
-    font-size: 0.9375rem; line-height: 1.6; color: var(--label);
+    font-size: 0.9375rem; line-height: 1.55; color: rgb(23 23 23 / 0.78);
   }
-  /* Separator trails each item, so wrapped lines never start with a dot */
-  .deliv li:not(:last-child)::after { content: '·'; margin-inline: 0.55em; color: var(--blue); }
+  .deliv li:not(:last-child)::after { content: '/'; margin-inline: 0.5em; color: rgb(23 23 23 / 0.35); }
+  @media (max-width: 1099px) { .chapter-title, .deliv { grid-column: 1 / -1; } }
 
   /* Projects: one per full-width row, a clear gap between projects */
-  .projects { display: flex; flex-direction: column; gap: clamp(48px, 6vw, 80px); }
+  .projects { display: flex; flex-direction: column; gap: clamp(56px, 7vw, 112px); }
 
   .project { scroll-margin-top: calc(var(--header-h) + var(--catnav-h) + 16px); }
-  .project-head { margin-bottom: 12px; }
-  .client { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.25; }
-  .ptitle { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--label); }
-  .meta { margin-top: 4px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--value); }
+  .project-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px;
+    margin-bottom: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .client { font-family: var(--font-display); font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.75rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .ptitle { font-weight: 500; color: var(--text-2); }
+  .meta { font-size: var(--fs-meta); font-weight: 500; letter-spacing: 0.02em; color: var(--text-2); }
 
   /* Boards inside a project: one column on phones, two per row from 760 px, in sequence */
-  .boards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .boards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-items: start; }
   @media (min-width: 760px) {
     .boards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* Paired single-board projects: two project columns, each board one column wide */
-    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
     .pair .boards { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 759px) { .pair { display: flex; flex-direction: column; gap: clamp(48px, 6vw, 80px); } }
@@ -286,19 +296,20 @@ const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
 
   .board {
     position: relative; display: block; width: 100%; padding: 0; border: 0; background: none;
-    cursor: zoom-in; overflow: hidden;
+    cursor: zoom-in; overflow: hidden; border-radius: var(--r-img);
   }
-  .board :global(img) {
-    display: block; width: 100%; height: auto;
-    box-shadow: inset 0 0 0 1px var(--rule-light);
+  .board :global(img) { display: block; width: 100%; height: auto; }
+  .board::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgb(23 23 23 / 0.06);
   }
   /* Hover feedback on the frame only — the artwork itself never moves or scales */
-  .board { transition: box-shadow 0.25s var(--ease); }
-  .board:hover { box-shadow: 0 10px 28px -12px rgb(0 0 4 / 0.28); }
+  .board { transition: filter var(--t-base) var(--ease); }
+  .board:hover { filter: brightness(0.97); }
   .zoom {
     position: absolute; top: 10px; right: 10px;
-    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-    background: rgb(0 0 4 / 0.72); color: var(--cream);
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm);
+    background: rgb(23 23 23 / 0.78); color: var(--canvas);
     opacity: 0; transform: scale(0.85);
     transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
   }
@@ -320,7 +331,7 @@ const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
     background: var(--ink); border-bottom: 1px solid var(--rule-dark);
   }
   .v-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-width: 0; }
-  .v-title { font-size: 0.875rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+  .v-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
   .v-pos { font-size: 0.8125rem; letter-spacing: 0.12em; color: var(--blue); font-weight: 800; }
   .v-stage { display: grid; place-items: center; padding: clamp(12px, 2vh, 24px) 3vw; min-height: 0; }
   .v-img {
@@ -337,7 +348,7 @@ const SIZES = '(min-width: 1440px) 648px, (min-width: 760px) 45vw, 91vw';
   .v-fallback a { color: var(--blue); font-weight: 800; }
   .v-btn {
     display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-    border: 1px solid var(--rule-dark); border-radius: 50%; background: rgb(0 0 4 / 0.6); color: var(--cream);
+    border: 1px solid var(--rule-dark); border-radius: var(--r-btn); background: rgb(0 0 4 / 0.6); color: var(--cream);
     cursor: pointer; opacity: 0.85;
     transition: opacity 0.18s var(--ease), background-color 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
   }

@@ -1,4 +1,4 @@
-// Selected Work carousel settings — shared by the public carousel (CoverflowCarousel.astro), the admin's
+// Selected Work carousel settings — shared by the admin's
 // Slider Management (/admin/) and its live preview, so all three always use the same values and limits.
 // Stored in portfolio.json: `slider` (global) and `featured[].settings` (optional per-carousel overrides).
 // Missing or invalid values fall back to the defaults / are clamped to the limits, so a hand-edited

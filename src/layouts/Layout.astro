@@ -1,8 +1,11 @@
 ---
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource-variable/inter/wght.css';
 import '@fontsource/argentum-sans/latin-400.css';
 import '@fontsource/argentum-sans/latin-800.css';
-import font400 from '@fontsource/argentum-sans/files/argentum-sans-latin-400-normal.woff2?url';
 import font800 from '@fontsource/argentum-sans/files/argentum-sans-latin-800-normal.woff2?url';
+import fontDisplay from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import fontBody from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { copy, person } from '../data/site';
 import { langs, ui, type Lang } from '../i18n/ui';
@@ -45,7 +48,8 @@ const jsonLd = {
     {build && <meta name="build" content={build} />}
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preload" href={font800} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontDisplay} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={t.ogLocale} />

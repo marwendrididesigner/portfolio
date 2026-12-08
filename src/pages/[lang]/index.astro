@@ -4,7 +4,6 @@ import Header from '../../components/Header.astro';
 import Hero from '../../components/Hero.astro';
 import SocialProof from '../../components/SocialProof.astro';
 import Credentials from '../../components/Credentials.astro';
-import Ribbon from '../../components/Ribbon.astro';
 import SelectedWork from '../../components/SelectedWork.astro';
 import Work from '../../components/Work.astro';
 import Contact from '../../components/Contact.astro';
@@ -32,7 +31,6 @@ const lang = Astro.params.lang as Lang;
       <SelectedWork />
       <Work />
     </div>
-    <Ribbon from="var(--paper)" to="var(--ink-2)" />
     <Credentials />
     <Contact />
   </main>

@@ -150,44 +150,37 @@ const items = [
 </script>
 
 <style>
+  /* Category exploration: a quiet index bar on the canvas — text links, the active one an ink tab. */
   .catnav {
     position: sticky; top: var(--header-h); z-index: 80;
     height: var(--catnav-h);
-    background: var(--ink);
-    border-bottom: 1px solid var(--rule-dark);
+    background: rgb(245 244 239 / 0.94);
+    -webkit-backdrop-filter: saturate(1.2) blur(12px); backdrop-filter: saturate(1.2) blur(12px);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
   }
   .catnav .container { height: 100%; }
   .scroller {
-    position: relative; display: flex; height: 100%; margin: 0; padding: 0; list-style: none;
+    position: relative; display: flex; align-items: center; gap: 2px; height: 100%; margin: 0; padding: 0; list-style: none;
     overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   }
   .scroller::-webkit-scrollbar { display: none; }
-  /* While looping, the edges fade so items glide in and out instead of being cut */
   .scroller.is-loop {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
   }
   .scroller li { position: relative; flex: none; display: flex; }
-  /* Thin separators between items (also between the end of one loop copy and the next) */
-  .scroller li::before {
-    content: ''; position: absolute; left: 0; top: 50%; z-index: 1; width: 1px; height: 12px; margin-top: -6px;
-    background: var(--rule-dark);
-  }
-  .scroller:not(.is-loop) li:first-child::before { display: none; }
   .scroller a {
-    position: relative; display: flex; align-items: center; padding-inline: 16px;
-    font-size: 0.6875rem; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
-    text-decoration: none; color: var(--cream-dim);
-    transition: color 0.3s var(--ease), background-color 0.3s var(--ease);
+    position: relative; display: flex; align-items: center; height: 36px; padding-inline: 14px;
+    font-size: 0.875rem; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap;
+    text-decoration: none; color: var(--text-2); border-radius: var(--r-sm);
+    transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
   }
-  .scroller a:hover { color: var(--cream); }
-  /* Active category: the whole item turns blue, its text black */
-  .scroller a.is-active { background: var(--blue); color: var(--ink); }
+  .scroller a:hover { color: var(--text); background: rgb(23 23 23 / 0.05); }
+  .scroller a.is-active { background: var(--text); color: var(--canvas); }
   .scroller a:focus-visible { outline-offset: -2px; }
-  .scroller a.is-active:focus-visible { outline-color: var(--ink); }
 
-  /* Phones: the bar runs edge to edge */
-  @media (max-width: 759px) {
+  @media (max-width: 767px) {
     .scroller { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
     .scroller.is-loop { padding-inline: 0; }
   }

@@ -96,7 +96,9 @@ import { ribbon } from '../data/ribbon';
     --pt: calc(var(--header-h) + 16px + 21px + clamp(24px, 5vh, 64px) + clamp(40px, 7vh, 80px)); /* head ≈ 20% down, face level with the name */
 
     position: relative; isolation: isolate; overflow: hidden;
-    background: var(--ink);
+    background: var(--ink); color: var(--cream); font-family: var(--font-hero);
+    /* Redesign: the approved hero becomes one dark rounded panel resting on the light canvas */
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
     display: grid;
     grid-template-columns:
       [full-start] var(--side)
@@ -121,7 +123,7 @@ import { ribbon } from '../data/ribbon';
   }
   .contact-line li { display: flex; align-items: center; }
   .contact-line li + li::before {
-    content: ''; width: 1px; height: 14px; background: var(--blue); margin-inline: 14px;
+    content: ''; width: 5px; height: 5px; border-radius: 2px; background: var(--blue); margin-inline: 14px;
   }
   .contact-line a { text-decoration: none; }
   .contact-line a:hover { color: var(--blue); }
@@ -129,8 +131,14 @@ import { ribbon } from '../data/ribbon';
   .name { margin-top: 6px; font-size: clamp(3rem, 6.2vw, 6.25rem); color: var(--blue); }
   .role {
     margin-top: clamp(14px, 2.4vh, 24px);
-    padding-left: 14px; border-left: 1.5px solid var(--blue);
+    position: relative; padding-left: 18px;
     font-size: clamp(0.9375rem, 1.3vw, 1.1875rem); line-height: 1.35; letter-spacing: 0.24em;
+  }
+  .role::before {
+    content: ''; position: absolute; left: 0; top: 0.1em; bottom: 0.1em; width: 4px; border-radius: 4px; background: var(--blue);
+  }
+  .actions .btn {
+    font-family: var(--font-hero); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
   }
   .statement {
     margin-top: clamp(20px, 3vh, 32px);
@@ -212,7 +220,7 @@ import { ribbon } from '../data/ribbon';
   }
   @media (max-width: 360px) {
     .contact-line { font-size: 0.6875rem; }
-    .contact-line li + li::before { margin-inline: 10px; }
+    .contact-line li + li::before { margin-inline: 9px; }
     .actions { gap: 10px; }
     .actions .btn { padding-inline: 0.95rem; letter-spacing: 0.12em; }
   }

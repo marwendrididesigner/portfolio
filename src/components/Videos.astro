@@ -65,10 +65,10 @@ const STACK = '(min-width: 1440px) 300px, (min-width: 1280px) 22vw, (min-width: 
 
   .vcard {
     position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--ink);
-    cursor: pointer; overflow: hidden; transition: box-shadow 0.25s var(--ease);
+    cursor: pointer; overflow: hidden; border-radius: var(--r-img); transition: filter var(--t-base) var(--ease);
   }
-  .vcard :global(img) { display: block; width: 100%; height: auto; box-shadow: inset 0 0 0 1px var(--rule-light); }
-  .vcard:hover { box-shadow: 0 10px 28px -12px rgb(0 0 4 / 0.28); }
+  .vcard :global(img) { display: block; width: 100%; height: auto; }
+  .vcard:hover { filter: brightness(0.96); }
   .vcard:focus-visible { outline-offset: 2px; }
   /* No thumbnail: the video's frame in brand navy, with the play button */
   .ph { display: block; width: 100%; background: radial-gradient(120% 90% at 30% 20%, var(--glow) 0%, var(--ink-2) 55%, var(--ink) 100%); }

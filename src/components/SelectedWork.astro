@@ -1,120 +1,231 @@
 ---
 import { getImage } from 'astro:assets';
-import ExploreCta from './ExploreCta.astro';
-import CoverflowCarousel from './CoverflowCarousel.astro';
+import Showcase, { type ShowcaseFrame } from './Showcase.astro';
 import { chapters, featured } from '../data/portfolio';
 import { chapterTitle, country, groupTitle, langOf, services, projectText, ui } from '../i18n/ui';
 
 const lang = langOf(Astro.url);
 const t = ui[lang].selected;
 
-// Selected Work: a curated preview of the portfolio — the featured groups (portfolio.json → "featured",
-// managed from /admin/), each shown as its own coverflow carousel (CoverflowCarousel.astro) of up to four projects, in the stored order.
-// A card shows the project's first selected board (or its video's thumbnail), whole and never cropped,
-// and links to that project in the full portfolio below. Projects are the same records the full
-// portfolio renders; nothing is duplicated.
+// Selected Work — a curated exhibition of the featured groups (portfolio.json → "featured", managed
+// from /admin/ › Selected Work). It opens with the static visual showcase (Showcase.astro), then each
+// group is hung as an editorial composition: alternating 7/5, 5/7 and full-width rows on the 12-column
+// grid. Every work keeps its original proportions (never cropped) and links to the project in the
+// full portfolio below. Hidden groups/items and slider covers set in the admin are respected.
 
 // Same widths/format/quality as Work.astro, so the build reuses the exact same image files.
 const WIDTHS = [640, 960, 1400, 1920];
-const SIZES = '(min-width: 1440px) 760px, (min-width: 1024px) 52vw, (min-width: 760px) 60vw, 74vw';
+const catVar = (id: string) => `var(--cat-${id}, #e7e5de)`;
 
-const groups = await Promise.all(featured.map(async (g) => ({
-  ...g,
-  slides: await Promise.all(g.projects.map(async (p) => {
+// Row templates (12-col desktop). Groups alternate their starting template for rhythm.
+type Tpl = 'a' | 'b' | 'full';
+const TEMPLATES: Tpl[][] = [['a', 'b', 'full'], ['full', 'b', 'a']];
+const SIZE: Record<string, string> = {
+  w7: '(min-width: 1100px) 56vw, (min-width: 768px) 46vw, 92vw',
+  w5: '(min-width: 1100px) 40vw, (min-width: 768px) 46vw, 92vw',
+  w12: '(min-width: 1100px) 92vw, 92vw',
+  solo: '(min-width: 1100px) 56vw, (min-width: 768px) 70vw, 92vw',
+};
+
+const groups = await Promise.all(featured.map(async (g, gi) => {
+  const label = groupTitle(lang, g.id, g.title);
+  const items = await Promise.all(g.projects.map(async (p) => {
     const client = projectText(lang, p.client), title = p.title && projectText(lang, p.title);
     const name = [client, title].filter(Boolean).join(' — ');
     const meta = [p.country && country(lang, p.country), p.services ? services(lang, p.services) : chapterTitle(lang, p.chapter, chapters.find((c) => c.id === p.chapter)!.title)].filter(Boolean).join(' · ');
-    // Slider cover (set in the admin) → first selected board → first selected video thumbnail
+    // Slider cover (admin) → first selected board → first selected video thumbnail
     const visual = p.cover ?? p.boards[0] ?? p.videos.find((v) => v.thumb)?.thumb;
     const img = visual && await getImage({ src: visual.src, widths: WIDTHS, format: 'webp', quality: 82 });
     return {
       id: p.id, client, title, name, meta, video: !p.boards.length && p.videos.length > 0,
-      img: img && visual && {
+      img: img && visual ? {
         src: img.src, srcset: img.srcSet.attribute, alt: lang === 'fr' ? visual.altFr : visual.alt,
         width: visual.src.width, height: visual.src.height,
-      },
+      } : undefined,
     };
-  })),
-})));
+  }));
+  // Compose rows
+  const rows: { tpl: Tpl | 'solo'; items: (typeof items)[number][] }[] = [];
+  const cycle = TEMPLATES[gi % 2]!;
+  let k = 0, r = 0;
+  while (k < items.length) {
+    const tpl = cycle[r++ % cycle.length]!;
+    const need = tpl === 'full' ? 1 : 2;
+    const take = items.slice(k, k + need);
+    k += take.length;
+    rows.push({ tpl: take.length < need ? 'solo' : tpl, items: take });
+  }
+  return { ...g, label, items, rows, cat: catVar(g.chapter.id) };
+}));
+
+// Showcase sequence: one image per featured project, interleaved across categories (round robin),
+// so consecutive frames always change discipline — and background colour.
+const frames: ShowcaseFrame[] = [];
+const longest = Math.max(0, ...groups.map((g) => g.items.length));
+for (let i = 0; i < longest; i++) for (const g of groups) {
+  const it = g.items[i];
+  if (it?.img) frames.push({ ...it.img, cat: g.cat, label: g.label, name: it.name, href: `#${it.id}` });
+}
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+const spanOf = (tpl: string, j: number) => tpl === 'a' ? (j ? 'w5' : 'w7') : tpl === 'b' ? (j ? 'w7' : 'w5') : tpl === 'full' ? 'w12' : 'solo';
 ---
 {featured.length > 0 && (
 <section class="selected" id="selected-work" aria-labelledby="selected-title">
   <div class="container">
-    <header class="sel-intro">
-      <div class="sel-copy">
-        <h2 id="selected-title" class="sel-title">{t.title}</h2>
+    <header class="sel-intro grid-12">
+      <p class="sel-kicker eyebrow">{t.kicker}</p>
+      <h2 id="selected-title" class="sel-title h-display">{t.title}</h2>
+      <div class="sel-side">
         <p class="sel-lede">{t.lede}</p>
+        <p class="sel-count meta-label">{t.count(total, groups.length)}</p>
+        <a class="sel-cta u-link" href="#full-portfolio">{t.fullCta} <span class="nudge" aria-hidden="true">↓</span></a>
       </div>
-      <a class="sel-cta" href="#full-portfolio">{t.fullCta}
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>
-      </a>
     </header>
+  </div>
 
-    {groups.map((g) => {
-      const label = groupTitle(lang, g.id, g.title);
-      return (
-      <section class="group" aria-labelledby={`sel-${g.id}`}>
-        <header class="group-head">
-          <p class="group-num">{g.number}</p>
-          <h3 id={`sel-${g.id}`} class="group-title">{label}</h3>
+  {frames.length > 1 && <Showcase frames={frames} t={t} />}
+
+  <div class="container">
+    {groups.map((g) => (
+      <section class="group" aria-labelledby={`sel-${g.id}`} style={`--cat:${g.cat}`}>
+        <header class="ex-head">
+          <p class="ex-num"><span class="swatch" aria-hidden="true"></span>{g.number}</p>
+          <h3 id={`sel-${g.id}`} class="ex-title">{g.label}</h3>
+          <a class="ex-explore u-link" href={`#work-${g.chapter.id}`}>
+            {t.explore(chapterTitle(lang, g.chapter.id, g.chapter.title))} <span class="nudge" aria-hidden="true">↗</span>
+          </a>
         </header>
 
-        <CoverflowCarousel slides={g.slides} label={t.slider(label)} sizes={SIZES} settings={g.settings} t={t} />
-
-        <ExploreCta href={`#work-${g.chapter.id}`} kicker={t.discover} label={t.explore(chapterTitle(lang, g.chapter.id, g.chapter.title))} />
+        {g.rows.map((row) => (
+          <div class={`ex-row grid-12 tpl-${row.tpl}`}>
+            {row.items.map((it, j) => {
+              const span = spanOf(row.tpl, j);
+              const portrait = it.img ? it.img.height > it.img.width * 1.05 : false;
+              return (
+                <a class={`ex-item ${span}${portrait ? ' is-portrait' : ''}`} href={`#${it.id}`}>
+                  <span class="ex-media">
+                    {it.img && (
+                      <img src={it.img.src} srcset={it.img.srcset} sizes={SIZE[span]} alt={it.img.alt}
+                        width={it.img.width} height={it.img.height} loading="lazy" decoding="async" />
+                    )}
+                  </span>
+                  <span class="ex-cap">
+                    <span class="ex-name">{it.client}{it.title && <span class="ex-sub"> — {it.title}</span>}</span>
+                    <span class="ex-meta meta-label">{it.video ? `${it.meta} · ${t.video}` : it.meta}</span>
+                    <svg class="ex-arrow" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        ))}
       </section>
-      );
-    })}
+    ))}
 
-    <header class="full-intro" id="full-portfolio">
-      <h2 class="full-title">{t.fullTitle}</h2>
-      <p class="sel-lede">{t.fullLede}</p>
+    <header class="full-intro grid-12" id="full-portfolio">
+      <h2 class="full-title h-section">{t.fullTitle}</h2>
+      <p class="full-lede">{t.fullLede}</p>
     </header>
   </div>
 </section>
 )}
 
-
 <style>
-  .selected { background: var(--paper); color: var(--ink); padding-top: clamp(48px, 6vw, 88px); scroll-margin-top: calc(var(--header-h) + var(--catnav-h)); }
+  .selected { padding-top: var(--section-y); scroll-margin-top: calc(var(--header-h) + var(--catnav-h)); }
 
-  .sel-intro {
-    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 40px;
-    margin-bottom: clamp(32px, 4vw, 56px);
+  /* Intro: oversized heading left, restrained metadata column right (asymmetric 8/4) */
+  .sel-intro { row-gap: 24px; align-items: end; margin-bottom: clamp(40px, 5vw, 80px); }
+  .sel-kicker { grid-column: 1 / -1; }
+  .sel-title { grid-column: 1 / span 8; }
+  .sel-side { grid-column: 9 / -1; display: grid; gap: 14px; padding-bottom: 0.6em; }
+  .sel-lede { font-size: var(--fs-body); line-height: 1.55; color: var(--text); max-width: 42ch; }
+  .sel-cta { justify-self: start; font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--text); padding-bottom: 2px; }
+  @media (max-width: 1099px) {
+    .sel-title, .sel-side { grid-column: 1 / -1; }
   }
-  .sel-copy { flex: 1 1 420px; min-width: 0; }
-  .sel-title, .full-title {
-    font-size: clamp(2rem, 4.4vw, 3.5rem); font-weight: 800; line-height: 1.04;
-    letter-spacing: 0.02em; text-transform: uppercase;
+
+  /* Exhibition groups */
+  .group { margin-top: clamp(96px, 11vw, 192px); scroll-margin-top: calc(var(--header-h) + var(--catnav-h)); }
+  .ex-head {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 20px; row-gap: 8px;
+    padding-top: 16px; border-top: 1px solid var(--line-strong); margin-bottom: clamp(28px, 3.5vw, 56px);
   }
-  .sel-lede { margin-top: 10px; max-width: 60ch; font-size: clamp(0.9375rem, 1.2vw, 1.0625rem); line-height: 1.6; color: var(--label); }
-
-  /* Full-portfolio CTA, right of the heading (below it on narrow screens) */
-  .sel-cta {
-    flex: none; display: inline-flex; align-items: center; gap: 12px;
-    padding: 16px 22px; background: var(--blue); color: var(--ink); text-decoration: none;
-    font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
-    transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+  .ex-num { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; background: var(--cat); box-shadow: inset 0 0 0 1px rgb(23 23 23 / 0.08); }
+  .ex-title { font-family: var(--font-display); font-size: clamp(2rem, 1.3rem + 2.4vw, 3.5rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.03em; }
+  .ex-explore { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+  @media (max-width: 1099px) {
+    .ex-head { grid-template-columns: auto 1fr; }
+    .ex-explore { grid-column: 1 / -1; white-space: normal; justify-self: start; }
   }
-  .sel-cta svg { transition: transform 0.3s var(--ease); }
-  .sel-cta:hover { background: var(--ink); color: var(--blue); }
-  .sel-cta:hover svg, .sel-cta:focus-visible svg { transform: translate(3px, -3px); }
-  @media (max-width: 759px) { .sel-cta { width: 100%; justify-content: space-between; } }
 
-  .group + .group { margin-top: clamp(48px, 6vw, 80px); }
-  .group-head {
-    display: flex; align-items: baseline; gap: 14px;
-    padding-bottom: clamp(12px, 1.5vw, 18px); margin-bottom: clamp(16px, 2vw, 24px);
-    border-bottom: 1px solid var(--rule-light);
+  .ex-row { align-items: start; }
+  .ex-row + .ex-row { margin-top: clamp(56px, 7vw, 120px); }
+  .ex-item { display: block; color: var(--text); text-decoration: none; min-width: 0; }
+  .w7 { grid-column: span 7; }
+  .w5 { grid-column: span 5; }
+  .w12 { grid-column: 1 / -1; }
+  .solo { grid-column: 4 / span 7; }
+  /* The smaller work in a pair sits lower: an intentional stagger, not a uniform grid */
+  .tpl-a .w5 { margin-top: clamp(64px, 12vw, 220px); }
+  .tpl-b .w5 { margin-top: clamp(32px, 5vw, 96px); }
+  /* A portrait work in a full-width row is hung narrower, caption alongside */
+  .w12.is-portrait { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+  .w12.is-portrait .ex-media { grid-column: 4 / span 5; }
+  .w12.is-portrait .ex-cap { grid-column: 9 / -1; }
+  .ex-item.is-portrait:not(.w12) { width: min(100%, 520px); }
+
+  .ex-media {
+    display: block; position: relative; overflow: hidden;
+    border-radius: var(--r-img); background: var(--cat);
   }
-  .group-num { color: var(--blue); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.24em; }
-  .group-title { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.005em; }
+  .ex-media img {
+    display: block; width: 100%; height: auto;
+    transition: transform 600ms var(--ease);
+  }
+  .ex-item:hover .ex-media img { transform: scale(1.015); }
 
-  @media (prefers-reduced-motion: reduce) { .sel-cta, .sel-cta svg { transition: none; } }
+  .ex-cap {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 16px; row-gap: 4px; align-items: start;
+    padding-top: 16px;
+  }
+  .ex-name {
+    grid-column: 1; font-family: var(--font-display); font-size: var(--fs-project); font-weight: 700;
+    line-height: 1.12; letter-spacing: -0.02em;
+  }
+  .ex-sub { font-weight: 500; color: var(--text-2); }
+  .ex-meta { grid-column: 1; }
+  .ex-arrow { grid-column: 2; grid-row: 1; margin-top: 0.2em; transition: transform var(--t-base) var(--ease); }
+  .ex-item:hover .ex-arrow, .ex-item:focus-visible .ex-arrow { transform: translate(3px, -3px); }
+  .ex-item:focus-visible { outline-offset: 6px; border-radius: var(--r-img); }
 
-  /* Transition into the complete portfolio (Work follows directly, with its own top padding) */
+  /* Tablet (8 col): pairs share the row equally, full rows stay wide */
+  @media (max-width: 1099px) {
+    .w7, .w5 { grid-column: span 4; }
+    .solo { grid-column: 2 / span 6; }
+    .tpl-a .w5 { margin-top: 64px; }
+    .tpl-b .w5 { margin-top: 32px; }
+    .w12.is-portrait { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .w12.is-portrait .ex-media { grid-column: 2 / span 4; }
+    .w12.is-portrait .ex-cap { grid-column: 6 / -1; }
+  }
+  /* Phones (4 col): one editorial sequence, large artwork */
+  @media (max-width: 767px) {
+    .ex-row { row-gap: 48px; }
+    .w7, .w5, .solo { grid-column: 1 / -1; }
+    .tpl-a .w5, .tpl-b .w5 { margin-top: 0; }
+    .w12.is-portrait { display: block; }
+    .ex-item.is-portrait, .w12.is-portrait .ex-media { width: min(100%, 420px); }
+  }
+
+  /* Transition into the complete portfolio */
   .full-intro {
-    margin-top: clamp(72px, 9vw, 128px); padding-top: clamp(32px, 4vw, 48px);
-    border-top: 2px solid var(--ink);
+    margin-top: clamp(120px, 14vw, 240px); padding-top: 20px; border-top: 1px solid var(--line-strong);
+    row-gap: 16px; align-items: end;
   }
+  .full-title { grid-column: 1 / span 8; }
+  .full-lede { grid-column: 9 / -1; font-size: var(--fs-intro); line-height: 1.4; color: var(--text-2); padding-bottom: 0.4em; }
+  @media (max-width: 1099px) { .full-title, .full-lede { grid-column: 1 / -1; } }
+
+  @media (prefers-reduced-motion: reduce) { .ex-media img, .ex-arrow { transition: none; } }
 </style>
