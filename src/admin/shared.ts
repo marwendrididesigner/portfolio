@@ -2,7 +2,7 @@
 // image thumbnails (build-time WebP thumbnails, else the file on GitHub, else the pending upload).
 import { S, rawUrl, changed } from './core';
 
-export type View = { title: string; lede: string; render: (root: HTMLElement) => void | Promise<void> };
+export type View = { title: string; lede: string; width?: 'wide' | 'narrow'; render: (root: HTMLElement) => void | Promise<void> };
 export const router = { go: (_id: string) => {}, rerender: () => {} };
 // Views edit S.* directly and then call this (top bar, badges)
 export const touched = () => changed();
@@ -19,3 +19,14 @@ export function thumb(path: string, big = false) {
   const r = S.restore.get(path);
   return rawUrl(src, r?.commit);
 }
+
+// Recently opened projects (this browser only), newest first
+const RK = 'studio-recent';
+export const recent = {
+  list: (): { id: string; at: number }[] => { try { return JSON.parse(localStorage.getItem(RK) || '[]'); } catch { return []; } },
+  add(id: string) { try { localStorage.setItem(RK, JSON.stringify([{ id, at: Date.now() }, ...recent.list().filter((x) => x.id !== id)].slice(0, 12))); } catch {} },
+};
+export const ago = (t: number) => {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
+};

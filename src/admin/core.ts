@@ -68,7 +68,14 @@ export const changed = () => listeners.forEach((f) => f());
 
 // ---- GitHub API ---------------------------------------------------------------------------------
 export class GhError extends Error { constructor(msg: string, public status: number) { super(msg); } }
+// A copy of the studio served from this computer never writes to GitHub, unless a review harness has
+// replaced GitHub with a local simulation (it sets window.__STUDIO_SANDBOX__ before the page runs).
+export const LOCAL = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/.test(location.hostname);
+export const SANDBOX = !!(globalThis as { __STUDIO_SANDBOX__?: boolean }).__STUDIO_SANDBOX__;
+export const WRITES_BLOCKED = LOCAL && !SANDBOX;
 export async function gh<T = any>(path: string, init: RequestInit = {}): Promise<T> {
+  if (WRITES_BLOCKED && init.method && init.method !== 'GET')
+    throw new GhError('This is a local copy of the studio: writing to GitHub is disabled here. Publish from the live studio.', 0);
   const res = await fetch(`https://api.github.com${path}`, {
     ...init, cache: 'no-store',
     headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${S.token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(init.body ? { 'Content-Type': 'application/json' } : {}) },

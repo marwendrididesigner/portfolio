@@ -75,6 +75,12 @@ const P: Record<string, string> = {
   video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
+  globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
+  cloud: 'M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.5a4.8 4.8 0 0 1-.5 9.5z',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  sort: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z',
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
 };
 export function icon(name: keyof typeof P | string, size = 18) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -88,6 +94,45 @@ export function icon(name: keyof typeof P | string, size = 18) {
 export const btn = (label: string, onclick: () => void, o: { kind?: 'primary' | 'ghost' | 'danger' | 'quiet'; ico?: string; title?: string; disabled?: boolean; iconOnly?: boolean; small?: boolean } = {}) =>
   h('button', { type: 'button', class: `btn btn-${o.kind ?? 'ghost'}${o.iconOnly ? ' btn-icon' : ''}${o.small ? ' btn-sm' : ''}`, title: o.title ?? (o.iconOnly ? label : null), 'aria-label': o.iconOnly ? label : null, disabled: !!o.disabled, onclick: (e: Event) => { e.stopPropagation(); onclick(); } },
     o.ico ? icon(o.ico, o.small ? 16 : 18) : null, o.iconOnly ? null : h('span', null, label));
+
+// ---- Contextual menu: a "⋯" button with a keyboard-friendly popover of actions -------------------------
+export type MenuItem = { label: string; ico?: string; run: () => void; danger?: boolean; disabled?: boolean; hint?: string } | '-';
+let openMenu: (() => void) | null = null;
+export function menu(items: MenuItem[], o: { label?: string; small?: boolean } = {}) {
+  const trigger = h('button', { type: 'button', class: `btn btn-quiet btn-icon${o.small === false ? '' : ' btn-sm'}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': o.label ?? 'More actions', title: o.label ?? 'More actions' }, icon('more', 18));
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (openMenu) { const was = trigger.getAttribute('aria-expanded') === 'true'; openMenu(); if (was) return; }
+    const pop = h('div', { class: 'menu', role: 'menu' }, ...items.map((it) => it === '-' ? h('div', { class: 'menu-sep', role: 'separator' }) :
+      h('button', { type: 'button', role: 'menuitem', class: `menu-item${it.danger ? ' is-danger' : ''}`, disabled: !!it.disabled, title: it.hint ?? null, onclick: (ev: Event) => { ev.stopPropagation(); close(); it.run(); } }, it.ico ? icon(it.ico, 16) : h('span', { class: 'menu-gap' }), h('span', null, it.label))));
+    document.body.append(pop);
+    const r = trigger.getBoundingClientRect(), w = pop.offsetWidth, ph = pop.offsetHeight;
+    pop.style.left = `${scrollX + Math.max(8, Math.min(r.right - w, innerWidth - w - 8))}px`;
+    pop.style.top = `${scrollY + (r.bottom + 6 + ph > innerHeight - 8 ? Math.max(8, r.top - ph - 6) : r.bottom + 6)}px`;
+    trigger.setAttribute('aria-expanded', 'true');
+    const btns = () => [...pop.querySelectorAll<HTMLButtonElement>('.menu-item:not(:disabled)')];
+    const onKey = (ev: KeyboardEvent) => {
+      const b = btns(), i = b.indexOf(document.activeElement as HTMLButtonElement);
+      if (ev.key === 'Escape') { ev.preventDefault(); close(); trigger.focus(); }
+      else if (ev.key === 'ArrowDown') { ev.preventDefault(); b[(i + 1) % b.length]?.focus(); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); b[(i - 1 + b.length) % b.length]?.focus(); }
+      else if (ev.key === 'Tab') close();
+    };
+    const onOut = (ev: Event) => { if (!pop.contains(ev.target as Node)) close(); };
+    const close = () => { pop.remove(); trigger.setAttribute('aria-expanded', 'false'); removeEventListener('keydown', onKey, true); removeEventListener('pointerdown', onOut, true); removeEventListener('resize', close); openMenu = null; };
+    addEventListener('keydown', onKey, true); addEventListener('pointerdown', onOut, true); addEventListener('resize', close);
+    openMenu = close;
+    btns()[0]?.focus();
+  });
+  return trigger;
+}
+// Segmented control (mutually exclusive choices)
+export function seg<T extends string>(value: T, options: [T, string, string?][], onPick: (v: T) => void, label: string) {
+  return h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label }, ...options.map(([v, text, ico]) =>
+    h('button', { type: 'button', role: 'radio', class: `seg-btn${v === value ? ' is-on' : ''}`, 'aria-checked': String(v === value), title: ico ? text : null, 'aria-label': ico ? text : null, onclick: () => onPick(v) }, ico ? icon(ico, 16) : null, ico ? null : text)));
+}
+// Status pill: tone = ok | warn | info | err | muted | accent
+export const pill = (text: string, tone = 'muted', ico?: string) => h('span', { class: `pill pill-${tone}` }, ico ? icon(ico, 12) : h('span', { class: 'pill-dot' }), text);
 
 // ---- Toasts ------------------------------------------------------------------------------------
 export function toast(text: string, kind: 'ok' | 'err' | 'info' = 'info') {
@@ -194,17 +239,17 @@ export function toggle(on: boolean, label: string, onChange: (v: boolean) => voi
 export function bilingual(label: string, en: string, fr: string, set: (lang: 'en' | 'fr', v: string) => void, o: { multiline?: boolean; rows?: number; hint?: string; max?: number } = {}) {
   return h('div', { class: 'field bi' }, h('span', { class: 'label' }, label),
     h('div', { class: 'bi-row' },
-      h('div', { class: 'bi-col' }, h('span', { class: 'lang-tag' }, 'EN'), input(en, (v) => set('en', v), { ...o, lang: 'en' })),
-      h('div', { class: 'bi-col' }, h('span', { class: 'lang-tag' }, 'FR'), input(fr, (v) => set('fr', v), { ...o, lang: 'fr', placeholder: en ? `Falls back to: ${en.slice(0, 60)}` : '' }))),
+      h('div', { class: 'bi-col' }, h('span', { class: 'lang-tag lang-en' }, 'EN'), input(en, (v) => set('en', v), { ...o, lang: 'en' })),
+      h('div', { class: 'bi-col' }, h('span', { class: 'lang-tag lang-fr' }, 'FR'), input(fr, (v) => set('fr', v), { ...o, lang: 'fr', placeholder: en ? `Falls back to: ${en.slice(0, 60)}` : '' }))),
     o.hint ? h('span', { class: 'hint' }, o.hint) : null);
 }
-export const empty = (title: string, text: string, action?: Node) => h('div', { class: 'empty' }, icon('image', 28), h('h3', null, title), h('p', null, text), action ?? null);
+export const empty = (title: string, text: string, action?: Node) => h('div', { class: 'empty' }, h('span', { class: 'empty-ico' }, icon('image', 22)), h('h3', null, title), h('p', null, text), action ?? null);
 export const fmtBytes = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 export const fmtDate = (s: string | number) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(s));
 // Drop zone: click or drop files
 export function dropZone(label: string, onFiles: (files: File[]) => void, o: { multiple?: boolean; accept?: string } = {}) {
   const inp = h('input', { type: 'file', accept: o.accept ?? 'image/jpeg,image/png,image/webp', multiple: o.multiple ?? true, class: 'visually-hidden', onchange: () => { onFiles([...(inp.files ?? [])]); inp.value = ''; } });
-  const z = h('label', { class: 'drop' }, inp, icon('upload', 22), h('span', null, label), h('span', { class: 'hint' }, 'JPG, PNG or WebP · converted to optimised WebP'));
+  const z = h('label', { class: 'drop' }, inp, h('span', { class: 'drop-ico' }, icon('upload', 20)), h('span', { class: 'drop-text' }, h('span', { class: 'drop-title' }, label), h('span', { class: 'hint' }, 'JPG, PNG or WebP · converted to optimised WebP')), h('span', { class: 'btn btn-ghost btn-sm drop-btn' }, 'Browse files'));
   z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('over'); });
   z.addEventListener('dragleave', () => z.classList.remove('over'));
   z.addEventListener('drop', (e) => { e.preventDefault(); z.classList.remove('over'); onFiles([...(e.dataTransfer?.files ?? [])]); });

@@ -1,5 +1,5 @@
 // Portfolio Studio — shell: sign-in, sidebar, top bar, routing, draft save/restore, unsaved warnings.
-import { S, signIn, tokenStore, onChange, unsaved, unpublished, saveDraft, readDraft, applyDraft, discardDraft, describeChanges, type GhError } from './core';
+import { S, SANDBOX, WRITES_BLOCKED, signIn, tokenStore, onChange, unsaved, unpublished, saveDraft, readDraft, applyDraft, discardDraft, describeChanges, type GhError } from './core';
 import { h, $, icon, btn, toast, confirmBox } from './ui';
 import { openPreview } from './preview';
 import { router, LIVE, type View } from './shared';
@@ -56,7 +56,7 @@ const explain = (e: unknown) => {
 // ---- Shell ---------------------------------------------------------------------------------------
 function shell() {
   const side = h('aside', { class: 'side', 'aria-label': 'Studio navigation' },
-    h('div', { class: 'side-top' }, h('a', { class: 'brand', href: '#overview' }, h('span', { class: 'mark' }, 'P'), h('span', { class: 'brand-text' }, 'Portfolio ', h('b', null, 'Studio'))),
+    h('div', { class: 'side-top' }, h('a', { class: 'brand', href: '#overview' }, h('span', { class: 'mark' }, (S.site.person?.name || 'P').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()), h('span', { class: 'brand-text' }, h('b', null, 'Studio'), h('small', null, S.site.person?.name || 'Portfolio'))),
       btn('Collapse sidebar', () => { const c = document.documentElement.classList.toggle('collapsed'); pref('collapsed', c ? '1' : '0'); }, { ico: 'sidebar', iconOnly: true, kind: 'quiet', small: true })),
     h('nav', { class: 'side-nav' }, ...NAV.map(([group, items]) => h('div', { class: 'nav-group' },
       h('p', { class: 'nav-label' }, group),
@@ -65,15 +65,22 @@ function shell() {
       h('a', { class: 'nav-item view-site', href: LIVE + 'en/', target: '_blank', rel: 'noopener', title: 'View website' }, icon('external'), h('span', null, 'View Website')),
       h('div', { class: 'who' }, h('span', { class: 'avatar' }, S.login.slice(0, 1).toUpperCase()), h('span', { class: 'who-name' }, S.login),
         btn('Sign out', signOut, { ico: 'logout', iconOnly: true, kind: 'quiet', small: true }))));
+  const env = SANDBOX ? h('div', { class: 'env env-sandbox', role: 'note' }, icon('shield', 16), h('strong', null, 'Local review'), h('span', null, 'GitHub is simulated on this computer — saving, publishing and restoring never reach the live website.'))
+    : WRITES_BLOCKED ? h('div', { class: 'env env-local', role: 'note' }, icon('shield', 16), h('strong', null, 'Local copy'), h('span', null, 'Reading from GitHub only — publishing is disabled here.')) : null;
   const top = h('header', { class: 'top' },
     h('div', { class: 'top-title' }, h('h1', { 'data-title': '' }), h('p', { class: 'muted', 'data-lede': '' })),
     h('div', { class: 'top-actions' },
       h('span', { class: 'status-pill', 'data-state': '' }),
-      btn('Toggle theme', () => { pref('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); }, { ico: 'moon', iconOnly: true, kind: 'quiet' }),
+      themeBtn(),
       btn('Preview', () => openPreview(), { ico: 'eye' }),
       h('span', { 'data-save': '' }),
       h('span', { 'data-publish': '' })));
-  $('#app').replaceChildren(h('div', { class: 'layout' }, side, h('div', { class: 'main' }, top, h('main', { class: 'content', id: 'view', tabindex: '-1' }))));
+  $('#app').replaceChildren(h('div', { class: 'layout' }, side, h('div', { class: 'main' }, env, top, h('main', { class: 'content', id: 'view', tabindex: '-1' }))));
+}
+function themeBtn(): HTMLElement {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const b = btn(dark ? 'Switch to light mode' : 'Switch to dark mode', () => { pref('theme', dark ? 'light' : 'dark'); applyTheme(); b.replaceWith(themeBtn()); }, { ico: dark ? 'sun' : 'moon', iconOnly: true, kind: 'quiet' });
+  return b;
 }
 function refreshBar() {
   const pending = describeChanges().length;
@@ -85,8 +92,8 @@ function refreshBar() {
   const st = $('[data-state]');
   const d = S.deploy;
   st.className = `status-pill ${d.state === 'building' ? 'is-busy' : d.state === 'failed' || d.state === 'unknown' ? 'is-err' : dirty ? 'is-warn' : pub ? 'is-info' : 'is-ok'}`;
-  st.textContent = d.state === 'building' ? 'Deploying…' : d.state === 'failed' ? 'Deploy failed' : dirty ? 'Unsaved changes' : pub ? 'Draft not published' : 'Up to date';
-  st.title = d.note || '';
+  st.replaceChildren(h('span', { class: 'pill-dot' }), d.state === 'building' ? 'Deploying…' : d.state === 'failed' ? 'Deploy failed' : dirty ? 'Unsaved edits' : pub ? 'Draft saved · not published' : 'Live · up to date');
+  st.title = d.note || (dirty ? 'Edits are only in this tab. Save draft (Ctrl+S) keeps them in this browser.' : pub ? 'Your draft is saved in this browser. Publish to put it on the website.' : 'The website shows exactly what is here.');
 }
 
 async function go(id: string) {
@@ -97,6 +104,7 @@ async function go(id: string) {
   document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', (a as HTMLElement).dataset.nav === id));
   $('[data-title]').textContent = v.title;
   $('[data-lede]').textContent = v.lede;
+  $('#view').dataset.width = v.width ?? '';
   document.title = `${v.title} · Portfolio Studio`;
   const root = $('#view');
   root.replaceChildren();

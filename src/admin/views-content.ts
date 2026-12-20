@@ -1,8 +1,8 @@
 // Portfolio Studio — CONTENT: Website Sections, Projects, Categories, Selected Work, Media Library.
 // Every edit goes straight into the draft (S.portfolio / S.site); drawers can revert their own edits.
 import { S, P, clone, boardPath, mediaPath, ogPath, usage, freshName, dropFile, projectName, sectionLabel, slug, chapterOf, processImage, isImage, rawUrl, type Project, type Section, type Item, type Group, type L, type Video } from './core';
-import { h, icon, btn, toast, modal, confirmBox, drawer, sortable, move, field, input, select, toggle, bilingual, empty, fmtBytes, dropZone } from './ui';
-import { router, touched, thumb, type View } from './shared';
+import { h, icon, btn, toast, modal, confirmBox, drawer, sortable, move, field, input, select, toggle, bilingual, empty, fmtBytes, dropZone, menu, seg, pill, type MenuItem } from './ui';
+import { router, touched, thumb, recent, type View } from './shared';
 import { openPreview } from './preview';
 import { driveId, RATIOS, type Ratio } from '../data/drive';
 
@@ -179,35 +179,63 @@ function editSection(s: Section) {
 const newTextSection = (): Section => ({ id: freshSectionId('section'), type: 'text', tone: 'light', eyebrow: { en: '', fr: '' }, title: { en: 'New section', fr: '' }, body: { en: '', fr: '' }, image: null, imageAlt: { en: '', fr: '' }, buttons: [] });
 function freshSectionId(base: string) { let id = base, n = 2; while (S.site.sections.some((x) => x.id === id)) id = `${base}-${n++}`; return id; }
 
+// Schematic thumbnail of each section type (drawn with CSS: no images to load)
+const sketch = (s: Section) => {
+  const k = s.type, dark = s.type === 'text' && s.tone === 'dark';
+  const L = (w: string, cls = '') => h('i', { class: `sk-l${cls}`, style: `width:${w}` });
+  const kids: Record<string, () => (Node | null)[]> = {
+    hero: () => [h('div', { class: 'sk-col' }, L('40%', ' sk-xs'), L('85%', ' sk-xl'), L('70%', ' sk-xl'), L('60%'), h('div', { class: 'sk-row' }, h('i', { class: 'sk-btn' }), h('i', { class: 'sk-btn sk-ghost' }))), h('i', { class: 'sk-img sk-round' })],
+    stats: () => [h('div', { class: 'sk-row sk-spread' }, ...[0, 1, 2, 3].map(() => h('div', { class: 'sk-col sk-c' }, L('70%', ' sk-xl'), L('90%', ' sk-xs'))))],
+    work: () => [h('div', { class: 'sk-col' }, L('45%', ' sk-xl'), h('div', { class: 'sk-grid' }, ...[0, 1, 2, 3, 4, 5].map(() => h('i', { class: 'sk-tile' }))))],
+    credentials: () => [h('div', { class: 'sk-col' }, L('35%', ' sk-xs'), L('60%', ' sk-xl'), h('div', { class: 'sk-row' }, ...[0, 1, 2].map(() => h('div', { class: 'sk-col sk-box' }, L('80%'), L('60%'), L('70%')))))],
+    contact: () => [h('div', { class: 'sk-col sk-c' }, L('30%', ' sk-xs'), L('75%', ' sk-xl'), L('55%'), h('div', { class: 'sk-row sk-center' }, h('i', { class: 'sk-btn' }), h('i', { class: 'sk-btn sk-ghost' })))],
+    text: () => { const txt = h('div', { class: 'sk-col' }, L('30%', ' sk-xs'), L('80%', ' sk-xl'), L('90%'), L('75%'), h('i', { class: 'sk-btn' })); const img = s.image ? h('i', { class: 'sk-img' }) : null; return s.layout === 'image-left' ? [img, txt] : [txt, img]; },
+  };
+  return h('div', { class: `sk sk-${k}${dark ? ' sk-dark' : ''}`, 'aria-hidden': 'true' }, ...(kids[k]?.() ?? [L('60%')]));
+};
 export const sections: View = {
   title: 'Website Sections', lede: 'Order, visibility and content of every section on the home page.',
   render(root) {
-    const list = h('ol', { class: 'rows' });
+    const list = h('ol', { class: 'srows' });
     S.site.sections.forEach((s, i) => {
-      const [typeName, ico] = TYPE_INFO[s.type] ?? [s.type, 'sections'];
-      list.append(h('li', { class: `row${s.hidden ? ' is-off' : ''}`, 'data-sort': '', tabindex: '0', 'aria-label': `${sectionLabel(s)} — Alt+arrow keys to reorder` },
+      const [typeName] = TYPE_INFO[s.type] ?? [s.type, 'sections'];
+      const setHidden = (hide: boolean) => { if (hide) s.hidden = true; else delete s.hidden; touched(); router.rerender(); };
+      const dup = () => { const c = clone(s); c.id = freshSectionId(`${s.id}-copy`); S.site.sections.splice(i + 1, 0, c); touched(); router.rerender(); toast('Section duplicated.', 'ok'); };
+      const remove = async () => {
+        if (!(await confirmBox(`Remove “${sectionLabel(s)}”?`, s.type === 'text' ? 'The section and its text are removed from the draft. Its image stays in the Media Library.' : 'The section disappears from the website. Its content is kept, and you can add it back from “Add section”.', { action: 'Remove', danger: true }))) return;
+        S.site.sections.splice(i, 1); touched(); router.rerender();
+      };
+      list.append(h('li', { class: `srow${s.hidden ? ' is-hidden' : ''}`, 'data-sort': '', tabindex: '0', 'aria-label': `${sectionLabel(s)} — Alt+arrow keys to reorder` },
         h('span', { class: 'handle', title: 'Drag to reorder' }, icon('drag')),
-        h('span', { class: 'row-ico' }, icon(ico)),
-        h('div', { class: 'row-main' }, h('strong', null, sectionLabel(s)), h('span', { class: 'muted' }, `${typeName}${s.type === 'text' ? ` · #${s.id}` : ''}${s.hidden ? ' · Hidden' : ''}`)),
+        h('span', { class: 'srow-num tnum' }, String(i + 1).padStart(2, '0')),
+        h('button', { type: 'button', class: 'srow-sketch', onclick: () => editSection(s), 'aria-label': `Edit ${sectionLabel(s)}` }, sketch(s)),
+        h('div', { class: 'row-main' }, h('strong', { class: 'srow-name' }, sectionLabel(s)),
+          h('span', { class: 'badges' }, pill(typeName, 'outline'), s.hidden ? pill('Hidden', 'muted', 'eyeOff') : pill('Visible', 'ok'), s.type === 'text' ? h('code', null, `#${s.id}`) : null)),
         h('div', { class: 'row-actions' },
-          toggle(!s.hidden, s.hidden ? 'Hidden' : 'Visible', (on) => { if (on) delete s.hidden; else s.hidden = true; touched(); router.rerender(); }),
           btn('Edit', () => editSection(s), { ico: 'edit', small: true }),
-          btn('Preview', () => openPreview({ section: s.id }), { ico: 'eye', iconOnly: true, kind: 'quiet', small: true }),
-          s.type === 'text' ? btn('Duplicate', () => { const c = clone(s); c.id = freshSectionId(`${s.id}-copy`); S.site.sections.splice(i + 1, 0, c); touched(); router.rerender(); toast('Section duplicated.', 'ok'); }, { ico: 'copy', iconOnly: true, kind: 'quiet', small: true }) : null,
-          btn('Remove', async () => {
-            if (!(await confirmBox(`Remove “${sectionLabel(s)}”?`, s.type === 'text' ? 'The section and its text are removed from the draft. Its image stays in the Media Library.' : 'The section disappears from the website. Its content is kept, and you can add it back from “Add section”.', { action: 'Remove', danger: true }))) return;
-            S.site.sections.splice(i, 1); touched(); router.rerender();
-          }, { ico: 'trash', iconOnly: true, kind: 'quiet', small: true }))));
+          btn(s.hidden ? 'Show section' : 'Hide section', () => setHidden(!s.hidden), { ico: s.hidden ? 'eyeOff' : 'eye', iconOnly: true, kind: 'quiet', small: true }),
+          menu([
+            { label: 'Edit content', ico: 'edit', run: () => editSection(s) },
+            { label: 'Preview', ico: 'eye', run: () => openPreview({ section: s.id }) },
+            { label: 'Duplicate', ico: 'copy', run: dup, disabled: s.type !== 'text', hint: s.type !== 'text' ? 'Built-in sections exist once; add a “Text & image” section instead.' : undefined },
+            { label: s.hidden ? 'Show on website' : 'Hide from website', ico: s.hidden ? 'eye' : 'eyeOff', run: () => setHidden(!s.hidden) },
+            { label: 'Move up', ico: 'up', run: () => { move(S.site.sections, i, i - 1); touched(); router.rerender(); }, disabled: i === 0 },
+            { label: 'Move down', ico: 'down', run: () => { move(S.site.sections, i, i + 1); touched(); router.rerender(); }, disabled: i === S.site.sections.length - 1 },
+            '-',
+            { label: 'Remove section…', ico: 'trash', danger: true, run: remove },
+          ] as MenuItem[], { label: `More actions for ${sectionLabel(s)}` }))));
     });
     sortable(list, (a, b) => { move(S.site.sections, a, b); touched(); router.rerender(); });
     const missing = ['hero', 'stats', 'work', 'credentials', 'contact'].filter((ty) => !S.site.sections.some((s) => s.type === ty));
     root.append(
-      h('div', { class: 'toolbar' }, h('p', { class: 'muted' }, 'Drag rows to reorder. Hidden sections keep their content.'), h('span', { class: 'grow' }),
+      h('div', { class: 'toolbar' }, h('p', { class: 'muted' }, 'Drag to reorder (or Alt + ↑/↓). Hidden sections keep their content.'), h('span', { class: 'grow' }),
+        btn('Preview page', () => openPreview(), { ico: 'eye' }),
         btn('Add section', () => {
           const pick = (s: Section) => { S.site.sections.push(s); touched(); m.close(); router.rerender(); if (s.type === 'text') editSection(s); };
+          const card = (s: Section, title: string, text: string) => h('button', { type: 'button', class: 'type-card', onclick: () => pick(s) }, sketch(s), h('strong', null, title), h('span', { class: 'muted small' }, text));
           const m = modal('Add a section', h('div', { class: 'type-grid' },
-            h('button', { type: 'button', class: 'type-card', onclick: () => pick(newTextSection()) }, icon('sections', 22), h('strong', null, 'Text & image'), h('span', { class: 'muted' }, 'Headline, text, buttons and an optional image, in the site’s style.')),
-            ...missing.map((ty) => h('button', { type: 'button', class: 'type-card', onclick: () => pick({ id: ty, type: ty }) }, icon(TYPE_INFO[ty]![1], 22), h('strong', null, TYPE_INFO[ty]![0]), h('span', { class: 'muted' }, 'Restore this section with its existing content.')))));
+            card(newTextSection(), 'Text & image', 'Headline, text, buttons and an optional image, in the site’s style.'),
+            ...missing.map((ty) => card({ id: ty, type: ty }, TYPE_INFO[ty]![0], 'Restore this section with its existing content.'))), [], { wide: true });
         }, { kind: 'primary', ico: 'plus' })),
       list);
   },
@@ -239,9 +267,9 @@ async function uploadMedia(files: File[], keepOriginal = false) {
 // ================================================================================================
 // PROJECTS
 // ================================================================================================
-const ui = { view: 'grid' as 'grid' | 'list', q: '', cat: '', status: '' };
+const ui = { view: 'grid' as 'grid' | 'list', q: '', cat: '', status: '', sort: 'order' };
 const featuredOf = (id: string) => (S.portfolio.featured ?? []).flatMap((g) => g.items.filter((it) => it.project === id).map((it) => ({ g, it })));
-const coverPath = (id: string) => {
+export const coverPath = (id: string) => {
   const p = S.portfolio.projects[id];
   if (!p) return '';
   const f = featuredOf(id)[0]?.it;
@@ -254,12 +282,24 @@ function newProjectId(chapter: string, name: string) {
   for (let n = 2; taken(id); n++) id = `${chapter}-${slug(name)}-${n}`;
   return id;
 }
+const projectMenu = (id: string) => {
+  const p = S.portfolio.projects[id]!;
+  return menu([
+    { label: 'Edit project', ico: 'edit', run: () => editProject(id) },
+    { label: 'Preview on the website', ico: 'eye', run: () => openPreview({ project: id }) },
+    { label: p.hidden ? 'Show on website' : 'Hide from website', ico: p.hidden ? 'eye' : 'eyeOff', run: () => { if (p.hidden) delete p.hidden; else p.hidden = true; touched(); router.rerender(); } },
+    { label: 'Duplicate', ico: 'copy', run: () => duplicateProject(id) },
+    '-',
+    { label: 'Delete project…', ico: 'trash', danger: true, run: () => deleteProject(id) },
+  ], { label: `More actions for ${projectName(p, id)}` });
+};
 
 export const projects: View = {
-  title: 'Projects', lede: 'Every project on the website: details, images, videos, visibility and order.',
+  title: 'Projects', lede: 'Every project on the website: details, images, videos, visibility and order.', width: 'wide',
   render(root) {
     const all = S.portfolio.chapters.flatMap((c) => c.projects.map((id) => ({ id, c })));
     const q = ui.q.trim().toLowerCase();
+    const rec = new Map(recent.list().map((r) => [r.id, r.at]));
     const shown = all.filter(({ id, c }) => {
       const p = S.portfolio.projects[id];
       if (!p) return false;
@@ -269,39 +309,49 @@ export const projects: View = {
       if (ui.status === 'featured' && !featuredOf(id).length) return false;
       return !q || [p.client, p.title, p.country, p.services, id].some((x) => x?.toLowerCase().includes(q));
     });
-    const canSort = !!ui.cat && !q && !ui.status;
-    const search = h('input', { class: 'input search', type: 'search', placeholder: 'Search projects…', value: ui.q, 'aria-label': 'Search projects' });
-    search.addEventListener('input', () => { ui.q = search.value; router.rerender(); setTimeout(() => { const s = document.querySelector<HTMLInputElement>('.search'); s?.focus(); s?.setSelectionRange(s.value.length, s.value.length); }); });
-    const bar = h('div', { class: 'toolbar' },
-      h('span', { class: 'search-wrap' }, icon('search', 16), search),
-      select(ui.cat, [['', 'All categories'], ...S.portfolio.chapters.map((c): [string, string] => [c.id, `${c.title} (${c.projects.length})`])], (v) => { ui.cat = v; router.rerender(); }),
-      select(ui.status, [['', 'Any status'], ['visible', 'Visible'], ['hidden', 'Hidden'], ['featured', 'In Selected Work']], (v) => { ui.status = v; router.rerender(); }),
-      h('span', { class: 'grow' }),
-      h('div', { class: 'seg', role: 'group', 'aria-label': 'Layout' },
-        btn('Grid view', () => { ui.view = 'grid'; router.rerender(); }, { ico: 'grid', iconOnly: true, kind: ui.view === 'grid' ? 'primary' : 'quiet', small: true }),
-        btn('List view', () => { ui.view = 'list'; router.rerender(); }, { ico: 'list', iconOnly: true, kind: ui.view === 'list' ? 'primary' : 'quiet', small: true })),
-      btn('New project', () => newProject(), { kind: 'primary', ico: 'plus' }));
-    const list = h(ui.view === 'grid' ? 'div' : 'ol', { class: ui.view === 'grid' ? 'pgrid is-grid' : 'rows' });
+    const name = (id: string) => projectName(S.portfolio.projects[id], id).toLowerCase();
+    if (ui.sort === 'name') shown.sort((x, y) => name(x.id).localeCompare(name(y.id)));
+    if (ui.sort === 'images') shown.sort((x, y) => S.portfolio.projects[y.id]!.boards.length - S.portfolio.projects[x.id]!.boards.length);
+    if (ui.sort === 'recent') shown.sort((x, y) => (rec.get(y.id) ?? 0) - (rec.get(x.id) ?? 0));
+    const canSort = !!ui.cat && !q && !ui.status && ui.sort === 'order';
+    const search = h('input', { class: 'input search', type: 'search', placeholder: 'Search name, country, service…', value: ui.q, 'aria-label': 'Search projects' });
+    let tmr = 0;
+    search.addEventListener('input', () => { clearTimeout(tmr); tmr = window.setTimeout(() => { ui.q = search.value; router.rerender(); setTimeout(() => { const s = document.querySelector<HTMLInputElement>('.search'); s?.focus(); s?.setSelectionRange(s.value.length, s.value.length); }); }, 180); });
+    const counts = { visible: all.filter(({ id }) => S.portfolio.projects[id] && !S.portfolio.projects[id]!.hidden).length, hidden: all.filter(({ id }) => S.portfolio.projects[id]?.hidden).length, featured: all.filter(({ id }) => featuredOf(id).length).length };
+    const bar = h('div', { class: 'filters' },
+      h('div', { class: 'toolbar' }, h('span', { class: 'search-wrap search-wide' }, icon('search', 16), search), h('span', { class: 'grow' }),
+        btn('New project', () => newProject(), { kind: 'primary', ico: 'plus' })),
+      h('div', { class: 'toolbar' },
+        select(ui.cat, [['', 'All categories'], ...S.portfolio.chapters.map((c): [string, string] => [c.id, `${c.title} (${c.projects.length})`])], (v) => { ui.cat = v; router.rerender(); }),
+        seg(ui.status, [['', `All ${all.length}`], ['visible', `Visible ${counts.visible}`], ['hidden', `Hidden ${counts.hidden}`], ['featured', `Selected ${counts.featured}`]], (v) => { ui.status = v; router.rerender(); }, 'Status'),
+        h('span', { class: 'grow' }),
+        h('label', { class: 'sort-wrap' }, icon('sort', 16), h('span', { class: 'visually-hidden' }, 'Sort by'), select(ui.sort, [['order', 'Website order'], ['name', 'Name A–Z'], ['images', 'Most images'], ['recent', 'Recently opened']], (v) => { ui.sort = v; router.rerender(); })),
+        seg(ui.view, [['grid', 'Grid view', 'grid'], ['list', 'List view', 'list']], (v) => { ui.view = v; router.rerender(); }, 'Layout')));
+    const list = h(ui.view === 'grid' ? 'div' : 'ol', { class: ui.view === 'grid' ? 'pgrid is-grid' : 'ptable' });
+    if (ui.view === 'list' && shown.length) list.append(h('li', { class: 'ptable-head', 'aria-hidden': 'true' }, h('span'), h('span', null, 'Project'), h('span', null, 'Category'), h('span', null, 'Country'), h('span', null, 'Images'), h('span', null, 'Status'), h('span')));
     for (const { id, c } of shown) {
       const p = S.portfolio.projects[id]!;
       const cover = coverPath(id);
       const feat = featuredOf(id).length > 0;
-      const badges = h('span', { class: 'badges' }, p.hidden ? h('span', { class: 'badge' }, icon('eyeOff', 12), 'Hidden') : null, feat ? h('span', { class: 'badge badge-accent' }, icon('star', 12), 'Selected') : null, (p.videos ?? []).length ? h('span', { class: 'badge' }, icon('video', 12), String(p.videos!.length)) : null);
-      const actions = h('div', { class: 'row-actions' },
-        btn('Edit', () => editProject(id), { ico: 'edit', small: true }),
-        btn('Preview', () => openPreview({ project: id }), { ico: 'eye', iconOnly: true, kind: 'quiet', small: true }),
-        btn(p.hidden ? 'Show on website' : 'Hide from website', () => { if (p.hidden) delete p.hidden; else p.hidden = true; touched(); router.rerender(); }, { ico: p.hidden ? 'eye' : 'eyeOff', iconOnly: true, kind: 'quiet', small: true }),
-        btn('Duplicate', () => duplicateProject(id), { ico: 'copy', iconOnly: true, kind: 'quiet', small: true }),
-        btn('Delete', () => deleteProject(id), { ico: 'trash', iconOnly: true, kind: 'quiet', small: true }));
-      const meta = [ui.cat ? '' : c.title, p.country, `${p.boards.length} image${p.boards.length === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
-      list.append(ui.view === 'grid'
-        ? h('article', { class: `pcard${p.hidden ? ' is-off' : ''}`, 'data-sort': '', tabindex: '0' },
-          h('button', { type: 'button', class: 'pcard-img', onclick: () => editProject(id), 'aria-label': `Edit ${projectName(p, id)}` }, cover ? h('img', { src: thumb(cover), alt: '', loading: 'lazy' }) : icon('image', 28), canSort ? h('span', { class: 'handle on-img', title: 'Drag to reorder' }, icon('drag')) : null),
-          h('div', { class: 'pcard-body' }, h('div', { class: 'pcard-title' }, h('strong', null, projectName(p, id)), badges), h('span', { class: 'muted small' }, meta), actions))
-        : h('li', { class: `row${p.hidden ? ' is-off' : ''}`, 'data-sort': '', tabindex: '0' },
-          canSort ? h('span', { class: 'handle' }, icon('drag')) : null,
-          h('span', { class: 'row-thumb' }, cover ? h('img', { src: thumb(cover), alt: '', loading: 'lazy' }) : null),
-          h('div', { class: 'row-main' }, h('strong', null, projectName(p, id), ' ', badges), h('span', { class: 'muted' }, meta)), actions));
+      const nImg = `${p.boards.length} image${p.boards.length === 1 ? '' : 's'}${(p.videos ?? []).length ? ` · ${p.videos!.length} video${p.videos!.length > 1 ? 's' : ''}` : ''}`;
+      const status = h('span', { class: 'badges' }, p.hidden ? pill('Hidden', 'muted', 'eyeOff') : pill('Visible', 'ok'), feat ? pill('Selected', 'accent', 'star') : null);
+      const eye = btn(p.hidden ? 'Show on website' : 'Hide from website', () => { if (p.hidden) delete p.hidden; else p.hidden = true; touched(); router.rerender(); }, { ico: p.hidden ? 'eyeOff' : 'eye', iconOnly: true, kind: 'quiet', small: true });
+      if (ui.view === 'grid') {
+        list.append(h('article', { class: `pcard${p.hidden ? ' is-hidden' : ''}`, 'data-sort': '', tabindex: '0' },
+          h('button', { type: 'button', class: 'pcard-img', onclick: () => editProject(id), 'aria-label': `Edit ${projectName(p, id)}` },
+            cover ? h('img', { src: thumb(cover), alt: '', loading: 'lazy' }) : icon('image', 28),
+            h('span', { class: 'pcard-flags' }, p.hidden ? h('span', { class: 'flag flag-hidden' }, icon('eyeOff', 12), 'Hidden') : null, feat ? h('span', { class: 'flag flag-star' }, icon('star', 12), 'Selected') : null),
+            canSort ? h('span', { class: 'handle on-img', title: 'Drag to reorder' }, icon('drag')) : null),
+          h('div', { class: 'pcard-body' },
+            h('div', { class: 'pcard-text' }, h('strong', { class: 'pcard-name' }, projectName(p, id)), h('span', { class: 'pcard-meta' }, [ui.cat ? '' : c.title, p.country].filter(Boolean).join(' · ')), h('span', { class: 'pcard-meta faint' }, nImg)),
+            h('div', { class: 'pcard-actions' }, eye, projectMenu(id)))));
+      } else {
+        list.append(h('li', { class: `prow${p.hidden ? ' is-hidden' : ''}`, 'data-sort': '', tabindex: '0' },
+          canSort ? h('span', { class: 'handle' }, icon('drag')) : h('span'),
+          h('button', { type: 'button', class: 'prow-name', onclick: () => editProject(id) }, h('span', { class: 'row-thumb' }, cover ? h('img', { src: thumb(cover), alt: '', loading: 'lazy' }) : icon('image')), h('strong', null, projectName(p, id))),
+          h('span', { class: 'muted' }, c.title), h('span', { class: 'muted' }, p.country ?? '—'), h('span', { class: 'muted tnum' }, nImg), status,
+          h('span', { class: 'prow-actions' }, btn('Edit', () => editProject(id), { ico: 'edit', small: true }), eye, projectMenu(id))));
+      }
     }
     if (canSort) sortable(list, (a, b) => {
       const ch = S.portfolio.chapters.find((x) => x.id === ui.cat)!;
@@ -309,14 +359,14 @@ export const projects: View = {
       const [fromId, toId] = [ids[a]!, ids[b]!];
       move(ch.projects, ch.projects.indexOf(fromId), ch.projects.indexOf(toId));
       touched(); router.rerender();
-    }, { handle: ui.view === 'grid' ? '.handle' : undefined });
+    }, { handle: ui.view === 'grid' ? '.handle' : undefined, item: ui.view === 'grid' ? undefined : ':scope > .prow' });
     root.append(bar,
-      h('p', { class: 'muted small' }, `${shown.length} of ${all.length} projects`, canSort ? ' · drag to reorder' : ui.cat ? '' : ' · choose a category to reorder by dragging'),
-      shown.length ? list : empty('No projects match', 'Change the search or filters, or add a new project.'));
+      h('p', { class: 'muted small' }, `${shown.length} of ${all.length} projects`, canSort ? ' · drag to reorder' : ui.sort !== 'order' ? ' · sorted view (choose “Website order” to reorder)' : ui.cat ? '' : ' · choose a category to reorder by dragging'),
+      shown.length ? list : empty('No projects match', 'Change the search or filters, or add a new project.', btn('Clear filters', () => { ui.q = ''; ui.cat = ''; ui.status = ''; router.rerender(); }, { small: true })));
   },
 };
 
-async function newProject() {
+export async function newProject() {
   let name = '', chapter = ui.cat || S.portfolio.chapters[0]!.id;
   const m = modal('New project', h('div', { class: 'form' },
     field('Client or project name', input('', (v) => { name = v; }, { placeholder: 'e.g. Mzuri Organics' })),
@@ -368,8 +418,9 @@ function syncFeatured(id: string, swap = new Map<string, string>()) {
   }
 }
 
-function editProject(id: string, isNew = false) {
+export function editProject(id: string, isNew = false) {
   const p = S.portfolio.projects[id]!;
+  recent.add(id);
   const body = h('div', { class: 'form' });
   // ---- Details
   const details = h('section', { class: 'panel' }, h('h3', { class: 'sub' }, 'Details'),
@@ -472,7 +523,8 @@ function editProject(id: string, isNew = false) {
       field('Brand colour', input(c.brand, (v) => { p.color = { ...(p.color ?? c), brand: v, source: 'manual' }; touched(); }, { type: 'color' })),
       field('Background tint', input(c.bg, (v) => { p.color = { ...(p.color ?? c), bg: v, source: 'manual' }; touched(); }, { type: 'color' })),
       h('div', { class: 'swatch', style: `background:${c.bg};color:${c.brand}` }, 'Aa')));
-  body.append(details, imgs, vids, feat, col);
+  const jump = h('nav', { class: 'jump', 'aria-label': 'Jump to' }, ...([['Details', details], ['Images', imgs], ['Videos', vids], ['Selected Work', feat], ['Colour', col]] as [string, HTMLElement][]).map(([l, el]) => h('button', { type: 'button', class: 'jump-link', onclick: () => el.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, l)));
+  body.append(jump, details, imgs, vids, feat, col);
   drawerWithGuard(isNew ? 'New project' : `Edit — ${projectName(p, id)}`, body, [btn('Preview', () => openPreview({ project: id }), { ico: 'eye' })]);
 }
 function pickFiles(multiple: boolean, done: (f: File[]) => void) {
@@ -566,7 +618,7 @@ async function deleteCategory(id: string) {
 // SELECTED WORK
 // ================================================================================================
 export const selected: View = {
-  title: 'Selected Work', lede: 'The two showcases at the top of the portfolio: which projects, which images, in what order.',
+  title: 'Selected Work', lede: 'The two showcases at the top of the portfolio: which projects, which images, in what order.', width: 'wide',
   render(root) {
     const sw = S.site.showcases, first = (sw[0] ??= { key: 'brand', chapters: [] });
     const en = S.site.ui.en.selected as Record<string, string>, fr = S.site.ui.fr.selected as Record<string, string>;
@@ -578,28 +630,40 @@ export const selected: View = {
         bilingual('Showcase 02 title', en.show2 ?? '', fr.show2 ?? '', (lg, v) => { ((lg === 'en' ? en : fr)).show2 = v; touched(); }))));
     const groups = (S.portfolio.featured ??= []);
     for (const g of groups) {
-      const items = h('ol', { class: 'thumbs-row is-grid' });
-      g.items.forEach((it) => {
+      const items = h('ol', { class: 'fgrid is-grid' });
+      g.items.forEach((it, n) => {
         const p = S.portfolio.projects[it.project];
         if (!p) return;
         const cover = it.cover ?? it.boards[0];
-        items.append(h('li', { class: `ftile${it.hidden || p.hidden ? ' is-off' : ''}`, 'data-sort': '', tabindex: '0' },
-          h('button', { type: 'button', class: 'ftile-img', onclick: () => featuredItemEditor(g, it, () => router.rerender()), 'aria-label': `Choose images for ${projectName(p, it.project)}` }, cover ? h('img', { src: thumb(boardPath(p.folder, cover)), alt: '' }) : icon('video')),
-          h('span', { class: 'ftile-name' }, projectName(p, it.project)),
-          h('span', { class: 'muted small' }, p.hidden ? 'Project hidden' : it.hidden ? 'Hidden here' : `${it.boards.length} image${it.boards.length === 1 ? '' : 's'}`),
-          h('div', { class: 'row-actions' },
-            btn(it.hidden ? 'Show' : 'Hide', () => { if (it.hidden) delete it.hidden; else it.hidden = true; touched(); router.rerender(); }, { ico: it.hidden ? 'eye' : 'eyeOff', iconOnly: true, small: true, kind: 'quiet' }),
-            btn('Remove', () => { g.items = g.items.filter((x) => x !== it); touched(); router.rerender(); }, { ico: 'x', iconOnly: true, small: true, kind: 'quiet' }))));
+        const off = it.hidden || p.hidden;
+        items.append(h('li', { class: `ftile${off ? ' is-hidden' : ''}`, 'data-sort': '', tabindex: '0', 'aria-label': `${projectName(p, it.project)} — Alt+arrow keys to reorder` },
+          h('button', { type: 'button', class: 'ftile-img', onclick: () => featuredItemEditor(g, it, () => router.rerender()), 'aria-label': `Choose images for ${projectName(p, it.project)}` },
+            cover ? h('img', { src: thumb(boardPath(p.folder, cover)), alt: '', loading: 'lazy' }) : icon('video'),
+            h('span', { class: 'ftile-num tnum' }, String(n + 1)),
+            off ? h('span', { class: 'pcard-flags' }, h('span', { class: 'flag flag-hidden' }, icon('eyeOff', 12), p.hidden ? 'Project hidden' : 'Hidden here')) : null),
+          h('div', { class: 'ftile-body' },
+            h('div', { class: 'pcard-text' }, h('strong', { class: 'pcard-name' }, projectName(p, it.project)), h('span', { class: 'pcard-meta faint' }, `${it.boards.length} image${it.boards.length === 1 ? '' : 's'}${(it.videos ?? []).length ? ` · ${it.videos!.length} video` : ''}`)),
+            h('div', { class: 'pcard-actions' },
+              btn(it.hidden ? 'Show in showcase' : 'Hide in showcase', () => { if (it.hidden) delete it.hidden; else it.hidden = true; touched(); router.rerender(); }, { ico: it.hidden ? 'eyeOff' : 'eye', iconOnly: true, small: true, kind: 'quiet' }),
+              menu([
+                { label: 'Choose images & cover', ico: 'image', run: () => featuredItemEditor(g, it, () => router.rerender()) },
+                { label: 'Edit project', ico: 'edit', run: () => editProject(it.project) },
+                { label: 'Move earlier', ico: 'up', run: () => { move(g.items, n, n - 1); touched(); router.rerender(); }, disabled: n === 0 },
+                { label: 'Move later', ico: 'down', run: () => { move(g.items, n, n + 1); touched(); router.rerender(); }, disabled: n === g.items.length - 1 },
+                '-',
+                { label: 'Remove from this group', ico: 'x', danger: true, run: () => { g.items = g.items.filter((x) => x !== it); touched(); router.rerender(); } },
+              ] as MenuItem[], { label: `More actions for ${projectName(p, it.project)}` })))));
       });
       sortable(items, (a, b) => { move(g.items, a, b); touched(); router.rerender(); });
-      root.append(h('section', { class: `panel${g.hidden ? ' is-off' : ''}` },
-        h('div', { class: 'panel-head' }, h('h3', { class: 'sub' }, g.title), h('span', { class: 'muted small' }, `${g.items.length}/${MAX_FEATURED}`), h('span', { class: 'grow' }),
-          toggle(!g.hidden, 'Shown', (on) => { if (on) delete g.hidden; else g.hidden = true; touched(); router.rerender(); }),
+      if (g.items.length < MAX_FEATURED) items.append(h('li', { class: 'ftile-add' }, h('button', { type: 'button', onclick: () => addToGroup(g) }, icon('plus', 20), h('span', null, 'Add project'))));
+      root.append(h('section', { class: `panel fgroup${g.hidden ? ' is-hidden' : ''}` },
+        h('div', { class: 'panel-head' }, h('h3', { class: 'sub' }, g.title), g.hidden ? pill('Hidden on website', 'muted', 'eyeOff') : pill('Visible', 'ok'), h('span', { class: 'muted small tnum' }, `${g.items.length}/${MAX_FEATURED} projects`), h('span', { class: 'grow' }),
+          toggle(!g.hidden, 'Show group', (on) => { if (on) delete g.hidden; else g.hidden = true; touched(); router.rerender(); }),
           btn('Rename', () => {
             const m = modal('Group name', bilingual('Name', g.title, S.site.i18n.groupFr[g.id] ?? '', (lg, v) => { if (lg === 'en') g.title = v; else if (v.trim()) S.site.i18n.groupFr[g.id] = v; else delete S.site.i18n.groupFr[g.id]; touched(); }), [btn('Done', () => { m.close(); router.rerender(); }, { kind: 'primary' })]);
-          }, { ico: 'edit', small: true }),
-          btn('Add project', () => addToGroup(g), { ico: 'plus', small: true, kind: 'primary', disabled: g.items.length >= MAX_FEATURED })),
-        g.items.length ? items : h('p', { class: 'muted' }, 'No projects yet.')));
+          }, { ico: 'edit', small: true })),
+        g.items.length ? h('p', { class: 'muted small' }, 'Drag to reorder · click an image to choose which images and cover are shown') : null,
+        items));
     }
   },
 };
@@ -629,7 +693,7 @@ function addToGroup(g: Group) {
 // ================================================================================================
 // MEDIA LIBRARY
 // ================================================================================================
-const mui = { q: '', filter: '', keep: false };
+const mui = { q: '', filter: '', keep: false, sel: '' };
 type MFile = { path: string; size: number; kind: 'project' | 'library' | 'website'; owner: string; pending: boolean };
 function mediaFiles(): MFile[] {
   const owners = new Map(Object.entries(S.portfolio.projects).map(([id, p]) => [p.folder, projectName(p, id)]));
@@ -646,7 +710,7 @@ function mediaFiles(): MFile[] {
   return out;
 }
 export const media: View = {
-  title: 'Media Library', lede: 'Every image in the repository, where it is used, and uploads for website sections.',
+  title: 'Media Library', lede: 'Every image in the repository, where it is used, and uploads for website sections.', width: 'wide',
   render(root) {
     const used = usage();
     const all = mediaFiles();
@@ -658,49 +722,62 @@ export const media: View = {
       return !q || f.path.toLowerCase().includes(q) || f.owner.toLowerCase().includes(q);
     }).sort((a, b) => Number(b.pending) - Number(a.pending) || Number(used.has(b.path)) - Number(used.has(a.path)) || a.owner.localeCompare(b.owner) || a.path.localeCompare(b.path));
     const unused = all.filter((f) => !used.has(f.path) && !S.toDelete.has(f.path));
-    const search = h('input', { class: 'input search', type: 'search', placeholder: 'Search by file or project…', value: mui.q, 'aria-label': 'Search media' });
-    search.addEventListener('change', () => { mui.q = search.value; router.rerender(); });
+    const search = h('input', { class: 'input search', type: 'search', placeholder: 'Search file or project…', value: mui.q, 'aria-label': 'Search media' });
+    let tmr = 0;
+    search.addEventListener('input', () => { clearTimeout(tmr); tmr = window.setTimeout(() => { mui.q = search.value; router.rerender(); setTimeout(() => { const s = document.querySelector<HTMLInputElement>('.search'); s?.focus(); s?.setSelectionRange(s.value.length, s.value.length); }); }, 220); });
+    const n = (k: string) => all.filter((f) => f.kind === k).length;
+    const aside = h('aside', { class: 'media-aside', 'aria-label': 'Selected image' });
+    const tiles = new Map<string, HTMLElement>();
+    const choose = (f: MFile | undefined) => {
+      mui.sel = f?.path ?? '';
+      tiles.forEach((t, k) => { t.classList.toggle('is-on', k === mui.sel); t.setAttribute('aria-pressed', String(k === mui.sel)); });
+      aside.replaceChildren(f ? mediaDetail(f) : h('div', { class: 'media-aside-empty' }, h('span', { class: 'empty-ico' }, icon('image', 22)), h('strong', null, 'No image selected'), h('p', { class: 'muted small' }, 'Select an image to see its size, where it is used, and to replace or delete it.')));
+    };
+    const grid = list.length ? h('div', { class: 'media-grid' }, ...list.slice(0, 400).map((f) => {
+      const t = h('button', { type: 'button', class: `tile${S.toDelete.has(f.path) ? ' is-off' : ''}`, 'aria-pressed': 'false', onclick: () => { choose(f); if (matchMedia('(max-width: 1100px)').matches) aside.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+        h('span', { class: 'tile-img' }, h('img', { src: thumb(f.path), alt: '', loading: 'lazy' })),
+        h('span', { class: 'tile-name' }, f.path.split('/').pop()!),
+        h('span', { class: 'tile-meta' }, f.owner),
+        f.pending ? h('span', { class: 'tile-tag' }, 'New') : S.toDelete.has(f.path) ? h('span', { class: 'tile-tag warn' }, 'Removing') : !used.has(f.path) ? h('span', { class: 'tile-tag muted' }, 'Unused') : null);
+      tiles.set(f.path, t);
+      return t;
+    })) : empty('No files', 'Nothing matches this search.');
     root.append(
+      h('div', { class: 'upload-row' }, dropZone('Drop images here to upload them to the library', async (fs) => { await uploadMedia(fs, mui.keep); router.rerender(); }),
+        toggle(mui.keep, 'Also keep the original file (stored unmodified in media-originals/, not published on the site)', (on) => { mui.keep = on; })),
       h('div', { class: 'toolbar' }, h('span', { class: 'search-wrap' }, icon('search', 16), search),
-        select(mui.filter, [['', `All (${all.length})`], ['used', 'In use'], ['unused', `Unused (${unused.length})`], ['project', 'Project images'], ['library', 'Library uploads'], ['website', 'Website files']], (v) => { mui.filter = v; router.rerender(); }),
+        seg(mui.filter, [['', `All ${all.length}`], ['project', `Projects ${n('project')}`], ['library', `Library ${n('library')}`], ['website', `Website ${n('website')}`], ['used', 'In use'], ['unused', `Unused ${unused.length}`]], (v) => { mui.filter = v; router.rerender(); }, 'Filter'),
         h('span', { class: 'grow' }),
         unused.some((f) => f.kind === 'library') ? btn('Remove unused uploads', async () => {
           const lib = unused.filter((f) => f.kind === 'library');
           if (!(await confirmBox(`Remove ${lib.length} unused library image${lib.length > 1 ? 's' : ''}?`, 'They are not used anywhere. They are deleted from GitHub after the next publish is live (Version History can still recover them).', { action: 'Remove', danger: true }))) return;
           lib.forEach((f) => dropFile(f.path)); touched(); router.rerender();
         }, { ico: 'trash', kind: 'quiet' }) : null),
-      h('div', { class: 'upload-row' }, dropZone('Upload images to the library (drop or click)', async (fs) => { await uploadMedia(fs, mui.keep); router.rerender(); }),
-        toggle(mui.keep, 'Also keep the original file (stored unmodified in media-originals/, not published on the site)', (on) => { mui.keep = on; })),
       h('p', { class: 'muted small' }, `${list.length} file${list.length === 1 ? '' : 's'} · uploads are converted to WebP (max 2400 px); the website also generates responsive sizes when it builds.`),
-      list.length ? h('div', { class: 'media-grid' }, ...list.slice(0, 400).map((f) => h('button', { type: 'button', class: `tile${S.toDelete.has(f.path) ? ' is-off' : ''}`, onclick: () => mediaDetail(f) },
-        h('img', { src: thumb(f.path), alt: '', loading: 'lazy' }),
-        h('span', { class: 'tile-name' }, f.path.split('/').pop()!),
-        h('span', { class: 'tile-meta' }, f.owner),
-        f.pending ? h('span', { class: 'tile-tag' }, 'New') : S.toDelete.has(f.path) ? h('span', { class: 'tile-tag warn' }, 'Removing') : !used.has(f.path) ? h('span', { class: 'tile-tag muted' }, 'Unused') : null)))
-        : empty('No files', 'Nothing matches this search.'),
-      list.length > 400 ? h('p', { class: 'muted small' }, `Showing 400 of ${list.length} — narrow the search.`) : null);
+      h('div', { class: 'media-layout' }, h('div', { class: 'stack' }, grid, list.length > 400 ? h('p', { class: 'muted small' }, `Showing 400 of ${list.length} — narrow the search.`) : null), aside));
+    choose(list.find((f) => f.path === mui.sel));
   },
 };
 function mediaDetail(f: MFile) {
   const used = usage().get(f.path) ?? [];
   const dims = h('span', null, '…');
-  const img = h('img', { src: thumb(f.path, true), alt: '', class: 'detail-img', onload: () => { dims.textContent = `${img.naturalWidth} × ${img.naturalHeight}px (preview size)`; } });
-  const body = h('div', { class: 'stack' }, img,
+  const img = h('img', { src: thumb(f.path, true), alt: '', class: 'detail-img', onload: () => { dims.textContent = `${img.naturalWidth} × ${img.naturalHeight}px (preview)`; } });
+  return h('div', { class: 'stack media-detail' }, img,
+    h('div', null, h('strong', { class: 'detail-name' }, f.path.split('/').pop()!), h('div', { class: 'badges' }, f.pending ? pill('New · unpublished', 'info') : null, S.toDelete.has(f.path) ? pill('Removed after next publish', 'warn') : used.length ? pill(`Used in ${used.length} place${used.length > 1 ? 's' : ''}`, 'ok') : pill('Unused', 'muted'))),
     h('dl', { class: 'meta-list' },
-      h('dt', null, 'File'), h('dd', null, h('code', null, f.path)),
       h('dt', null, 'Size'), h('dd', null, f.size ? fmtBytes(f.size) : '—'), h('dt', null, 'Dimensions'), h('dd', null, dims),
-      h('dt', null, 'Belongs to'), h('dd', null, f.owner)),
-    h('h3', { class: 'sub' }, used.length ? `Used in ${used.length} place${used.length > 1 ? 's' : ''}` : 'Not used anywhere'),
-    used.length ? h('ul', { class: 'plain' }, ...used.map((u) => h('li', null, u))) : h('p', { class: 'muted' }, 'Safe to delete.'));
-  const d = drawer(f.path.split('/').pop()!, body, [
-    f.pending ? null : h('a', { class: 'btn btn-quiet', href: rawUrl(f.path), target: '_blank', rel: 'noopener' }, icon('external'), h('span', null, 'Open original')),
-    used.length ? btn('Replace', () => pickFiles(false, async ([file]) => { if (file) { await replaceFile(f.path, file); d.close(); router.rerender(); } }), { ico: 'refresh' }) : null,
-    btn('Delete', async () => {
-      if (used.length) { toast('This image is in use — remove or replace it where it is used first.', 'err'); return; }
-      if (!(await confirmBox('Delete this file?', 'It is not used anywhere. It is removed from GitHub after the next publish is live.', { action: 'Delete', danger: true }))) return;
-      dropFile(f.path); touched(); d.close(); router.rerender();
-    }, { ico: 'trash', kind: 'danger', disabled: used.length > 0 }),
-  ]);
+      h('dt', null, 'Belongs to'), h('dd', null, f.owner), h('dt', null, 'Path'), h('dd', null, h('code', null, f.path))),
+    h('div', { class: 'stack' }, h('span', { class: 'label' }, 'Where it is used'),
+      used.length ? h('ul', { class: 'plain usage' }, ...used.map((u) => h('li', null, icon('link', 14), u))) : h('p', { class: 'muted small' }, 'Not used anywhere — safe to delete.')),
+    h('div', { class: 'inline' },
+      used.length ? btn('Replace everywhere', () => pickFiles(false, async ([file]) => { if (file) { await replaceFile(f.path, file); router.rerender(); } }), { ico: 'refresh', small: true }) : null,
+      f.pending ? null : h('a', { class: 'btn btn-quiet btn-sm', href: rawUrl(f.path), target: '_blank', rel: 'noopener' }, icon('external', 16), h('span', null, 'Open original')),
+      h('span', { class: 'grow' }),
+      btn('Delete', async () => {
+        if (used.length) { toast('This image is in use — remove or replace it where it is used first.', 'err'); return; }
+        if (!(await confirmBox('Delete this file?', 'It is not used anywhere. It is removed from GitHub after the next publish is live.', { action: 'Delete', danger: true }))) return;
+        dropFile(f.path); touched(); mui.sel = ''; router.rerender();
+      }, { ico: 'trash', kind: 'quiet', small: true, disabled: used.length > 0 || S.toDelete.has(f.path), title: used.length ? 'In use — replace or remove it where it is used first' : undefined })));
 }
 // Replace a used image everywhere: the new file gets a new name (nothing published is overwritten)
 async function replaceFile(path: string, file: File) {
@@ -729,7 +806,8 @@ async function replaceFile(path: string, file: File) {
       S.uploads.set(ogPath(nn), u);
       S.site.seo.ogImage = nn;
     }
-    if (!path.startsWith(`${P.public}/`)) dropFile(path); // public files (the original og.jpg) are kept touched(); toast('Image replaced everywhere it was used.', 'ok');
+    if (!path.startsWith(`${P.public}/`)) dropFile(path); // public files (the original og.jpg) are kept
+    touched(); toast('Image replaced everywhere it was used.', 'ok');
   } catch (e) { toast((e as Error).message, 'err'); }
 }
 export { replaceFile, uploadMedia };

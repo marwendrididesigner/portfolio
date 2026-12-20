@@ -14,7 +14,7 @@ const anchors = () => [
   ...S.portfolio.chapters.map((c): [string, string] => [`#work-${c.id}`, `Category: ${c.title}`]),
 ] as [string, string][];
 export const navigation: View = {
-  title: 'Navigation', lede: 'The header menu (desktop and mobile) and its links.',
+  title: 'Navigation', width: 'narrow', lede: 'The header menu (desktop and mobile) and its links.',
   render(root) {
     const nav = S.site.navigation;
     const list = h('ol', { class: 'rows' });
@@ -51,7 +51,7 @@ export const navigation: View = {
 const tui = { q: '', missing: false, tab: 'interface' };
 const GROUP_NAMES: Record<string, string> = { meta: 'SEO', header: 'Header', hero: 'Hero', proof: 'Key figures', catnav: 'Category bar', selected: 'Selected Work', work: 'Portfolio & viewer', credentials: 'Credentials', contact: 'Contact & footer', whatsapp: 'WhatsApp button' };
 export const translations: View = {
-  title: 'Translations', lede: 'English and French text for the whole interface. Empty French text falls back to English.',
+  title: 'Translations', width: 'narrow', lede: 'English and French text for the whole interface. Empty French text falls back to English.',
   render(root) {
     const tabs = h('div', { class: 'tabs', role: 'tablist' }, ...[['interface', 'Interface text'], ['content', 'Content text'], ['services', 'Services'], ['countries', 'Countries'], ['titles', 'Project titles']].map(([id, label]) =>
       h('button', { type: 'button', role: 'tab', class: 'tab', 'aria-selected': String(tui.tab === id), onclick: () => { tui.tab = id!; router.rerender(); } }, label)));
@@ -116,7 +116,7 @@ export const translations: View = {
 // APPEARANCE
 // ================================================================================================
 export const appearance: View = {
-  title: 'Appearance', lede: 'A few carefully chosen design settings. Leave them as designed unless you mean to change the look.',
+  title: 'Appearance', width: 'narrow', lede: 'A few carefully chosen design settings. Leave them as designed unless you mean to change the look.',
   render(root) {
     const a = (S.site.appearance ??= {});
     const groups = [...new Set(TOKENS.map((x) => x.group))];
@@ -124,12 +124,15 @@ export const appearance: View = {
       const panel = h('section', { class: 'panel' }, h('h3', { class: 'sub' }, g));
       for (const tk of TOKENS.filter((x) => x.group === g)) {
         const cur = a[tk.key] ?? tk.value;
-        const setV = (v: string) => { if (!v || v === tk.value) delete a[tk.key]; else a[tk.key] = v; touched(); };
-        const control = tk.kind === 'color' ? h('span', { class: 'color-field' }, input(cur, setV, { type: 'color' }), h('code', null, cur))
+        const slot = h('span');
+        const drawReset = () => slot.replaceChildren(a[tk.key] ? btn('Reset', () => { delete a[tk.key]; touched(); router.rerender(); }, { small: true, kind: 'quiet', ico: 'refresh' }) : h('span', { class: 'muted small' }, 'Default'));
+        const setV = (v: string) => { if (!v || v === tk.value) delete a[tk.key]; else a[tk.key] = v; touched(); drawReset(); if (code) code.textContent = v; };
+        let code: HTMLElement | null = null;
+        const control = tk.kind === 'color' ? h('span', { class: 'color-field' }, input(cur, setV, { type: 'color' }), (code = h('code', null, cur)))
           : tk.kind === 'font' ? select(cur, Object.keys(FONTS).map((f) => [f, f]), setV)
           : input(cur, setV, { placeholder: tk.value });
-        panel.append(h('div', { class: 'token-row' }, h('div', { class: 'row-main' }, h('strong', null, tk.label), h('span', { class: 'muted small' }, tk.hint ?? `Default: ${tk.value}`)), control,
-          a[tk.key] ? btn('Reset', () => { delete a[tk.key]; touched(); router.rerender(); }, { small: true, kind: 'quiet', ico: 'refresh' }) : h('span', { class: 'muted small' }, 'Default')));
+        drawReset();
+        panel.append(h('div', { class: 'token-row' }, h('div', { class: 'row-main' }, h('strong', null, tk.label), h('span', { class: 'muted small' }, tk.hint ?? `Default: ${tk.value}`)), control, slot));
       }
       root.append(panel);
     }
@@ -142,7 +145,7 @@ export const appearance: View = {
 // SEO
 // ================================================================================================
 export const seo: View = {
-  title: 'SEO', lede: 'How the website appears in search results and when shared on social media.',
+  title: 'SEO', width: 'narrow', lede: 'How the website appears in search results and when shared on social media.',
   render(root) {
     const m = { en: S.site.ui.en.meta as Record<string, string>, fr: S.site.ui.fr.meta as Record<string, string> };
     const snippet = (lang: 'en' | 'fr') => h('div', { class: 'serp' }, h('span', { class: 'serp-url' }, `${new URL(LIVE).host}${new URL(LIVE).pathname}${lang}/`), h('span', { class: 'serp-title' }, m[lang].title || m.en.title), h('span', { class: 'serp-desc' }, m[lang].description || m.en.description));
@@ -172,7 +175,7 @@ export const seo: View = {
 // GENERAL SETTINGS
 // ================================================================================================
 export const settings: View = {
-  title: 'General Settings', lede: 'Profile, contact details and integrations used across the website.',
+  title: 'General Settings', width: 'narrow', lede: 'Profile, contact details and integrations used across the website.',
   render(root) {
     const pr = S.site.person;
     const f = (label: string, k: string, hint?: string, type = 'text') => field(label, input(pr[k] ?? '', (v) => { pr[k] = v.trim(); touched(); }, { type }), hint);
