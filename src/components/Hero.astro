@@ -25,7 +25,7 @@ import { ribbon } from '../data/ribbon';
       <li>{c.location}</li>
     </ul>
     <p class="years">{person.experience} {t.years}</p>
-    <h1 id="hero-title" class="display name">Marwen<br />Dridi</h1>
+    <h1 id="hero-title" class="display name">{person.name.split(' ')[0]}<br />{person.name.split(' ').slice(1).join(' ')}</h1>
     <p class="role">{c.role}</p>
     <p class="statement">{c.hero.statement.map((s) => <span>{s}</span>)}</p>
     <p class="support">{c.hero.support}</p>

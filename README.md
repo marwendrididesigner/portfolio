@@ -111,3 +111,20 @@ Regenerate with `scripts/hero-artwork/fit_ribbon.py` and `build_artwork.py` (Pyt
 | Paper | `#FBFBFB` | Project pages |
 
 Typeface: **Argentum Sans** (SIL OFL 1.1, `@fontsource/argentum-sans`) — the font embedded in the PDF. Weights 400 and 800.
+
+## Portfolio Studio (`/admin/`)
+
+Private content manager for the whole site (static page, no server, no database). Sign in with a
+fine-grained GitHub token for this repository (Contents: Read and write; Actions: Read optional, for
+deployment status). The token stays in the browser and is only sent to api.github.com.
+
+- Content lives in `src/data/site.json` (all website text, EN/FR, sections, menu, SEO, appearance,
+  analytics ID) and `src/data/portfolio.json` (projects, categories, Selected Work). Images: project
+  folders in `src/assets/portfolio/`, section images in `src/assets/media/`.
+- Edits form a draft (Save = kept in this browser, IndexedDB). Publish = one fast-forward commit on
+  `main`, which triggers the normal GitHub Pages deployment. Removed files are deleted after the new
+  site is live, in a separate commit that skips CI.
+- Version History restores any earlier content version into the draft (images it used come back
+  from git history); nothing goes live until you publish.
+- Code: `src/admin/*.ts` + `src/admin/studio.css`. The previous manager remains at `/admin-classic/`.
+- GA4 tracking is loaded only when a Measurement ID is set (General Settings / Analytics).

@@ -11,28 +11,40 @@ import BackToTop from '../../components/BackToTop.astro';
 import Motion from '../../components/Motion.astro';
 import CategoryNav from '../../components/CategoryNav.astro';
 import WhatsApp from '../../components/WhatsApp.astro';
+import TextSection, { type TextSectionData } from '../../components/TextSection.astro';
+import { content } from '../../data/site';
 import { langs, type Lang } from '../../i18n/ui';
 
 // One page, rendered once per language (/en/, /fr/). Components read the language from the URL;
-// all of them share the same portfolio data and images.
+// all of them share the same portfolio data and images. Section order and visibility come from
+// site.json › sections (Portfolio Studio › Website Sections).
 export function getStaticPaths() {
   return langs.map((lang) => ({ params: { lang } }));
 }
 const lang = Astro.params.lang as Lang;
+type Section = { id: string; type: string; hidden?: boolean };
+const sections = (content.sections as Section[]).filter((s) => !s.hidden);
 ---
 <Layout lang={lang}>
   <Header />
   <main>
-    <Hero />
-    <StatisticsGrid />
-    <!-- The category bar stays stuck only while browsing these two sections -->
-    <div class="browse">
-      <CategoryNav />
-      <SelectedWork />
-      <Work />
-    </div>
-    <Credentials />
-    <Contact />
+    {sections.map((s) =>
+      s.type === 'hero' ? <Hero />
+      : s.type === 'stats' ? <StatisticsGrid />
+      : s.type === 'work' ? (
+        <Fragment>
+        <!-- The category bar stays stuck only while browsing these two sections -->
+        <div class="browse">
+          <CategoryNav />
+          <SelectedWork />
+          <Work />
+        </div>
+        </Fragment>
+      )
+      : s.type === 'credentials' ? <Credentials />
+      : s.type === 'contact' ? <Contact />
+      : s.type === 'text' ? <TextSection section={s as unknown as TextSectionData} />
+      : null)}
   </main>
   <WhatsApp />
   <BackToTop />

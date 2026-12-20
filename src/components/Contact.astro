@@ -27,13 +27,13 @@ const quickMessage = `${person.whatsapp}?text=${encodeURIComponent(c.whatsappMes
 
       <ul class="channels grid-12">
         <li>
-          <span class="k">WhatsApp</span>
+          <span class="k">{t.whatsappLabel}</span>
           <a class="u-link" href={person.whatsapp} target="_blank" rel="noopener noreferrer">
             {person.phoneDisplay}<span class="visually-hidden">{t.opensWhatsApp}</span>
           </a>
         </li>
         <li>
-          <span class="k">Portfolio</span>
+          <span class="k">{t.portfolioLabel}</span>
           <a class="u-link" href={person.portfolioPdf} target="_blank" rel="noopener">
             {t.pdf} <span aria-hidden="true">↗</span><span class="visually-hidden">{t.pdfHint}</span>
           </a>
@@ -56,8 +56,8 @@ const quickMessage = `${person.whatsapp}?text=${encodeURIComponent(c.whatsappMes
         <p class="foot-id">© {year} {person.name} · {c.role}</p>
         <ul class="foot-links">
           <li><a class="u-link" href={`mailto:${person.email}`}>{t.email}</a></li>
-          <li><a class="u-link" href={person.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp<span class="visually-hidden">{t.opensWhatsApp}</span></a></li>
-          <li><a class="u-link" href={person.portfolioPdf} target="_blank" rel="noopener">PDF<span class="visually-hidden">{t.pdfHint}</span></a></li>
+          <li><a class="u-link" href={person.whatsapp} target="_blank" rel="noopener noreferrer">{t.whatsappLabel}<span class="visually-hidden">{t.opensWhatsApp}</span></a></li>
+          <li><a class="u-link" href={person.portfolioPdf} target="_blank" rel="noopener">{t.pdfShort}<span class="visually-hidden">{t.pdfHint}</span></a></li>
         </ul>
         <ul class="foot-langs" aria-label={ui[lang].header.language}>
           {langs.map((l) => (

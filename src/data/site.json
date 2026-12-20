@@ -1,0 +1,716 @@
+{
+  "$comment": "Website content edited by Portfolio Studio (/admin/). English is the source; French falls back to English where missing. {placeholders} are filled by the site.",
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero"
+    },
+    {
+      "id": "stats",
+      "type": "stats"
+    },
+    {
+      "id": "work",
+      "type": "work"
+    },
+    {
+      "id": "credentials",
+      "type": "credentials"
+    },
+    {
+      "id": "contact",
+      "type": "contact"
+    }
+  ],
+  "navigation": [
+    {
+      "id": "work",
+      "target": "#selected-work",
+      "label": {
+        "en": "Work",
+        "fr": "Projets"
+      }
+    },
+    {
+      "id": "credentials",
+      "target": "#credentials",
+      "label": {
+        "en": "Credentials",
+        "fr": "Compétences"
+      }
+    },
+    {
+      "id": "contact",
+      "target": "#contact",
+      "label": {
+        "en": "Contact",
+        "fr": "Contact"
+      }
+    }
+  ],
+  "person": {
+    "name": "Marwen Dridi",
+    "experience": "8+",
+    "email": "marwendridi431@gmail.com",
+    "phoneDisplay": "+216 90 130 645",
+    "whatsapp": "https://wa.me/21690130645",
+    "portfolioPdf": "https://drive.google.com/file/d/1jRl5cFLPCZ_LX-N8IH4f5x87k8VcqsdH/view?usp=sharing"
+  },
+  "metrics": [
+    "8",
+    "100",
+    "65",
+    "15"
+  ],
+  "tools": [
+    {
+      "group": 0,
+      "items": [
+        "Adobe Photoshop",
+        "Adobe Illustrator",
+        "Adobe InDesign",
+        "Adobe After Effects",
+        "Adobe Premiere Pro",
+        "Adobe Lightroom",
+        "Adobe Audition",
+        "Figma",
+        "Microsoft PowerPoint"
+      ]
+    },
+    {
+      "group": 1,
+      "items": [
+        "ChatGPT",
+        "Claude",
+        "Gemini",
+        "GPT Image 2",
+        "Nano Banana Pro",
+        "Midjourney",
+        "Adobe Firefly"
+      ]
+    },
+    {
+      "group": 2,
+      "items": [
+        "Google Flow",
+        "Veo",
+        "Runway",
+        "Kling AI",
+        "Higgsfield",
+        "Sora"
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Generative AI for Everyone",
+      "issuer": "DeepLearning.AI",
+      "date": "Jan 2026",
+      "iso": "2026-01"
+    },
+    {
+      "name": "Google AI Essentials",
+      "issuer": "Google",
+      "date": "Feb 2025",
+      "iso": "2025-02"
+    },
+    {
+      "name": "Adobe Certified Professional in Print & Digital Media Publication Using Adobe InDesign",
+      "issuer": "Adobe / Certiport",
+      "date": "Jun 2023",
+      "iso": "2023-06"
+    },
+    {
+      "name": "Adobe Certified Professional in Graphic Design & Illustration Using Adobe Illustrator",
+      "issuer": "Adobe / Certiport",
+      "date": "Apr 2022",
+      "iso": "2022-04"
+    },
+    {
+      "name": "Microsoft Office Specialist: PowerPoint Associate (Microsoft 365 Apps)",
+      "issuer": "Microsoft",
+      "date": "Apr 2021",
+      "iso": "2021-04"
+    }
+  ],
+  "copy": {
+    "en": {
+      "role": "Senior Graphic Designer",
+      "location": "Tunis, Tunisia",
+      "whatsappMessage": "Hello Marwen, I saw your portfolio and would like to discuss a design project.",
+      "hero": {
+        "statement": [
+          "Brand Identity.",
+          "Editorial Design.",
+          "Digital Communication."
+        ],
+        "support": "8+ years designing brand identities, visual guidelines, presentations, and marketing materials for startups, agencies, and organizations across international markets."
+      },
+      "metrics": [
+        "Years of experience",
+        "Projects completed",
+        "Clients",
+        "Countries served"
+      ],
+      "toolGroups": [
+        "Design software",
+        "AI · Image & text",
+        "AI · Video & motion"
+      ],
+      "languages": [
+        {
+          "name": "Arabic",
+          "level": "Native / bilingual"
+        },
+        {
+          "name": "English",
+          "level": "Conversational"
+        },
+        {
+          "name": "French",
+          "level": "Conversational"
+        }
+      ],
+      "contact": {
+        "heading": "Have a design project in mind?",
+        "text": "Available for freelance projects and collaborations in brand identity, presentation design, editorial publications, and digital communication."
+      }
+    },
+    "fr": {
+      "role": "Graphiste senior",
+      "location": "Tunis, Tunisie",
+      "whatsappMessage": "Bonjour Marwen, j’ai consulté votre portfolio et j’aimerais discuter d’un projet de design.",
+      "hero": {
+        "statement": [
+          "Identité de marque.",
+          "Design éditorial.",
+          "Communication digitale."
+        ],
+        "support": "Plus de 8 ans d’expérience dans la création d’identités de marque, de chartes graphiques, de présentations et de supports marketing pour des startups, des agences et des organisations sur les marchés internationaux."
+      },
+      "metrics": [
+        "Années d’expérience",
+        "Projets réalisés",
+        "Clients",
+        "Pays couverts"
+      ],
+      "toolGroups": [
+        "Logiciels de design",
+        "IA · Image & texte",
+        "IA · Vidéo & motion"
+      ],
+      "languages": [
+        {
+          "name": "Arabe",
+          "level": "Langue maternelle / bilingue"
+        },
+        {
+          "name": "Anglais",
+          "level": "Niveau conversationnel"
+        },
+        {
+          "name": "Français",
+          "level": "Niveau conversationnel"
+        }
+      ],
+      "contact": {
+        "heading": "Un projet de design en tête ?",
+        "text": "Disponible pour des projets freelance et des collaborations en identité de marque, design de présentations, publications éditoriales et communication digitale."
+      }
+    }
+  },
+  "ui": {
+    "en": {
+      "htmlLang": "en",
+      "ogLocale": "en_US",
+      "meta": {
+        "title": "Marwen Dridi — Senior Graphic Designer | Brand Identity, Editorial & Presentation Design",
+        "description": "Marwen Dridi is a senior graphic designer in Tunis with 8+ years of experience in brand identities, bilingual Arabic/Latin brand guidelines, company profiles, pitch decks, reports and social media campaigns for clients in 15 countries.",
+        "ogAlt": "Marwen Dridi — portfolio cover with portrait"
+      },
+      "skip": "Skip to work",
+      "header": {
+        "home": "back to top",
+        "menu": "Menu",
+        "mainNav": "Main",
+        "work": "Work",
+        "credentials": "Credentials",
+        "contact": "Contact",
+        "newTab": "(opens in a new tab)",
+        "language": "Language",
+        "pdf": "Portfolio PDF"
+      },
+      "hero": {
+        "disciplinesLabel": "Creative disciplines",
+        "disciplines": [
+          "Social Media Design",
+          "Brand Identity",
+          "Brand Guidelines",
+          "Editorial Design",
+          "Marketing & Print",
+          "Packaging Design",
+          "AI-Powered Visuals"
+        ],
+        "contactDetails": "Contact details",
+        "years": "years of experience",
+        "viewWork": "View work",
+        "contact": "Contact",
+        "portraitAlt": "Portrait of Marwen Dridi in black and white, wearing a black T-shirt"
+      },
+      "proof": {
+        "label": "Key figures"
+      },
+      "catnav": {
+        "label": "Portfolio categories",
+        "selected": "Selected Work"
+      },
+      "selected": {
+        "title": "Selected Work",
+        "lede": "A curated selection of projects across branding, digital campaigns, editorial design, packaging and AI-powered visuals.",
+        "fullCta": "View full portfolio",
+        "discover": "Discover more",
+        "explore": "Explore all {title} projects",
+        "slider": "{title} — selected projects",
+        "prev": "Previous project",
+        "next": "Next project",
+        "pause": "Pause slideshow",
+        "play": "Play slideshow",
+        "goTo": "Project {n}: {name}",
+        "kicker": "Curated exhibition",
+        "show1": "Brand & Digital Design",
+        "show2": "Editorial, Print & Visual Innovation",
+        "thumbs": "{s} — choose a project",
+        "overview": "Open project overview: {n}",
+        "close": "Close project overview",
+        "viewProject": "View the full project",
+        "countryLabel": "Country",
+        "servicesLabel": "Services",
+        "count": "{p} projects · {d} disciplines",
+        "showcaseOf": "{c} — showcase, one project per second",
+        "video": "Video",
+        "fullTitle": "Full Portfolio",
+        "fullLede": "Explore the complete collection of projects."
+      },
+      "work": {
+        "label": "Portfolio",
+        "deliverables": "Deliverables",
+        "open": "Open larger view",
+        "close": "Close viewer",
+        "prev": "Previous image",
+        "next": "Next image",
+        "play": "Play video",
+        "video": "Video",
+        "driveFallback": "Video not playing?",
+        "driveOpen": "Open it in Google Drive",
+        "newTab": " (opens in a new tab)"
+      },
+      "credentials": {
+        "eyebrow": "Credentials",
+        "title": "Tools, certifications & languages",
+        "software": "Software & platforms",
+        "certifications": "Certifications",
+        "languages": "Languages"
+      },
+      "contact": {
+        "eyebrow": "Contact",
+        "email": "Email",
+        "opensWhatsApp": " (opens WhatsApp)",
+        "pdf": "Download the full PDF",
+        "pdfHint": " (Google Drive, opens in a new tab)",
+        "sendEmail": "Send an email",
+        "based": "Based in",
+        "quick": "Quick message on WhatsApp",
+        "newTab": " (opens in a new tab)",
+        "whatsappLabel": "WhatsApp",
+        "portfolioLabel": "Portfolio",
+        "pdfShort": "PDF"
+      },
+      "toTop": "Back to top",
+      "whatsapp": {
+        "label": "Message me on WhatsApp",
+        "short": "Message me",
+        "message": "Hello Marwen, I visited your portfolio and would like to discuss a design project."
+      }
+    },
+    "fr": {
+      "htmlLang": "fr",
+      "ogLocale": "fr_FR",
+      "meta": {
+        "title": "Marwen Dridi — Graphiste senior | Identité de marque, design éditorial & présentations",
+        "description": "Marwen Dridi est graphiste senior à Tunis, avec plus de 8 ans d’expérience en identités de marque, chartes graphiques bilingues arabe/latin, plaquettes institutionnelles, pitch decks, rapports et campagnes sur les réseaux sociaux, pour des clients dans 15 pays.",
+        "ogAlt": "Marwen Dridi — couverture du portfolio avec portrait"
+      },
+      "skip": "Aller aux projets",
+      "header": {
+        "home": "retour en haut de page",
+        "menu": "Menu",
+        "mainNav": "Navigation principale",
+        "work": "Projets",
+        "credentials": "Compétences",
+        "contact": "Contact",
+        "newTab": "(s’ouvre dans un nouvel onglet)",
+        "language": "Langue",
+        "pdf": "Portfolio PDF"
+      },
+      "hero": {
+        "disciplinesLabel": "Disciplines créatives",
+        "disciplines": [
+          "Design social media",
+          "Identité de marque",
+          "Chartes graphiques",
+          "Design éditorial",
+          "Marketing & print",
+          "Design packaging",
+          "Visuels IA"
+        ],
+        "contactDetails": "Coordonnées",
+        "years": "ans d’expérience",
+        "viewWork": "Voir les projets",
+        "contact": "Contact",
+        "portraitAlt": "Portrait en noir et blanc de Marwen Dridi, vêtu d’un T-shirt noir"
+      },
+      "proof": {
+        "label": "Chiffres clés"
+      },
+      "catnav": {
+        "label": "Catégories du portfolio",
+        "selected": "Sélection"
+      },
+      "selected": {
+        "title": "Projets sélectionnés",
+        "lede": "Une sélection de projets en identité visuelle, communication digitale, design éditorial, packaging et création assistée par l’IA.",
+        "fullCta": "Voir le portfolio complet",
+        "discover": "En découvrir plus",
+        "explore": "Voir tous les projets « {title} »",
+        "slider": "{title} — projets sélectionnés",
+        "prev": "Projet précédent",
+        "next": "Projet suivant",
+        "pause": "Mettre le diaporama en pause",
+        "play": "Lancer le diaporama",
+        "goTo": "Projet {n} : {name}",
+        "kicker": "Exposition choisie",
+        "show1": "Marque & design digital",
+        "show2": "Édition, print & innovation visuelle",
+        "thumbs": "{s} — choisir un projet",
+        "overview": "Ouvrir l’aperçu du projet : {n}",
+        "close": "Fermer l’aperçu du projet",
+        "viewProject": "Voir le projet complet",
+        "countryLabel": "Pays",
+        "servicesLabel": "Prestations",
+        "count": "{p} projets · {d} disciplines",
+        "showcaseOf": "{c} — vitrine, un projet par seconde",
+        "video": "Vidéo",
+        "fullTitle": "Portfolio complet",
+        "fullLede": "Découvrez l’ensemble des projets."
+      },
+      "work": {
+        "label": "Portfolio",
+        "deliverables": "Livrables",
+        "open": "Agrandir l’image",
+        "close": "Fermer la visionneuse",
+        "prev": "Image précédente",
+        "next": "Image suivante",
+        "play": "Lire la vidéo",
+        "video": "Vidéo",
+        "driveFallback": "La vidéo ne se lance pas ?",
+        "driveOpen": "L’ouvrir dans Google Drive",
+        "newTab": " (s’ouvre dans un nouvel onglet)"
+      },
+      "credentials": {
+        "eyebrow": "Compétences",
+        "title": "Outils, certifications & langues",
+        "software": "Logiciels & plateformes",
+        "certifications": "Certifications",
+        "languages": "Langues"
+      },
+      "contact": {
+        "eyebrow": "Contact",
+        "email": "E-mail",
+        "opensWhatsApp": " (ouvre WhatsApp)",
+        "pdf": "Télécharger le PDF complet",
+        "pdfHint": " (Google Drive, s’ouvre dans un nouvel onglet)",
+        "sendEmail": "Envoyer un e-mail",
+        "based": "Basé à",
+        "quick": "Message rapide sur WhatsApp",
+        "newTab": " (s’ouvre dans un nouvel onglet)",
+        "whatsappLabel": "WhatsApp",
+        "portfolioLabel": "Portfolio",
+        "pdfShort": "PDF"
+      },
+      "toTop": "Retour en haut de page",
+      "whatsapp": {
+        "label": "Contactez-moi sur WhatsApp",
+        "short": "Écrivez-moi",
+        "message": "Bonjour Marwen, j’ai consulté votre portfolio et j’aimerais discuter d’un projet de design."
+      }
+    }
+  },
+  "showcases": [
+    {
+      "key": "brand",
+      "chapters": [
+        "social",
+        "identity",
+        "guidelines"
+      ]
+    },
+    {
+      "key": "editorial",
+      "chapters": []
+    }
+  ],
+  "i18n": {
+    "chapterFr": {
+      "social": "Réseaux sociaux & campagnes digitales",
+      "identity": "Identité de marque & création de logos",
+      "guidelines": "Chartes graphiques",
+      "editorial": "Design éditorial & présentations",
+      "collateral": "Supports marketing & impression",
+      "packaging": "Design de packaging",
+      "motion": "Motion Design & Montage Vidéo",
+      "ai": "Création visuelle assistée par l’IA"
+    },
+    "groupFr": {
+      "social": "Réseaux sociaux & campagnes digitales",
+      "identity": "Identité de marque, logos & chartes graphiques",
+      "editorial": "Présentations & design éditorial",
+      "packaging": "Design de packaging",
+      "motion": "Motion Design & Montage Vidéo",
+      "ai": "Création visuelle assistée par l’IA"
+    },
+    "navShort": {
+      "en": {
+        "social": "Social Media",
+        "identity": "Brand Identity",
+        "guidelines": "Brand Guidelines",
+        "editorial": "Presentation & Editorial",
+        "collateral": "Marketing & Print",
+        "packaging": "Packaging Design",
+        "motion": "Motion & Video",
+        "ai": "AI-Powered Work"
+      },
+      "fr": {
+        "social": "Réseaux sociaux",
+        "identity": "Identité de marque",
+        "guidelines": "Chartes graphiques",
+        "editorial": "Éditorial & présentations",
+        "collateral": "Marketing & print",
+        "packaging": "Packaging",
+        "motion": "Motion & vidéo",
+        "ai": "Création IA"
+      }
+    },
+    "deliverables": {
+      "en": {
+        "social": [
+          "Social media posts",
+          "Story templates",
+          "Advertising creatives",
+          "Digital campaigns",
+          "Key visuals"
+        ],
+        "identity": [
+          "Logo suites",
+          "Color systems",
+          "Typography systems",
+          "Stationery",
+          "Corporate identity",
+          "Branded applications"
+        ],
+        "guidelines": [
+          "Comprehensive brand books",
+          "Identity usage rules",
+          "Typography and color specifications",
+          "Arabic/English bilingual visual systems"
+        ],
+        "editorial": [
+          "Company profiles",
+          "Pitch decks",
+          "Business presentations",
+          "Annual & impact reports",
+          "Brochures",
+          "Magazines & catalogs",
+          "Multi-page publications"
+        ],
+        "collateral": [
+          "Roll-up banners",
+          "Event badges",
+          "Merchandise",
+          "Menus",
+          "Promotional materials",
+          "Print-ready production files"
+        ],
+        "motion": [
+          "Branded animations",
+          "Motion graphics",
+          "Promotional videos",
+          "Compositing & transitions",
+          "Post-production"
+        ],
+        "packaging": [
+          "Packaging concepts",
+          "Product labels",
+          "Box design",
+          "Product mockups",
+          "Packaging systems"
+        ],
+        "ai": [
+          "AI-assisted visual production",
+          "Image development",
+          "Branded imagery",
+          "AI-assisted creative workflows"
+        ]
+      },
+      "fr": {
+        "social": [
+          "Publications pour les réseaux sociaux",
+          "Modèles de stories",
+          "Créations publicitaires",
+          "Campagnes digitales",
+          "Visuels clés"
+        ],
+        "identity": [
+          "Déclinaisons de logo",
+          "Systèmes chromatiques",
+          "Systèmes typographiques",
+          "Papeterie",
+          "Identité institutionnelle",
+          "Applications de marque"
+        ],
+        "guidelines": [
+          "Chartes graphiques complètes",
+          "Règles d’utilisation de l’identité",
+          "Spécifications typographiques et chromatiques",
+          "Systèmes visuels bilingues arabe/anglais"
+        ],
+        "editorial": [
+          "Plaquettes institutionnelles",
+          "Pitch decks",
+          "Présentations professionnelles",
+          "Rapports annuels & d’impact",
+          "Brochures",
+          "Magazines & catalogues",
+          "Publications multipages"
+        ],
+        "collateral": [
+          "Roll-ups",
+          "Badges événementiels",
+          "Objets promotionnels",
+          "Menus",
+          "Supports promotionnels",
+          "Fichiers prêts pour l’impression"
+        ],
+        "motion": [
+          "Animations de marque",
+          "Motion design",
+          "Vidéos promotionnelles",
+          "Compositing & transitions",
+          "Postproduction"
+        ],
+        "packaging": [
+          "Concepts de packaging",
+          "Étiquettes produit",
+          "Design de boîtes",
+          "Mockups produit",
+          "Systèmes de packaging"
+        ],
+        "ai": [
+          "Production visuelle assistée par l’IA",
+          "Développement d’images",
+          "Imagerie de marque",
+          "Workflows créatifs assistés par l’IA"
+        ]
+      }
+    },
+    "services": {
+      "social media design": "Design pour les réseaux sociaux",
+      "digital brand assets": "Supports de marque digitaux",
+      "ad creatives": "Créations publicitaires",
+      "brand identity": "Identité de marque",
+      "logo design": "Création de logo",
+      "brand guidelines": "Charte graphique",
+      "report design": "Conception de rapport",
+      "journal note book design": "Conception de carnet",
+      "company profile design": "Plaquette institutionnelle",
+      "brochure design": "Conception de brochure",
+      "presentation design": "Design de présentation",
+      "journal design": "Conception de journal",
+      "packaging design": "Design de packaging",
+      "motion design": "Motion design",
+      "video editing": "Montage vidéo",
+      "motion graphics": "Motion design",
+      "animation": "Animation",
+      "post-production": "Postproduction"
+    },
+    "countries": {
+      "kenya": "Kenya",
+      "uganda": "Ouganda",
+      "rwanda": "Rwanda",
+      "usa": "États-Unis",
+      "india": "Inde",
+      "kuwait": "Koweït",
+      "tunisia": "Tunisie",
+      "uae": "Émirats arabes unis",
+      "france": "France",
+      "qatar": "Qatar",
+      "jordan": "Jordanie",
+      "egypt": "Égypte",
+      "turkey": "Turquie",
+      "canada": "Canada",
+      "libya": "Libye",
+      "saudi arabia": "Arabie saoudite",
+      "switzerland": "Suisse",
+      "morocco": "Maroc",
+      "algeria": "Algérie",
+      "germany": "Allemagne",
+      "united kingdom": "Royaume-Uni",
+      "uk": "Royaume-Uni",
+      "italy": "Italie",
+      "spain": "Espagne",
+      "belgium": "Belgique",
+      "oman": "Oman",
+      "bahrain": "Bahreïn",
+      "lebanon": "Liban",
+      "nigeria": "Nigeria",
+      "tanzania": "Tanzanie",
+      "south africa": "Afrique du Sud"
+    },
+    "titles": {
+      "Event & Facebook covers": "Couvertures d’événement & Facebook",
+      "Event roll-up banners": "Roll-ups d’événement",
+      "Branded polo shirts & business cards": "Polos personnalisés & cartes de visite",
+      "Tote bag — “Ancestral Practices”": "Tote bag — « Ancestral Practices »",
+      "Company brochure": "Brochure institutionnelle",
+      "Event badges & speaker cards": "Badges d’événement & cartes d’intervenants",
+      "Event badges": "Badges d’événement",
+      "Hoodie & notebook": "Sweat à capuche & carnet",
+      "Poster campaign": "Campagne d’affichage",
+      "Brochure & roll-up banners": "Brochure & roll-ups",
+      "Event badges & tote bag": "Badges d’événement & tote bag",
+      "Employee ID badges": "Badges d’identification du personnel",
+      "Event flags & staff polo shirts": "Drapeaux d’événement & polos du staff",
+      "Event print & signage": "Impressions & signalétique d’événement",
+      "Event report & certificates": "Rapport d’événement & certificats",
+      "Instagram feed imagery": "Visuels pour le feed Instagram",
+      "Product imagery": "Visuels produit",
+      "Brand imagery": "Imagerie de marque",
+      "Imagery shoot": "Shooting visuel",
+      "5-in-1 professional hair-styling set": "Coffret de coiffage professionnel 5 en 1",
+      "Face shapewear": "Gaine visage",
+      "Bodysuits": "Bodys gainants",
+      "Imagery": "Visuels",
+      "Packaging imagery": "Visuels de packaging",
+      "Shapewear product review shots": "Photos d’avis produit — lingerie gainante",
+      "Shapewear website product shoot": "Shooting produit pour site web — lingerie gainante"
+    }
+  },
+  "seo": {
+    "ogImage": "og.jpg"
+  },
+  "appearance": {},
+  "analytics": {
+    "measurementId": "",
+    "propertyId": "",
+    "clientId": ""
+  }
+}

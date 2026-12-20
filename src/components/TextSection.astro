@@ -1,0 +1,42 @@
+---
+// A content section added in Portfolio Studio › Website Sections (type "text"): eyebrow, headline,
+// body, up to three buttons and an optional image from the media library (src/assets/media/).
+// Styled with the site's own tokens (global.css › .tsec), light or dark tone.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { langOf } from '../i18n/ui';
+
+type L = { en?: string; fr?: string };
+export interface TextSectionData {
+  id: string; type: 'text'; hidden?: boolean; tone?: 'light' | 'dark'; layout?: 'image-right' | 'image-left';
+  eyebrow?: L; title?: L; body?: L; image?: string | null; imageAlt?: L;
+  buttons?: { label: L; href: string; style?: 'primary' | 'ghost' }[];
+}
+interface Props { section: TextSectionData }
+const { section: s } = Astro.props;
+const lang = langOf(Astro.url);
+const tx = (v?: L) => (v?.[lang]?.trim() || v?.en || '').trim();
+const media = import.meta.glob<{ default: ImageMetadata }>('../assets/media/*.{webp,jpg,jpeg,png}', { eager: true });
+const img = s.image ? media[`../assets/media/${s.image}`]?.default : undefined;
+if (s.image && !img) throw new Error(`site.json: section "${s.id}" uses missing media file "${s.image}"`);
+const paras = tx(s.body).split(/\n{2,}/).filter(Boolean);
+const title = tx(s.title);
+---
+<section class:list={['tsec', `tsec--${s.tone ?? 'light'}`, img && `tsec--${s.layout ?? 'image-right'}`]} id={s.id} data-section={s.id} aria-label={title || undefined}>
+  <div class="container tsec-in">
+    <div class="tsec-copy">
+      {tx(s.eyebrow) && <p class="eyebrow">{tx(s.eyebrow)}</p>}
+      {title && <h2 class="tsec-title">{title}</h2>}
+      {paras.map((p) => <p class="tsec-body">{p}</p>)}
+      {!!s.buttons?.length && (
+        <p class="tsec-actions">
+          {s.buttons.filter((b) => tx(b.label)).map((b) => {
+            const ext = /^https?:/.test(b.href);
+            return <a class:list={['btn', `btn--${b.style ?? 'primary'}`]} href={b.href} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{tx(b.label)}</a>;
+          })}
+        </p>
+      )}
+    </div>
+    {img && <Image class="tsec-img" src={img} alt={tx(s.imageAlt)} widths={[640, 960, 1400]} sizes="(min-width: 900px) 45vw, 92vw" />}
+  </div>
+</section>

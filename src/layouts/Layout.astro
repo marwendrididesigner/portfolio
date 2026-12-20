@@ -7,7 +7,8 @@ import font800 from '@fontsource/argentum-sans/files/argentum-sans-latin-800-nor
 import fontDisplay from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import fontBody from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
-import { copy, person } from '../data/site';
+import { content, copy, person } from '../data/site';
+import { appearanceCss } from '../data/appearance';
 import { langs, ui, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -20,7 +21,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // Each language is its own indexable page: canonical to itself, hreflang to both, x-default → English.
 const pageUrl = (l: Lang) => new URL(`${base}${l}/`, Astro.site);
 const canonical = pageUrl(lang);
-const ogImage = new URL(`${base}og.jpg`, Astro.site);
+const ogImage = new URL(`${base}${content.seo?.ogImage || 'og.jpg'}`, Astro.site);
+// Portfolio Studio › Appearance overrides (none = the site exactly as designed)
+const themeCss = appearanceCss(content.appearance as Record<string, string>);
+// Portfolio Studio › Analytics: GA4 is loaded only once a measurement ID is set
+const ga = /^G-[A-Z0-9]{4,}$/.test(content.analytics?.measurementId ?? '') ? content.analytics.measurementId : '';
 // Commit this build was made from (set by GitHub Actions). The portfolio manager polls for it to
 // report when a publish is actually live.
 const build: string | undefined = import.meta.env.GITHUB_SHA;
@@ -66,6 +71,31 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {themeCss && <style is:inline set:html={themeCss} />}
+    {ga && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga}`} />}
+    {ga && <script is:inline define:vars={{ ga }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', ga);
+      // Contact clicks (e-mail, WhatsApp, PDF) and project views (a project ≥ 50 % on screen, once each)
+      addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a) return;
+        const h = a.getAttribute('href');
+        const kind = h.startsWith('mailto:') ? 'email' : /wa\.me|whatsapp/.test(h) ? 'whatsapp' : h === '#contact' ? 'contact_section' : '';
+        if (kind) gtag('event', 'contact_click', { method: kind });
+      });
+      addEventListener('DOMContentLoaded', () => {
+        if (!('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver((es) => es.forEach((x) => {
+          if (!x.isIntersecting) return;
+          io.unobserve(x.target);
+          gtag('event', 'view_project', { project_id: x.target.id, project_name: (x.target.querySelector('h3, h2') || {}).textContent || x.target.id });
+        }), { threshold: 0.5 });
+        document.querySelectorAll('article.project[id]').forEach((el) => io.observe(el));
+      });
+    </script>}
     <script is:inline>addEventListener('load', () => requestAnimationFrame(() => document.documentElement.classList.remove('jump')));</script>
   </head>
   <body>

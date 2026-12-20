@@ -10,10 +10,12 @@ import { art, closestTo, inkFor } from '../data/presentation';
 import { featured, type Visual } from '../data/portfolio';
 import { chapterTitle, country, langOf, projectText, services, ui } from '../i18n/ui';
 import { chapters } from '../data/portfolio';
+import { content } from '../data/site';
 
 const lang = langOf(Astro.url);
 const t = ui[lang].selected;
-const SHOWCASE_1 = ['social', 'identity', 'guidelines'];
+// Categories of showcase 01 (Portfolio Studio › Selected Work); every other category goes to showcase 02
+const SHOWCASE_1: string[] = content.showcases[0]?.chapters ?? [];
 const MAIN_SIZES = '(min-width: 768px) 76vw, 92vw';
 const THUMB_SIZES = '240px';
 

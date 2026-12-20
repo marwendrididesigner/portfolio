@@ -1,20 +1,19 @@
 ---
-import { person } from '../data/site';
+import { content, person } from '../data/site';
 import { langOf, langs, ui } from '../i18n/ui';
 
 const lang = langOf(Astro.url);
 const t = ui[lang].header;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const links = [
-  { href: '#selected-work', label: t.work },
-  { href: '#credentials', label: t.credentials },
-  { href: '#contact', label: t.contact },
-];
+// Main menu: Portfolio Studio › Navigation (site.json). French falls back to English.
+const links = content.navigation.filter((n) => !(n as { hidden?: boolean }).hidden)
+  .map((n) => ({ href: n.target, label: (n.label as Record<string, string>)[lang]?.trim() || n.label.en }));
+const [first, ...rest] = person.name.split(' ');
 ---
 <header class="site-header" data-header>
   <div class="container bar">
     <a class="brand" href="#top" aria-label={`${person.name} — ${t.home}`}>
-      Marwen <span>Dridi</span>
+      {first} <span>{rest.join(' ')}</span>
     </a>
     <ul class="langs" aria-label={t.language} data-langs>
       {langs.map((l) => (
@@ -31,7 +30,7 @@ const links = [
         {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
       </ul>
       <a class="pdf" href={person.portfolioPdf} target="_blank" rel="noopener">
-        Portfolio PDF <span aria-hidden="true">↗</span><span class="visually-hidden">{t.newTab}</span>
+        {t.pdf} <span aria-hidden="true">↗</span><span class="visually-hidden">{t.newTab}</span>
       </a>
     </nav>
   </div>

@@ -62,7 +62,8 @@ export interface StoredVideo { id: string; url: string; title: string | null; ra
 export interface FeaturedItem { project: string; boards: string[]; videos?: string[]; covers?: Record<string, string>; hidden?: boolean; cover?: string }
 export interface FeaturedGroup { id: string; title: string; chapter: string; chapters: string[]; items: FeaturedItem[]; hidden?: boolean; settings?: Partial<SliderSettings> }
 export interface PortfolioData {
-  chapters: { id: string; title: string; projects: string[] }[];
+  // hidden: category switched off in Portfolio Studio (its projects stay in it, unrendered)
+  chapters: { id: string; title: string; projects: string[]; hidden?: boolean }[];
   projects: Record<string, StoredProject>;
   featured?: FeaturedGroup[];
   slider?: Partial<SliderSettings>;
@@ -142,6 +143,7 @@ export const rowsOf =<T extends { boards: readonly unknown[]; videos: readonly u
 
 // Empty chapters (e.g. a new category with no projects yet) are dropped; numbering follows what is shown.
 export const chapters: Chapter[] = portfolioData.chapters
+  .filter((c) => !c.hidden)
   .map((c) => ({
     id: c.id, number: '', title: c.title, deliverables: deliverables[c.id] ?? [],
     // Hidden projects are still checked (missing boards fail the build) but never rendered
@@ -154,7 +156,8 @@ export const chapters: Chapter[] = portfolioData.chapters
 // hidden projects keep their slot in the data and are skipped here.
 // Items hidden in their slider, and carousels switched off, are skipped the same way.
 const shown = (g: FeaturedGroup) => g.items.filter((it) => !it.hidden && !portfolioData.projects[it.project]?.hidden);
-export const featured = (portfolioData.featured ?? []).filter((g) => !g.hidden && shown(g).length > 0).map((g, i) => {
+const hiddenChapters = new Set(portfolioData.chapters.filter((c) => c.hidden).map((c) => c.id));
+export const featured = (portfolioData.featured ?? []).filter((g) => !g.hidden && !hiddenChapters.has(g.chapter) && shown(g).length > 0).map((g, i) => {
   const chapter = chapters.find((c) => c.id === g.chapter);
   if (!chapter) throw new Error(`portfolio.json: featured group "${g.id}" links to unknown chapter "${g.chapter}"`);
   const all = chapters.flatMap((c) => c.projects);
@@ -165,6 +168,7 @@ export const featured = (portfolioData.featured ?? []).filter((g) => !g.hidden &
     // Empty slots are simply not rendered
     projects: shown(g).slice(0, MAX_FEATURED).map(({ project: id, boards, videos = [], covers = {}, cover }) => {
       const p = all.find((x) => x.id === id);
+      if (!p && portfolioData.chapters.some((c) => c.hidden && c.projects.includes(id))) return undefined; // its category is hidden
       if (!p) throw new Error(`portfolio.json: featured group "${g.id}" lists "${id}", which is not in any chapter`);
       if (!boards.length && !videos.length) throw new Error(`portfolio.json: featured "${id}" has no selected boards or videos`);
       const stored = portfolioData.projects[id]!;
@@ -187,6 +191,6 @@ export const featured = (portfolioData.featured ?? []).filter((g) => !g.hidden &
         const cover = covers[vid];
         return cover ? { ...v, thumb: { ...(v.thumb ?? { alt: `${[p.client, p.title].filter(Boolean).join(' — ')} — video thumbnail`, altFr: `${p.client} — vignette de la vidéo` }), src: image(stored.folder, cover), trim: trimOf(stored.folder, cover) } } : v;
       }) };
-    }),
+    }).filter((x): x is NonNullable<typeof x> => !!x),
   };
-});
+}).filter((g) => g.projects.length > 0).map((g, i) => ({ ...g, number: String(i + 1).padStart(2, '0') }));

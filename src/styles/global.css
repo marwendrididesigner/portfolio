@@ -216,3 +216,19 @@ a:hover > .nudge, a:focus-visible > .nudge { transform: translate(3px, -3px); }
   left: calc(var(--tx) * -100% / var(--tw)); top: calc(var(--ty) * -100% / var(--th));
   width: calc(100% / var(--tw)); height: auto;
 }
+
+/* ---- Text section (Portfolio Studio › Website Sections › "Text" type) ---- */
+.tsec { padding-block: var(--section-y); background: var(--canvas); color: var(--text); }
+.tsec--dark { background: var(--ink); color: var(--cream); }
+.tsec-in { display: grid; gap: var(--s-7); align-items: center; }
+.tsec-copy { max-width: 46rem; }
+.tsec-title { font-family: var(--font-display); font-size: var(--fs-section); line-height: 1.02; letter-spacing: var(--track-display); font-weight: 700; margin: var(--s-4) 0 var(--s-6); }
+.tsec-body { font-size: var(--fs-intro); line-height: 1.5; margin: 0 0 var(--s-5); color: inherit; opacity: .82; }
+.tsec-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+.tsec--light .btn--ghost { color: var(--text); border-color: var(--line-strong); }
+.tsec--light .btn--ghost:hover { background: var(--text); color: var(--white); border-color: var(--text); }
+.tsec-img { width: 100%; height: auto; border-radius: var(--r-img); display: block; }
+@media (min-width: 900px) {
+  .tsec--image-right .tsec-in, .tsec--image-left .tsec-in { grid-template-columns: 1fr 1fr; gap: var(--s-9); }
+  .tsec--image-left .tsec-img { order: -1; }
+}
